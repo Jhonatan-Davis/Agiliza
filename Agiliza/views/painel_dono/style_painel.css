@@ -483,39 +483,7 @@ body {
   background-color: #f9f9f9; /* Levemente mais claro no hover */
 }
 
-/* A carteira mantém as cinco colunas distribuídas por toda a largura. */
-.clientes-table {
-  width: 100% !important;
-  table-layout: fixed;
-}
-.clientes-table th:nth-child(1),
-.clientes-table td:nth-child(1) {
-  width: 26%;
-}
-.clientes-table th:nth-child(2),
-.clientes-table td:nth-child(2) {
-  width: 24%;
-}
-.clientes-table th:nth-child(3),
-.clientes-table td:nth-child(3) {
-  width: 18%;
-}
-.clientes-table th:nth-child(4),
-.clientes-table td:nth-child(4) {
-  width: 18%;
-}
-.clientes-table th:nth-child(5),
-.clientes-table td:nth-child(5) {
-  width: 14%;
-}
-.clientes-table td {
-  overflow-wrap: anywhere;
-}
-
-/* ======================================= */
-/* ---- ESTILO DOS ÍCONES DE AÇÃO (TEMA CLARO) ---- */
-/* ======================================= */
-
+/* ---- Ícones de ação ---- */
 .actions-cell {
   white-space: nowrap; /* Impede que os ícones quebrem a linha */
 }
@@ -2788,28 +2756,6 @@ body {
   box-shadow: 0 0 0 3px rgba(8, 127, 140, 0.14) !important;
 }
 
-@media (min-width: 601px) {
-  .clientes-table,
-  .clientes-table thead,
-  .clientes-table tbody {
-    display: table !important;
-    width: 100% !important;
-  }
-  .clientes-table thead {
-    display: table-header-group !important;
-  }
-  .clientes-table tbody {
-    display: table-row-group !important;
-  }
-  .clientes-table tr {
-    display: table-row !important;
-  }
-  .clientes-table th,
-  .clientes-table td {
-    display: table-cell !important;
-  }
-}
-
 /* Botões de botao_post(): tira a aparência padrão sem competir com as classes de cada um */
 :where(.botao-post) {
   background: none;
@@ -3233,6 +3179,141 @@ body {
     margin: 1rem 0;
     background: #f2f7f7;
     border-color: var(--agiliza-border);
+  }
+}
+
+/* ---- Meus Clientes ---- */
+.lista-clientes {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--agiliza-border);
+  border-radius: 12px;
+  list-style: none;
+}
+.lista-clientes li + li {
+  border-top: 1px solid var(--agiliza-border);
+}
+.lista-clientes a {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) 11rem 1rem;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 1rem 1.25rem;
+  color: var(--agiliza-muted);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+.lista-clientes a:hover {
+  background: #f2f7f7;
+}
+.lista-clientes a:focus-visible {
+  outline: 2px solid var(--agiliza-brand);
+  outline-offset: -2px;
+}
+.lista-clientes img {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.cliente-contato,
+.cliente-visitas {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cliente-contato > *,
+.cliente-visitas > * {
+  display: block;
+}
+.lista-clientes strong {
+  color: var(--agiliza-ink);
+}
+.cliente-contato strong {
+  font-size: 1.05rem;
+}
+.cliente-proximo {
+  color: var(--agiliza-brand-dark);
+  font-weight: 600;
+}
+.link-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--agiliza-brand-dark);
+  font-weight: 600;
+  text-decoration: none;
+}
+.link-voltar:hover {
+  text-decoration: underline;
+}
+.cliente-topo {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.cliente-topo img {
+  flex: none;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.cliente-topo > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cliente-topo h2,
+.cliente-topo p {
+  margin: 0;
+}
+.anotacao-ajuda {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+}
+.form-group textarea {
+  font-family: inherit;
+  resize: vertical;
+}
+.situacao {
+  flex: none;
+  color: var(--agiliza-muted);
+  font-size: 0.9rem;
+}
+.situacao-confirmado {
+  color: var(--agiliza-brand-dark);
+  font-weight: 600;
+}
+.situacao-cancelado {
+  color: #b3372f;
+}
+@media (max-width: 900px) {
+  /* As visitas descem para baixo do contato, e o nome usa a largura toda */
+  .lista-clientes a {
+    grid-template-columns: 3rem minmax(0, 1fr) 1rem;
+    padding: 1rem;
+  }
+  .cliente-visitas {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .lista-clientes i {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .cliente-topo img {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+  .cliente-topo h2 {
+    font-size: 1.3rem;
+  }
+  .cliente-topo + .dashboard-grid .cliente-info strong {
+    padding: 0.3rem 0.4rem;
+    font-size: 0.95rem;
   }
 }
 

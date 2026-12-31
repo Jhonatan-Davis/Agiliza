@@ -176,4 +176,16 @@ final class AgendamentoTest extends CasoDeTeste
         $this->assertSame('cancelado', $this->agendamento($id)['status']);
         $this->assertStringContainsString('Imprevisto', $this->agendamento($id)['aviso_cliente']);
     }
+
+    public function testMeusClientesContaSoVisitasQueAconteceram(): void
+    {
+        $this->agendar('10:00', dia: date('Y-m-d', strtotime('-14 days')), status: 'concluido');
+        $this->agendar('10:00', dia: date('Y-m-d', strtotime('-3 days')), status: 'cancelado');
+        $this->agendar('10:00', dia: date('Y-m-d', strtotime('+3 days')));
+        $tela = $this->entrar('dono')->abrir('views/painel_dono/meus_clientes.php')->corpo;
+
+        $this->assertStringContainsString('1 visita<', $tela);
+        $this->assertStringContainsString('Última em ' . date('d/m/Y', strtotime('-14 days')), $tela);
+        $this->assertStringContainsString('Próximo em ' . date('d/m/Y', strtotime('+3 days')), $tela);
+    }
 }

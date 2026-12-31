@@ -13,22 +13,18 @@ $id_negocio = $_SESSION['id_negocio'];
 
 
 try {
-    // --- A CONSULTA INTELIGENTE ---
-    // 1. Busca todo mundo que já teve um agendamento neste negócio
-    // 2. Agrupa por cliente para não repetir
-    // 3. Calcula a data da última visita (MAX)
-    // 4. Conta quantas vezes ele veio (COUNT)
-    
+    // Quem ja agendou aqui. Visita e so o que aconteceu: cancelado e futuro ficam de fora
     $sql = "
-        SELECT 
+        SELECT
             u.id, u.nome, u.email, u.telefone, u.foto_perfil_url,
-            MAX(a.data_hora_inicio) as ultima_visita,
-            COUNT(a.id) as total_visitas
+            COUNT(CASE WHEN a.status <> 'cancelado' AND a.data_hora_inicio <= NOW() THEN 1 END) AS visitas,
+            MAX(CASE WHEN a.status <> 'cancelado' AND a.data_hora_inicio <= NOW() THEN a.data_hora_inicio END) AS ultima_visita,
+            MIN(CASE WHEN a.status = 'confirmado' AND a.data_hora_inicio > NOW() THEN a.data_hora_inicio END) AS proximo
         FROM agendamentos a
         JOIN usuarios u ON a.id_cliente = u.id
         WHERE a.id_negocio = :id_negocio
         GROUP BY u.id
-        ORDER BY ultima_visita DESC
+        ORDER BY MAX(a.data_hora_inicio) DESC
     ";
     
     $stmt = $pdo->prepare($sql);
@@ -54,54 +50,37 @@ try {
         <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
-            <h2>Carteira de Clientes</h2>
-            <p>Gerencie o relacionamento com seus clientes.</p>
+            <h2>Meus Clientes</h2>
+            <p>Toque em um cliente para ver o histórico e as suas anotações.</p>
 
-            <div class="dashboard-card" style="padding: 0; overflow: hidden;">
-                <table class="tabela-agenda clientes-table" style="margin-top: 0; border: none; box-shadow: none;">
-                    <thead>
-                        <tr>
-                            <th>Cliente</th>
-                            <th>Contato</th>
-                            <th>Última Visita</th>
-                            <th>Frequência</th>
-                            <th>Ação</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if (count($clientes) > 0): ?>
-                            <?php foreach ($clientes as $cli): ?>
-                                <tr>
-                                    <td>
-                                        <div style="display: flex; align-items: center; gap: 10px;">
-                                            <img src="<?php echo public_asset_url($cli['foto_perfil_url'] ?? 'uploads/default_perfil.png'); ?>"
-                                                 style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
-                                            <strong><?php echo htmlspecialchars($cli['nome']); ?></strong>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <small style="display: block; color: #666;"><?php echo htmlspecialchars($cli['email']); ?></small>
-                                        <small style="display: block; color: #666;"><?php echo htmlspecialchars($cli['telefone']); ?></small>
-                                    </td>
-                                    <td><?php echo date('d/m/Y', strtotime($cli['ultima_visita'])); ?></td>
-                                    <td>
-                                        <span class="status-badge" style="background-color: #e6e6fa; color: #7E57C2;">
-                                            <?php echo $cli['total_visitas']; ?> visitas
-                                        </span>
-                                    </td>
-                                    <td class="actions-cell">
-                                        <a href="detalhe_cliente.php?id=<?php echo $cli['id']; ?>" class="icon-view" title="Ver Detalhes e Anotações">
-                                            <i class="fas fa-address-card"></i>
-                                        </a>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php else: ?>
-                            <tr><td colspan="5" style="text-align: center; padding: 2rem;">Nenhum cliente encontrado.</td></tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
+            <?php if ($clientes): ?>
+                <ul class="lista-clientes">
+                    <?php foreach ($clientes as $cli): ?>
+                        <li>
+                            <a href="detalhe_cliente.php?id=<?= (int)$cli['id'] ?>">
+                                <img src="<?= htmlspecialchars(public_asset_url($cli['foto_perfil_url'] ?: 'uploads/default_perfil.png')) ?>" alt="">
+                                <span class="cliente-contato">
+                                    <strong><?= htmlspecialchars($cli['nome']) ?></strong>
+                                    <span><?= htmlspecialchars($cli['telefone'] ?? '') ?></span>
+                                    <span><?= htmlspecialchars($cli['email']) ?></span>
+                                </span>
+                                <span class="cliente-visitas">
+                                    <strong><?= match ((int)$cli['visitas']) { 0 => 'Nenhuma visita', 1 => '1 visita', default => (int)$cli['visitas'] . ' visitas' } ?></strong>
+                                    <?php if ($cli['ultima_visita']): ?>
+                                        <span>Última em <?= date('d/m/Y', strtotime($cli['ultima_visita'])) ?></span>
+                                    <?php endif; ?>
+                                    <?php if ($cli['proximo']): ?>
+                                        <span class="cliente-proximo">Próximo em <?= date('d/m/Y', strtotime($cli['proximo'])) ?></span>
+                                    <?php endif; ?>
+                                </span>
+                                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php else: ?>
+                <div class="form-card">Quem agendar com você aparece aqui.</div>
+            <?php endif; ?>
         </main>
     </div>
 </body>

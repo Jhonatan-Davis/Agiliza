@@ -58,33 +58,32 @@ try {
         <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
-            <p><a href="meus_clientes.php">Voltar para Meus Clientes</a></p>
-            <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem;">
-                <img src="<?php echo public_asset_url($cliente['foto_perfil_url'] ?? 'uploads/default_perfil.png'); ?>"
-                     style="width: 100px; height: 100px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            <p><a href="meus_clientes.php" class="link-voltar"><i class="fas fa-chevron-left" aria-hidden="true"></i> Meus Clientes</a></p>
+            <div class="cliente-topo">
+                <img src="<?= htmlspecialchars(public_asset_url($cliente['foto_perfil_url'] ?: 'uploads/default_perfil.png')) ?>" alt="">
                 <div>
-                    <h2 style="margin: 0;"><?php echo htmlspecialchars($cliente['nome']); ?></h2>
-                    <p style="margin: 0; color: #666;"><?php echo htmlspecialchars($cliente['email']); ?></p>
-                    <p style="margin: 0; color: #666;"><?php echo htmlspecialchars($cliente['telefone']); ?></p>
+                    <h2><?= htmlspecialchars($cliente['nome']) ?></h2>
+                    <p><?= htmlspecialchars($cliente['telefone'] ?? '') ?></p>
+                    <p><?= htmlspecialchars($cliente['email']) ?></p>
                 </div>
             </div>
 
             <div class="dashboard-grid">
-                <div class="dashboard-card" style="grid-column: span 1;">
-                    <h3><i class="fas fa-sticky-note" style="color: #FBC02D;"></i> Anotações Internas</h3>
-                    <p style="font-size: 0.85rem; color: #888;">Só você pode ver isso. Use para anotar preferências, alergias, etc.</p>
+                <div class="dashboard-card">
+                    <h3>Anotações internas</h3>
+                    <p class="anotacao-ajuda" id="ajuda-anotacao">Só você vê. Use para preferências, alergias e outros cuidados.</p>
                     
                     <form action="processar_cliente_nota.php" method="POST"><?= csrf_campo() ?>
                         <input type="hidden" name="id_cliente" value="<?php echo $id_cliente; ?>">
                         <div class="form-group">
-                            <textarea name="anotacao" rows="8" style="resize: vertical;" placeholder="Ex: Cliente prefere ser atendido pelo Bruno..."><?php echo htmlspecialchars($nota_atual ?? ''); ?></textarea>
+                            <textarea name="anotacao" rows="6" aria-label="Anotações internas" aria-describedby="ajuda-anotacao" placeholder="Ex: prefere ser atendido pelo Bruno"><?php echo htmlspecialchars($nota_atual ?? ''); ?></textarea>
                         </div>
-                        <button type="submit" class="form-button">Salvar Anotação</button>
+                        <button type="submit" class="form-button">Salvar anotação</button>
                     </form>
                 </div>
 
-                <div class="dashboard-card" style="grid-column: span 2;">
-                    <h3>Histórico de Visitas</h3>
+                <div class="dashboard-card">
+                    <h3>Histórico</h3>
                     <div class="lista-clientes-scroll">
                         <?php if (count($historico) > 0): ?>
                             <?php foreach ($historico as $ag): ?>
@@ -96,9 +95,7 @@ try {
                                             <small>com <?php echo htmlspecialchars(nome_curto($ag['nome_profissional'])); ?></small>
                                         </div>
                                     </div>
-                                    <span class="status-badge" style="font-size: 0.8rem; background-color: #eee; color: #555;">
-                                        <?php echo htmlspecialchars(ucfirst($ag['status'])); ?>
-                                    </span>
+                                    <span class="situacao situacao-<?= $ag['status'] ?>"><?= ['confirmado' => 'Confirmado', 'cancelado' => 'Cancelado', 'concluido' => 'Concluído'][$ag['status']] ?></span>
                                 </div>
                             <?php endforeach; ?>
                         <?php else: ?>
