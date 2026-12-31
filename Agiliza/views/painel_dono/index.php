@@ -93,6 +93,7 @@ try {
                                         </div>
                                     </div>
                                     
+                                    <div class="cliente-acoes">
                                     <?php if ($ag['funcionario_id'] == $id_dono): ?>
                                         <a href="<?= BASE_URL ?>/views/cliente/chat.php?id=<?php echo $ag['id']; ?>" class="icon-btn chat-link" title="Abrir Chat">
                                             <i class="fas fa-comment"></i>
@@ -102,7 +103,10 @@ try {
                                             <i class="fas fa-comment-slash"></i>
                                         </span>
                                     <?php endif; ?>
-                                    
+                                        <a href="<?= BASE_URL ?>/views/alterar_agendamento.php?id=<?= (int)$ag['id'] ?>" class="icon-btn chat-link" title="Remarcar ou cancelar" aria-label="Remarcar ou cancelar">
+                                            <i class="fas fa-pen"></i>
+                                        </a>
+                                    </div>
                                 </div>
                             <?php endforeach; ?>
                         <?php else: ?>

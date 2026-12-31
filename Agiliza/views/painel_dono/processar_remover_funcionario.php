@@ -37,7 +37,12 @@ try {
     $stmt->execute(['id_usuario' => $id_funcionario_para_remover, 'id_negocio' => $id_negocio]);
 
     // 3. Sucesso! Voltar para a página da equipe
-    header("Location: minha_equipe.php?removido=1");
+    $stmt = $pdo->prepare(
+        "SELECT COUNT(*) FROM agendamentos
+         WHERE id_funcionario = :id AND id_negocio = :negocio AND status = 'confirmado' AND data_hora_inicio > NOW()"
+    );
+    $stmt->execute(['id' => $id_funcionario_para_remover, 'negocio' => $id_negocio]);
+    header("Location: minha_equipe.php?removido=1&pendentes=" . (int)$stmt->fetchColumn());
     exit();
 
 } catch (PDOException $e) {

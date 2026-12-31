@@ -68,6 +68,7 @@ $data_hoje_obj = new DateTime(); // Para checar se o agendamento já passou
         <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
+            <?php mostrar_aviso_painel(); ?>
             
             <div class="agenda-paginacao">
                 <div class="agenda-paginacao-titulo">
@@ -115,6 +116,11 @@ $data_hoje_obj = new DateTime(); // Para checar se o agendamento já passou
                                 <a href="<?= BASE_URL ?>/views/cliente/chat.php?id=<?php echo $ag['id']; ?>" title="Abrir Chat">
                                     <i class="fas fa-comment"></i>
                                 </a>
+                                <?php if (new DateTime($ag['data_hora_fim']) > $data_hoje_obj): ?>
+                                    <a href="<?= BASE_URL ?>/views/alterar_agendamento.php?id=<?= (int)$ag['id'] ?>" title="Remarcar ou cancelar" aria-label="Remarcar ou cancelar">
+                                        <i class="fas fa-pen"></i>
+                                    </a>
+                                <?php endif; ?>
                             </div>
                         </div>
 

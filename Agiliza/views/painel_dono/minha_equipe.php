@@ -65,7 +65,10 @@ try {
                     echo '<div class="error-message" style="background-color: #4CAF50;">' . $avisos[$_GET['sucesso']] . '</div>';
                 }
                 if (isset($_GET['removido'])) {
-                    echo '<div class="error-message auto-dismiss-message" style="background-color: #4CAF50;">Removido da equipe.</div>';
+                    $pendentes = (int)($_GET['pendentes'] ?? 0);
+                    echo $pendentes > 0
+                        ? '<div class="aviso-painel aviso-erro">Removido da equipe. Horários futuros ainda marcados com essa pessoa: ' . $pendentes . '. Abra a <a href="agenda_completa.php">Agenda Completa</a> para remarcar com outro profissional ou cancelar.</div>'
+                        : '<div class="aviso-painel">Removido da equipe.</div>';
                 }
                 if (isset($_GET['sucesso']) && $_GET['sucesso'] == 'dono_adicionado') {
                     echo '<div class="error-message auto-dismiss-message" style="background-color: #4CAF50;">Você foi adicionado à lista de funcionários com sucesso!</div>';

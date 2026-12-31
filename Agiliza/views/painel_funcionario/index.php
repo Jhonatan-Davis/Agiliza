@@ -114,9 +114,14 @@ try {
                                             <small><?php echo htmlspecialchars($ag['nome_servico']); ?></small>
                                         </div>
                                     </div>
-                                    <a href="<?= BASE_URL ?>/views/cliente/chat.php?id=<?php echo $ag['id']; ?>" class="icon-btn chat-link" title="Abrir Chat">
-                                        <i class="fas fa-comment"></i>
-                                    </a>
+                                    <div class="cliente-acoes">
+                                        <a href="<?= BASE_URL ?>/views/cliente/chat.php?id=<?php echo $ag['id']; ?>" class="icon-btn chat-link" title="Abrir Chat">
+                                            <i class="fas fa-comment"></i>
+                                        </a>
+                                        <a href="<?= BASE_URL ?>/views/alterar_agendamento.php?id=<?= (int)$ag['id'] ?>" class="icon-btn chat-link" title="Remarcar ou cancelar" aria-label="Remarcar ou cancelar">
+                                            <i class="fas fa-pen"></i>
+                                        </a>
+                                    </div>
                                 </div>
                             <?php endforeach; ?>
                         <?php else: ?>

@@ -29,7 +29,7 @@ try {
     // E inclui o nome do funcionário (f.nome)
     $stmt_ag = $pdo->prepare(
         "SELECT 
-            a.id, a.data_hora_inicio, 
+            a.id, a.data_hora_inicio, a.data_hora_fim, a.id_funcionario,
             c.nome AS cliente_nome, 
             f.nome AS funcionario_nome, 
             s.nome_servico 
@@ -70,6 +70,7 @@ $data_hoje_obj = new DateTime();
         <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
+            <?php mostrar_aviso_painel(); ?>
             
             <div class="agenda-paginacao">
                 <div class="agenda-paginacao-titulo">
@@ -117,9 +118,20 @@ $data_hoje_obj = new DateTime();
                                 </span>
                             </div>
                             <div class="agenda-item-acao">
-                                <span style="color: #ccc; cursor: not-allowed;" title="Chat privado">
-                                    <i class="fas fa-comment-slash"></i>
-                                </span>
+                                <?php if ($ag['id_funcionario'] == $id_dono): ?>
+                                    <a href="<?= BASE_URL ?>/views/cliente/chat.php?id=<?= (int)$ag['id'] ?>" title="Abrir Chat" aria-label="Abrir Chat">
+                                        <i class="fas fa-comment"></i>
+                                    </a>
+                                <?php else: ?>
+                                    <span style="color: #ccc; cursor: not-allowed;" title="Chat privado">
+                                        <i class="fas fa-comment-slash"></i>
+                                    </span>
+                                <?php endif; ?>
+                                <?php if (new DateTime($ag['data_hora_fim']) > $data_hoje_obj): ?>
+                                    <a href="<?= BASE_URL ?>/views/alterar_agendamento.php?id=<?= (int)$ag['id'] ?>" title="Remarcar ou cancelar" aria-label="Remarcar ou cancelar">
+                                        <i class="fas fa-pen"></i>
+                                    </a>
+                                <?php endif; ?>
                             </div>
                         </div>
 

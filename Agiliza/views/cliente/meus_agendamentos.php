@@ -26,24 +26,25 @@ try {
     $stmt_proximos = $pdo->prepare(
         "SELECT a.id, a.data_hora_inicio, a.id_negocio,
             n.nome_negocio, n.endereco_texto,
-            f.nome AS funcionario_nome, s.nome_servico, a.status
+            f.nome AS funcionario_nome, s.nome_servico, a.status, a.aviso_cliente
         FROM agendamentos a
         JOIN negocios n ON a.id_negocio = n.id
         JOIN usuarios f ON a.id_funcionario = f.id
         JOIN servicos s ON a.id_servico = s.id
         WHERE a.id_cliente = :id_cliente 
           AND a.data_hora_inicio >= NOW() 
-          AND a.status = 'confirmado'
+          AND (a.status = 'confirmado' OR (a.status = 'cancelado' AND a.aviso_cliente IS NOT NULL))
         ORDER BY a.data_hora_inicio ASC"
     );
     $stmt_proximos->execute(['id_cliente' => $id_cliente]);
     $proximos_agendamentos = $stmt_proximos->fetchAll(PDO::FETCH_ASSOC);
+    $total_confirmados = count(array_filter($proximos_agendamentos, fn($ag) => $ag['status'] === 'confirmado'));
 
     // 3. Busca Histórico
     $stmt_historico = $pdo->prepare(
         "SELECT a.id, a.data_hora_inicio, a.id_negocio,
             n.nome_negocio,
-            f.nome AS funcionario_nome, s.nome_servico, a.status
+            f.nome AS funcionario_nome, s.nome_servico, a.status, a.aviso_cliente
         FROM agendamentos a
         JOIN negocios n ON a.id_negocio = n.id
         JOIN usuarios f ON a.id_funcionario = f.id
@@ -55,6 +56,10 @@ try {
     $stmt_historico->execute(['id_cliente' => $id_cliente]);
     $historico_agendamentos = $stmt_historico->fetchAll(PDO::FETCH_ASSOC);
     
+    // Os avisos do estabelecimento vão aparecer nesta página, então deixam de ser novidade no sino
+    $stmt_lido = $pdo->prepare("UPDATE agendamentos SET aviso_lido = 1 WHERE id_cliente = :id_cliente AND aviso_lido = 0");
+    $stmt_lido->execute(['id_cliente' => $id_cliente]);
+
     // --- [NOVO] 4. Verifica quais já foram avaliados ---
     // Cria uma lista simples de IDs que já têm avaliação
     $avaliados = [];
@@ -133,7 +138,7 @@ try {
         
         <div class="appointments-section-heading">
             <h2 class="section-title">Próximos Agendamentos</h2>
-            <span class="appointments-count"><?php echo count($proximos_agendamentos); ?> <?php echo count($proximos_agendamentos) === 1 ? 'horário' : 'horários'; ?></span>
+            <span class="appointments-count"><?php echo $total_confirmados; ?> <?php echo $total_confirmados === 1 ? 'horário' : 'horários'; ?></span>
         </div>
         <div class="appointments-list">
             <?php if (count($proximos_agendamentos) > 0): ?>
@@ -142,7 +147,7 @@ try {
                         $ts = strtotime($ag['data_hora_inicio']);
                         $dia_s = date('w', $ts); $d = date('d', $ts); $m = date('n', $ts); $y = date('Y', $ts);
                     ?>
-                    <div class="appointment-card">
+                    <div class="appointment-card<?= $ag['status'] === 'cancelado' ? ' is-past' : '' ?>">
                         <div class="card-header">
                             <h3><?php echo $dias_traduzidos[$dia_s]; ?>, <?php echo $d; ?> de <?php echo $meses_traduzidos[$m]; ?> de <?php echo $y; ?></h3>
                             <span>às <?php echo date('H:i', $ts); ?></span>
@@ -150,11 +155,18 @@ try {
                         <div class="card-body">
                             <strong><?php echo htmlspecialchars($ag['nome_negocio']); ?></strong>
                             <p><?php echo htmlspecialchars($ag['nome_servico']); ?> com <?php echo htmlspecialchars(nome_curto($ag['funcionario_nome'])); ?></p>
-                            <p class="endereco"><?php echo htmlspecialchars($ag['endereco_texto']); ?></p>
+                            <p class="endereco"><?php echo htmlspecialchars((string)$ag['endereco_texto']); ?></p>
+                            <?php if ($ag['aviso_cliente']): ?>
+                                <p class="aviso-agendamento"><?= htmlspecialchars($ag['aviso_cliente']) ?></p>
+                            <?php endif; ?>
                         </div>
                         <div class="card-actions">
+                            <?php if ($ag['status'] === 'cancelado'): ?>
+                                <a href="agendamento.php?id_negocio=<?= (int)$ag['id_negocio'] ?>" class="action-btn rebook-btn">Escolher outro horário</a>
+                            <?php else: ?>
                             <a href="chat.php?id=<?php echo $ag['id']; ?>" class="action-btn chat-btn"><i class="fas fa-comment"></i> Chat</a>
                             <?= botao_post(BASE_URL . '/controllers/AgendamentoController.php', ['action' => 'cancelar', 'id' => $ag['id']], 'action-btn cancel-btn', '<i class="fas fa-times"></i> Cancelar', 'Tem certeza?', 'Cancelar agendamento') ?>
+                            <?php endif; ?>
                         </div>
                     </div>
                 <?php endforeach; ?>
@@ -195,6 +207,10 @@ try {
                             <strong><?php echo htmlspecialchars($ag['nome_negocio']); ?></strong>
                             <p><?php echo htmlspecialchars($ag['nome_servico']); ?> com <?php echo htmlspecialchars(nome_curto($ag['funcionario_nome'])); ?></p>
                             
+                            <?php if ($ag['aviso_cliente']): ?>
+                                <p class="aviso-agendamento"><?= htmlspecialchars($ag['aviso_cliente']) ?></p>
+                            <?php endif; ?>
+
                             <?php if ($ja_avaliado): ?>
                                 <p class="status-badge avaliado"><i class="fas fa-star"></i> Já Avaliado</p>
                             <?php else: ?>

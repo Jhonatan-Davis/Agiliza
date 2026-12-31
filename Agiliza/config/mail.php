@@ -25,3 +25,22 @@ function criarMailer(string $remetente): PHPMailer
     $mail->setFrom(env('MAIL_USERNAME'), $remetente);
     return $mail;
 }
+
+// Envia um e-mail. Se falhar, registra no log e retorna false: a agenda nunca para por causa do e-mail.
+function enviar_email(string $para, string $assunto, string $html, string $responder_para = ''): bool
+{
+    try {
+        $mail = criarMailer('Agiliza - Notificações');
+        $mail->addAddress($para);
+        if ($responder_para !== '') {
+            $mail->addReplyTo($responder_para);
+        }
+        $mail->isHTML(true);
+        $mail->Subject = $assunto;
+        $mail->Body = $html;
+        return $mail->send();
+    } catch (Exception $e) {
+        error_log('Agiliza e-mail: ' . $e->getMessage());
+        return false;
+    }
+}

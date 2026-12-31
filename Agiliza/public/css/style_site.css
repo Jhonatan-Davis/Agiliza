@@ -3289,3 +3289,12 @@ body.modal-open {
 .convite-aceitar:hover {
   background: var(--agiliza-brand-dark);
 }
+
+/* ---- Aviso de remarcação ou cancelamento pelo estabelecimento ---- */
+.aviso-agendamento {
+  margin-top: 0.75rem;
+  padding: 0.625rem 0.75rem;
+  background: #fff3d1;
+  border-radius: 8px;
+  color: var(--agiliza-ink);
+}

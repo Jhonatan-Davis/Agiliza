@@ -2905,3 +2905,139 @@ body {
     overflow: hidden;
   }
 }
+
+/* ---- Remarcar e cancelar agendamento ---- */
+.agenda-item-acao,
+.cliente-acoes {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.agenda-item-acao a {
+  color: var(--agiliza-brand);
+  font-size: 1.25rem;
+}
+.agenda-item-acao a:hover {
+  color: var(--agiliza-brand-dark);
+}
+.aviso-painel {
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--agiliza-brand-soft);
+  border: 1px solid var(--agiliza-brand);
+  border-radius: 8px;
+  color: var(--agiliza-brand-dark);
+}
+.aviso-painel.aviso-erro {
+  background: #fdf0ee;
+  border-color: #b3372f;
+  color: #8f2a24;
+}
+.alterar-agendamento .form-card {
+  max-width: 44rem;
+}
+.alterar-resumo strong {
+  display: block;
+  color: var(--agiliza-ink);
+  font-size: 1.15rem;
+}
+.alterar-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0 1rem;
+}
+.alterar-agendamento .form-group input,
+.alterar-agendamento .form-group select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  background: #fff;
+  border: 1px solid var(--agiliza-border);
+  border-radius: 8px;
+  color: var(--agiliza-ink);
+  font: inherit;
+}
+.alterar-horarios {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+.alterar-horarios legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+#horarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  color: var(--agiliza-muted);
+}
+#horarios label {
+  position: relative;
+  cursor: pointer;
+}
+#horarios input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+#horarios span {
+  display: block;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--agiliza-border);
+  border-radius: 8px;
+  color: var(--agiliza-ink);
+}
+#horarios input:hover + span {
+  border-color: var(--agiliza-brand);
+}
+#horarios input:checked + span {
+  background: var(--agiliza-brand);
+  border-color: var(--agiliza-brand);
+  color: #fff;
+}
+#horarios input:focus-visible + span {
+  outline: 2px solid var(--agiliza-brand);
+  outline-offset: 2px;
+}
+.form-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.botao-perigo {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  background: #fff;
+  border: 1px solid #b3372f;
+  border-radius: 8px;
+  color: #b3372f;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.botao-perigo:hover {
+  background: #b3372f;
+  color: #fff;
+}
+.alterar-horarios legend {
+  font-weight: 600;
+}
+@media (max-width: 767px) {
+  .agenda-paginacao {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .agenda-paginacao-nav {
+    display: flex;
+    gap: 0.5rem;
+    width: 100%;
+  }
+  .agenda-paginacao-nav a {
+    flex: 1;
+    margin: 0;
+    padding-inline: 0.5rem;
+    text-align: center;
+  }
+}

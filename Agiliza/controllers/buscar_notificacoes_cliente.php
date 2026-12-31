@@ -31,6 +31,16 @@ try {
     $stmt_chat->execute(['id_cliente' => $id_cliente]);
     $chats = $stmt_chat->fetchAll(PDO::FETCH_ASSOC);
 
+    // Remarcações e cancelamentos feitos pelo estabelecimento que o cliente ainda não viu
+    $stmt_avisos = $pdo->prepare(
+        "SELECT a.id, a.status, a.aviso_cliente, a.aviso_em, n.nome_negocio
+         FROM agendamentos a JOIN negocios n ON n.id = a.id_negocio
+         WHERE a.id_cliente = :id_cliente AND a.aviso_cliente IS NOT NULL AND a.aviso_lido = 0
+         ORDER BY a.aviso_em DESC"
+    );
+    $stmt_avisos->execute(['id_cliente' => $id_cliente]);
+    $avisos = $stmt_avisos->fetchAll(PDO::FETCH_ASSOC);
+
     // 2. BUSCAR "NOTIFICAÇÕES DE SISTEMA" (Agendamentos recentes)
     // Mostra os últimos 5 agendamentos criados ou atualizados recentemente
     $stmt_agenda = $pdo->prepare(
@@ -52,6 +62,16 @@ try {
 
     // --- MONTAR A LISTA ---
     
+    foreach ($avisos as $aviso) {
+        $notificacoes[] = [
+            'titulo' => ($aviso['status'] === 'cancelado' ? 'Horário cancelado: ' : 'Horário remarcado: ') . $aviso['nome_negocio'],
+            'texto' => $aviso['aviso_cliente'],
+            'data' => $aviso['aviso_em'],
+            'link' => BASE_URL . '/views/cliente/meus_agendamentos.php',
+            'tipo' => 'sistema'
+        ];
+    }
+
     // Adiciona Chats
     foreach ($chats as $c) {
         $notificacoes[] = [
@@ -64,7 +84,11 @@ try {
     }
 
     // Adiciona Agendas (Simulando o Email)
+    $com_aviso = array_column($avisos, 'id');
     foreach ($agendas as $a) {
+        if (in_array($a['id_agendamento'], $com_aviso)) {
+            continue; // Já está na lista como aviso
+        }
         $texto = "";
         $titulo = "";
         
@@ -88,8 +112,8 @@ try {
         ];
     }
 
-    // Conta apenas as de CHAT para o número vermelho (para não ficar chato)
-    $nao_lidas = count($chats);
+    // O ponto do sino acende para mensagens e avisos ainda não vistos
+    $nao_lidas = count($chats) + count($avisos);
 
     echo json_encode([
         'sucesso' => true,

@@ -27,7 +27,20 @@ if ($menu_dono) {
 }
 
 $menu_atual = basename($_SERVER['SCRIPT_NAME'], '.php');
-$menu_atual = ['editar_servico' => 'meus_servicos', 'detalhe_cliente' => 'meus_clientes'][$menu_atual] ?? $menu_atual;
+$menu_atual = [
+    'editar_servico' => 'meus_servicos', 'detalhe_cliente' => 'meus_clientes', 'alterar_agendamento' => 'agenda_completa'
+][$menu_atual] ?? $menu_atual;
+
+// Mensagem deixada pela acao anterior; aparece uma vez so
+function mostrar_aviso_painel(): void
+{
+    $aviso = $_SESSION['aviso_painel'] ?? null;
+    unset($_SESSION['aviso_painel']);
+    if ($aviso) {
+        echo '<div class="aviso-painel' . ($aviso['erro'] ? ' aviso-erro' : '') . '" role="status">' . htmlspecialchars($aviso['texto']) . '</div>';
+    }
+}
+
 $menu_base = BASE_URL . ($menu_dono ? '/views/painel_dono/' : '/views/painel_funcionario/');
 ?>
 <header class="mobile-header">
