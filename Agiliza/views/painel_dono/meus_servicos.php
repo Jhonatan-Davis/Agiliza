@@ -40,94 +40,61 @@ try {
         <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
-            <h2>Gerenciar Serviços</h2>
-            <?php mostrar_pendencias($pdo, (int)$id_negocio); ?>
-            
-            <?php
-                if (isset($_GET['sucesso'])) {
-                    echo '<div class="error-message auto-dismiss-message" style="background-color: #4CAF50;">Ação realizada com sucesso!</div>';
-                }
-                if (isset($_GET['erro'])) {
-                    echo '<div class="error-message auto-dismiss-message" style="background-color: #ff3333;">'.htmlspecialchars($_GET['erro']).'</div>';
-                }
-            ?>
+            <div class="pagina">
+                <h2>Meus Serviços</h2>
+                <p>É o que os clientes podem agendar com você.</p>
+                <?php mostrar_pendencias($pdo, (int)$id_negocio); ?>
+                <?php aviso_painel(isset($_GET['sucesso']) ? 'Serviços atualizados.' : null); ?>
+                <?php aviso_painel($_GET['erro'] ?? null, true); ?>
 
-            <div class="form-card" style="margin-bottom: 2rem;">
-                <h3>Cadastrar Novo Serviço</h3>
-                <form action="processar_servico.php" method="POST"><?= csrf_campo() ?>
-                    <input type="hidden" name="action" value="add">
-                    
-                    <div class="form-group">
-                        <label for="nome_servico">Nome do Serviço (Ex: Corte Masculino)</label>
-                        <input type="text" id="nome_servico" name="nome_servico" required>
-                    </div>
+                <details class="novo" <?= $servicos ? '' : 'open' ?>>
+                    <summary><i class="fas fa-plus" aria-hidden="true"></i> Novo serviço</summary>
+                    <form action="processar_servico.php" method="POST"><?= csrf_campo() ?>
+                        <input type="hidden" name="action" value="add">
+                        <div class="form-group">
+                            <label for="nome_servico">Nome</label>
+                            <input type="text" id="nome_servico" name="nome_servico" maxlength="180" placeholder="Ex: Corte masculino" required>
+                        </div>
+                        <div class="campos">
+                            <div class="form-group">
+                                <label for="preco">Preço (R$)</label>
+                                <input type="number" step="0.01" min="0" id="preco" name="preco" placeholder="35,50" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="duracao_minutos">Duração (minutos)</label>
+                                <input type="number" min="5" id="duracao_minutos" name="duracao_minutos" placeholder="30" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="frequencia_retorno">Lembrar de voltar em (dias) <span>opcional</span></label>
+                                <input type="number" min="1" id="frequencia_retorno" name="frequencia_retorno" placeholder="30">
+                            </div>
+                        </div>
+                        <button type="submit" class="form-button">Cadastrar serviço</button>
+                    </form>
+                </details>
 
-                    <div class="form-group">
-                        <label for="preco">Preço (R$)</label>
-                        <input type="number" step="0.01" id="preco" name="preco" placeholder="Ex: 35.50" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="duracao_minutos">Duração (em minutos)</label>
-                        <input type="number" id="duracao_minutos" name="duracao_minutos" placeholder="Ex: 30" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="frequencia_retorno">
-                            <i class="fas fa-sync-alt" style="color: #7E57C2;"></i> Lembrete de Retorno (dias)
-                        </label>
-                        <input type="number" id="frequencia_retorno" name="frequencia_retorno" 
-                               placeholder="Ex: 30 (Deixe vazio para não lembrar)" min="1">
-                    </div>
-                    
-                    <button type="submit" class="form-button">Cadastrar Serviço</button>
-                </form>
-            </div>
-
-            <h3>Serviços Cadastrados</h3>
-            <table class="tabela-agenda">
-                <thead>
-                    <tr>
-                        <th>Nome do Serviço</th>
-                        <th>Preço</th>
-                        <th>Duração</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (count($servicos) > 0): ?>
+                <?php if ($servicos): ?>
+                    <ul class="lista-itens">
                         <?php foreach ($servicos as $servico): ?>
-                            <tr>
-                                <td><?php echo htmlspecialchars($servico['nome_servico']); ?></td>
-                                <td>R$ <?php echo number_format($servico['preco'], 2, ',', '.'); ?></td>
-                                <td><?php echo $servico['duracao_minutos']; ?> min</td>
-                                <td class="actions-cell">
-                                    <a href="editar_servico.php?id=<?php echo $servico['id']; ?>" class="icon-edit" title="Editar Serviço">
-                                        <i class="fas fa-edit"></i>
-                                    </a>
-                                    <?= botao_post('processar_servico.php', ['action' => 'delete', 'id' => $servico['id']], 'icon-delete', '<i class="fas fa-trash-alt"></i>', 'Tem certeza que deseja excluir este serviço?', 'Excluir Serviço') ?>
-                                </td>
-                            </tr>
+                            <li>
+                                <div class="item-texto">
+                                    <strong><?= htmlspecialchars($servico['nome_servico']) ?></strong>
+                                    <span><?= (int)$servico['duracao_minutos'] ?> minutos</span>
+                                    <?php if ($servico['frequencia_retorno_dias']): ?>
+                                        <span>Lembra o cliente de voltar em <?= (int)$servico['frequencia_retorno_dias'] ?> dias</span>
+                                    <?php endif; ?>
+                                </div>
+                                <strong class="item-valor">R$ <?= number_format($servico['preco'], 2, ',', '.') ?></strong>
+                                <div class="item-acoes">
+                                    <a href="editar_servico.php?id=<?= (int)$servico['id'] ?>" class="acao" title="Editar serviço" aria-label="Editar serviço"><i class="fas fa-pen" aria-hidden="true"></i></a>
+                                    <?= botao_post('processar_servico.php', ['action' => 'delete', 'id' => $servico['id']], 'acao acao-excluir', '<i class="fas fa-trash-alt" aria-hidden="true"></i>', 'Excluir este serviço?', 'Excluir serviço') ?>
+                                </div>
+                            </li>
                         <?php endforeach; ?>
-                    <?php else: ?>
-                        <tr>
-                            <td colspan="4" style="text-align: center;">Nenhum serviço cadastrado.</td>
-                        </tr>
-                    <?php endif; ?>
-                </tbody>
-            </table>
+                    </ul>
+                <?php endif; ?>
+            </div>
         </main>
     </div>
-    
-    <script>
-        document.addEventListener('DOMContentLoaded', (event) => {
-            const alertMessage = document.querySelector('.auto-dismiss-message');
-            if (alertMessage) {
-                setTimeout(() => {
-                    alertMessage.classList.add('fade-out');
-                }, 3000); 
-            }
-        });
-    </script>
 </body>
 </html>

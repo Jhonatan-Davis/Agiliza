@@ -21,6 +21,15 @@ try {
     $stmt = $pdo->prepare("SELECT nome, email, foto_perfil_url FROM usuarios WHERE id = :id");
     $stmt->execute(['id' => $id_funcionario]);
     $funcionario = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    $stmt = $pdo->prepare("SELECT nome_negocio FROM negocios WHERE id = :id");
+    $stmt->execute(['id' => $_SESSION['id_negocio'] ?? 0]);
+    $nome_negocio = $stmt->fetchColumn();
+
+    // As mesmas fotos que o cliente ve ao escolher o profissional
+    $stmt = $pdo->prepare("SELECT url_imagem FROM portfolio_fotos WHERE id_funcionario = :id AND destaque_popup = 1 LIMIT 4");
+    $stmt->execute(['id' => $id_funcionario]);
+    $destaques = $stmt->fetchAll(PDO::FETCH_COLUMN);
 } catch (PDOException $e) {
     die("Erro ao buscar dados: " . mensagem_erro($e));
 }
@@ -40,140 +49,92 @@ try {
         <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
-            <h2>Meu Perfil Pessoal</h2>
-            <p>Atualize suas informações pessoais. Estes dados são usados para seu login e para o cliente identificar você.</p>
-
-            <div class="form-card" style="max-width: 700px;">
-                <h3>Editar Informações</h3>
-                
+            <?php
+                $avisos = array_intersect_key($_SESSION, array_flip(['erro_perfil', 'erro_senha', 'sucesso_senha']));
+                unset($_SESSION['erro_perfil'], $_SESSION['erro_senha'], $_SESSION['sucesso_senha']);
+            ?>
+            <div class="pagina">
+                <h2>Meu Perfil</h2>
+                <p>Mude sua foto, seus dados e sua senha.</p>
                 <?php
-                    if (isset($_SESSION['erro_perfil'])) {
-                        echo '<div class="error-message auto-dismiss-message" style="background-color: #ff3333;">'.$_SESSION['erro_perfil'].'</div>';
-                        unset($_SESSION['erro_perfil']);
-                    }
-                    if (isset($_GET['sucesso']) && !isset($_SESSION['sucesso_senha'])) {
-                        echo '<div class="error-message auto-dismiss-message" style="background-color: #4CAF50;">Perfil atualizado com sucesso!</div>';
-                    }
+                    aviso_painel($avisos['erro_perfil'] ?? $avisos['erro_senha'] ?? null, true);
+                    aviso_painel($avisos['sucesso_senha'] ?? (isset($_GET['sucesso']) ? 'Perfil atualizado.' : null));
+                    $tem_foto = !empty($funcionario['foto_perfil_url']);
                 ?>
-                
-                <form action="<?php echo $e_dono ? 'processar_perfil_funcionario.php' : 'processar_perfil_funcionario.php'; ?>" method="POST" enctype="multipart/form-data"><?= csrf_campo() ?>
-                    <input type="hidden" name="action" value="salvar_perfil">
-                    
-                    <div class="form-group">
-                        <label>Sua Foto de Perfil (Opcional)</label>
-                        <div class="form-group-file">
-                            <input type="file" id="foto_perfil" name="foto_perfil" class="file-input-hidden" accept="image/*" onchange="updateFilename(this.id, 'filename-perfil')">
-                            <label for="foto_perfil" class="file-input-label">Escolher arquivo</label>
-                            <span class="file-input-filename" id="filename-perfil">Nenhum arquivo escolhido</span>
+
+                <div class="perfil">
+                    <section class="cracha" aria-label="Como o cliente vê você">
+                        <div class="cracha-foto">
+                            <i class="fas fa-user" aria-hidden="true"></i>
+                            <img id="ver-foto" src="<?= $tem_foto ? htmlspecialchars(public_asset_url($funcionario['foto_perfil_url'])) : '' ?>" alt="Sua foto" <?= $tem_foto ? '' : 'hidden' ?>>
+                            <input type="file" id="foto_perfil" name="foto_perfil" form="form-perfil" accept="image/*" data-mostrar="ver-foto">
+                            <label for="foto_perfil"><i class="fas fa-camera" aria-hidden="true"></i> <?= $tem_foto ? 'Trocar foto' : 'Adicionar foto' ?></label>
                         </div>
-                        <?php if (!empty($funcionario['foto_perfil_url'])): ?>
-                            <div class="preview-container">
-                                <img src="<?php echo public_asset_url($funcionario['foto_perfil_url']); ?>?v=<?php echo time(); ?>" alt="Foto Atual" class="preview-perfil">
+                        <div class="cracha-texto">
+                            <p class="cracha-salvar" id="foto-pendente" role="status" hidden>Foto nova escolhida. Falta salvar.</p>
+                            <strong><?= htmlspecialchars(nome_curto($funcionario['nome'])) ?></strong>
+                            <?php if ($nome_negocio): ?><span><?= htmlspecialchars($nome_negocio) ?></span><?php endif; ?>
+                            <?php if ($destaques): ?>
+                                <div class="cracha-fotos">
+                                    <?php foreach ($destaques as $url): ?><img src="<?= htmlspecialchars(public_asset_url($url)) ?>" alt=""><?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
+                            <p>É assim que o cliente vê você ao agendar. <a href="meu_portfolio.php"><?= $destaques ? 'Mudar fotos em destaque' : 'Mostrar fotos do seu trabalho' ?></a></p>
+                        </div>
+                    </section>
+
+                    <div class="conta">
+                        <form id="form-perfil" action="processar_perfil_funcionario.php" method="POST" enctype="multipart/form-data"><?= csrf_campo() ?>
+                            <input type="hidden" name="action" value="salvar_perfil">
+                            <h3>Seus dados</h3>
+                            <div class="form-group">
+                                <label for="nome">Nome completo</label>
+                                <input type="text" id="nome" name="nome" value="<?= htmlspecialchars($funcionario['nome']) ?>" autocomplete="name" required>
                             </div>
-                        <?php endif; ?>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="nome">Nome Completo</label>
-                        <input type="text" id="nome" name="nome" value="<?php echo htmlspecialchars($funcionario['nome']); ?>" required>
-                    </div>
+                            <div class="form-group">
+                                <label for="email">E-mail <span>usado para entrar</span></label>
+                                <input type="email" id="email" name="email" value="<?= htmlspecialchars($funcionario['email']) ?>" autocomplete="email" required>
+                            </div>
+                            <button type="submit" class="form-button">Salvar alterações</button>
+                        </form>
 
-                    <div class="form-group">
-                        <label for="email">E-mail (para login)</label>
-                        <input type="email" id="email" name="email" value="<?php echo htmlspecialchars($funcionario['email']); ?>" required>
-                    </div>
-                    
-                    <button type="submit" class="form-button">Salvar Alterações</button>
-                </form>
-            </div>
+                        <details <?= isset($avisos['erro_senha']) ? 'open' : '' ?>>
+                            <summary>
+                                <span><strong>Senha</strong> Troque quando precisar</span>
+                                <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                            </summary>
+                            <form action="processar_perfil_funcionario.php" method="POST"><?= csrf_campo() ?>
+                                <input type="hidden" name="action" value="mudar_senha">
+                                <div class="form-group">
+                                    <label for="senha_atual">Senha atual</label>
+                                    <input type="password" id="senha_atual" name="senha_atual" autocomplete="current-password" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="nova_senha">Nova senha</label>
+                                    <input type="password" id="nova_senha" name="nova_senha" autocomplete="new-password" pattern="(?=.*[A-Z])(?=.*[0-9]).{6,}" title="Pelo menos 6 caracteres, com 1 letra maiúscula e 1 número" aria-describedby="regras-senha" required>
+                                    <small id="regras-senha">Pelo menos 6 caracteres, com 1 letra maiúscula e 1 número.</small>
+                                </div>
+                                <div class="form-group">
+                                    <label for="confirmar_nova_senha">Repita a nova senha</label>
+                                    <input type="password" id="confirmar_nova_senha" name="confirmar_nova_senha" autocomplete="new-password" required>
+                                </div>
+                                <button type="submit" class="form-button">Alterar senha</button>
+                            </form>
+                        </details>
 
-            <div class="form-card" style="max-width: 700px; margin-top: 2rem;">
-                <h3>Alterar Senha</h3>
-                
-                <?php
-                    if (isset($_SESSION['erro_senha'])) {
-                        echo '<div class="error-message auto-dismiss-message" style="background-color: #ff3333;">'.$_SESSION['erro_senha'].'</div>';
-                        unset($_SESSION['erro_senha']);
-                    }
-                    if (isset($_SESSION['sucesso_senha'])) {
-                        echo '<div class="error-message auto-dismiss-message" style="background-color: #4CAF50;">'.$_SESSION['sucesso_senha'].'</div>';
-                    }
-                ?>
-                
-                <form action="<?php echo $e_dono ? 'processar_perfil_funcionario.php' : 'processar_perfil_funcionario.php'; ?>" method="POST"><?= csrf_campo() ?>
-                    <input type="hidden" name="action" value="mudar_senha">
-                
-                    <div class="form-group">
-                        <label for="senha_atual">Sua Senha Atual</label>
-                        <input type="password" id="senha_atual" name="senha_atual" required>
+                        <a class="conta-excluir" href="<?= BASE_URL ?>/views/institucional/excluir_conta.php">
+                            <span>Excluir minha conta</span>
+                            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                        </a>
                     </div>
-                    
-                    <div class="form-group">
-                        <label for="nova_senha">Nova Senha</label>
-                        <input type="password" id="nova_senha" name="nova_senha" required>
-                        
-                        <div id="requisitos-senha">
-                            <h4>A nova senha deve conter:</h4>
-                            <ul>
-                                <li id="req-comprimento">Pelo menos 6 caracteres</li>
-                                <li id="req-maiuscula">Pelo menos 1 letra maiúscula (A-Z)</li>
-                                <li id="req-numero">Pelo menos 1 número (0-9)</li>
-                            </ul>
-                        </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="confirmar_nova_senha">Confirmar Nova Senha</label>
-                        <input type="password" id="confirmar_nova_senha" name="confirmar_nova_senha" required>
-                    </div>
-                    
-                    <button type="submit" class="form-button">Alterar Senha</button>
-                </form>
+                </div>
             </div>
-            <p class="link-excluir-conta"><a href="<?= BASE_URL ?>/views/institucional/excluir_conta.php">Excluir minha conta</a></p>
         </main>
     </div>
-
-<script>
-    // 1. Script para mostrar o nome do arquivo
-    function updateFilename(inputId, spanId) {
-        const input = document.getElementById(inputId);
-        const span = document.getElementById(spanId);
-        if (input.files && input.files.length > 0) {
-            span.textContent = input.files[0].name;
-        } else {
-            span.textContent = 'Nenhum arquivo escolhido';
-        }
-    }
-
-    // 2. Script da Mensagem que desaparece
-    document.addEventListener('DOMContentLoaded', (event) => {
-        document.querySelectorAll('.auto-dismiss-message').forEach(function(alertMessage) {
-            if (alertMessage) {
-                setTimeout(() => {
-                    alertMessage.classList.add('fade-out');
-                }, 3000);
-            }
+    <script>
+        document.getElementById('foto_perfil').addEventListener('change', (evento) => {
+            document.getElementById('foto-pendente').hidden = !evento.target.files[0];
         });
-    });
-
-    // 3. Script dos Requisitos de Senha
-    const inputNovaSenha = document.getElementById('nova_senha');
-    const requisitosBox = document.getElementById('requisitos-senha');
-    if (inputNovaSenha) {
-        const reqComprimento = document.getElementById('req-comprimento');
-        const reqMaiuscula = document.getElementById('req-maiuscula');
-        const reqNumero = document.getElementById('req-numero');
-
-        inputNovaSenha.addEventListener('focus', () => { requisitosBox.style.display = 'block'; });
-        inputNovaSenha.addEventListener('blur', () => { requisitosBox.style.display = 'none'; });
-        inputNovaSenha.addEventListener('input', () => {
-            const senha = inputNovaSenha.value;
-            if (senha.length >= 6) { reqComprimento.classList.add('valido'); } else { reqComprimento.classList.remove('valido'); }
-            if (/[A-Z]/.test(senha)) { reqMaiuscula.classList.add('valido'); } else { reqMaiuscula.classList.remove('valido'); }
-            if (/[0-9]/.test(senha)) { reqNumero.classList.add('valido'); } else { reqNumero.classList.remove('valido'); }
-        });
-    }
-</script>
+    </script>
 </body>
 </html>

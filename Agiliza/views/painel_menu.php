@@ -31,14 +31,20 @@ $menu_atual = [
     'editar_servico' => 'meus_servicos', 'detalhe_cliente' => 'meus_clientes', 'alterar_agendamento' => 'agenda_completa'
 ][$menu_atual] ?? $menu_atual;
 
+// Aviso no topo da tela. Aceita o que vier do endereco: o que nao for texto e ignorado
+function aviso_painel(mixed $texto, bool $erro = false): void
+{
+    if (is_string($texto) && $texto !== '') {
+        echo '<div class="aviso-painel' . ($erro ? ' aviso-erro' : '') . '" role="status">' . htmlspecialchars($texto) . '</div>';
+    }
+}
+
 // Mensagem deixada pela acao anterior; aparece uma vez so
 function mostrar_aviso_painel(): void
 {
     $aviso = $_SESSION['aviso_painel'] ?? null;
     unset($_SESSION['aviso_painel']);
-    if ($aviso) {
-        echo '<div class="aviso-painel' . ($aviso['erro'] ? ' aviso-erro' : '') . '" role="status">' . htmlspecialchars($aviso['texto']) . '</div>';
-    }
+    aviso_painel($aviso['texto'] ?? null, !empty($aviso['erro']));
 }
 
 $menu_base = BASE_URL . ($menu_dono ? '/views/painel_dono/' : '/views/painel_funcionario/');

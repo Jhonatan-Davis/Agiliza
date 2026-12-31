@@ -41,7 +41,7 @@ unset($_SESSION['aviso_documento']);
         <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
-            <div class="negocio">
+            <div class="pagina">
             <h2>Meu Negócio</h2>
             <p>É assim que os clientes encontram você. Troque as imagens e os dados aqui mesmo.</p>
             <?php mostrar_pendencias($pdo, (int)$id_negocio); ?>

@@ -13,6 +13,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape') mostrarMenu(false);
     });
 
+    // Foto escolhida aparece antes de enviar
+    document.querySelectorAll('input[data-mostrar]').forEach((campo) => campo.addEventListener('change', () => {
+        const imagem = document.getElementById(campo.dataset.mostrar);
+        if (campo.files[0]) {
+            imagem.src = URL.createObjectURL(campo.files[0]);
+            imagem.hidden = false;
+        }
+    }));
+
     // Computador: reduz o menu aos icones. O cookie faz a proxima pagina ja abrir do mesmo jeito
     const recolher = document.getElementById('sidebar-recolher');
     recolher.addEventListener('click', () => {

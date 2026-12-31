@@ -69,15 +69,17 @@ $data_hoje_obj = new DateTime(); // Para checar se o agendamento já passou
         <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
+            <div class="pagina">
+            <h2>Agenda Completa</h2>
             <?php mostrar_aviso_painel(); ?>
             
             <div class="agenda-paginacao">
                 <div class="agenda-paginacao-titulo">
-                    Semana de <?php echo $data_inicio_semana->format('d/m'); ?> à <?php echo $data_fim_semana->format('d/m'); ?>
+                    Semana de <?php echo $data_inicio_semana->format('d/m'); ?> a <?php echo $data_fim_semana->format('d/m'); ?>
                 </div>
                 <div class="agenda-paginacao-nav">
-                    <a href="<?php echo $link_semana_anterior; ?>">&larr; Semana Anterior</a>
-                    <a href="<?php echo $link_semana_proxima; ?>">Próxima Semana &rarr;</a>
+                    <a href="<?php echo $link_semana_anterior; ?>"><i class="fas fa-chevron-left" aria-hidden="true"></i> Anterior</a>
+                    <a href="<?php echo $link_semana_proxima; ?>">Próxima <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
                 </div>
             </div>
 
@@ -99,10 +101,10 @@ $data_hoje_obj = new DateTime(); // Para checar se o agendamento já passou
                             $dia_atual_loop = $dia_ag_formatado; // Atualiza o "dia atual"
                             $dia_semana_num = $data_ag->format('w');
                         ?>
-                            <h2 class="agenda-dia-header">
+                            <h3 class="agenda-dia-header">
                                 <?php echo $dias_traduzidos[$dia_semana_num]; ?>
                                 <span><?php echo $data_ag->format('d/m/Y'); ?></span>
-                            </h2>
+                            </h3>
                         <?php endif; ?>
 
                         <div class="agenda-item <?php echo $passado_class; ?>">
@@ -128,7 +130,7 @@ $data_hoje_obj = new DateTime(); // Para checar se o agendamento já passou
                     <?php endforeach; ?>
 
                 <?php else: ?>
-                    <div class="empty-message-card" style="min-height: 400px;">
+                    <div class="form-card empty-message-card">
                         <i class="fas fa-calendar-check"></i>
                         <span>Nenhum agendamento confirmado para esta semana.</span>
                     </div>
@@ -136,6 +138,7 @@ $data_hoje_obj = new DateTime(); // Para checar se o agendamento já passou
 
             </div>
             
+            </div>
         </main>
     </div>
     <?php require APP_ROOT . '/views/cliente/footer.php'; ?>

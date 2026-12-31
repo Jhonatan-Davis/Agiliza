@@ -49,37 +49,36 @@ try {
         <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
-            <h2>Editar Serviço</h2>
-            
-            <div class="form-card">
-                <form action="processar_servico.php" method="POST"><?= csrf_campo() ?>
-                    <input type="hidden" name="action" value="edit">
-                    <input type="hidden" name="id_servico" value="<?php echo $servico['id']; ?>">
-                    
-                    <div class="form-group">
-                        <label for="nome_servico">Nome do Serviço</label>
-                        <input type="text" id="nome_servico" name="nome_servico" 
-                               value="<?php echo htmlspecialchars($servico['nome_servico']); ?>" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="preco">Preço (R$)</label>
-                        <input type="number" step="0.01" id="preco" name="preco" 
-                               value="<?php echo htmlspecialchars($servico['preco']); ?>" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="duracao_minutos">Duração (em minutos)</label>
-                        <input type="number" id="duracao_minutos" name="duracao_minutos" 
-                               value="<?php echo htmlspecialchars($servico['duracao_minutos']); ?>" required>
-                    </div>
-                    
-                    <button type="submit" class="form-button">Salvar Alterações</button>
-                    <a href="meus_servicos.php" style="margin-left: 10px; color: #b0b0b0;">Cancelar</a>
-                </form>
+            <div class="pagina">
+                <p><a href="meus_servicos.php" class="link-voltar"><i class="fas fa-chevron-left" aria-hidden="true"></i> Meus Serviços</a></p>
+                <h2>Editar serviço</h2>
+                <div class="form-card">
+                    <form action="processar_servico.php" method="POST"><?= csrf_campo() ?>
+                        <input type="hidden" name="action" value="edit">
+                        <input type="hidden" name="id_servico" value="<?= (int)$servico['id'] ?>">
+                        <div class="form-group">
+                            <label for="nome_servico">Nome</label>
+                            <input type="text" id="nome_servico" name="nome_servico" maxlength="180" placeholder="Ex: Corte masculino" value="<?= htmlspecialchars($servico['nome_servico'] ?? '') ?>" required>
+                        </div>
+                        <div class="campos">
+                            <div class="form-group">
+                                <label for="preco">Preço (R$)</label>
+                                <input type="number" step="0.01" min="0" id="preco" name="preco" placeholder="35,50" value="<?= htmlspecialchars($servico['preco'] ?? '') ?>" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="duracao_minutos">Duração (minutos)</label>
+                                <input type="number" min="5" id="duracao_minutos" name="duracao_minutos" placeholder="30" value="<?= htmlspecialchars($servico['duracao_minutos'] ?? '') ?>" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="frequencia_retorno">Lembrar de voltar em (dias) <span>opcional</span></label>
+                                <input type="number" min="1" id="frequencia_retorno" name="frequencia_retorno" placeholder="30" value="<?= htmlspecialchars($servico['frequencia_retorno_dias'] ?? '') ?>">
+                            </div>
+                        </div>
+                        <button type="submit" class="form-button">Salvar alterações</button>
+                    </form>
+                </div>
             </div>
         </main>
     </div>
-    <?php require APP_ROOT . '/views/cliente/footer.php'; ?>
 </body>
 </html>

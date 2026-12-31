@@ -49,66 +49,52 @@ try {
         <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
-            <h2>Controle Financeiro (Mês Atual)</h2>
-            
-            <div class="dashboard-grid" style="grid-template-columns: 1fr; margin-bottom: 2rem;">
-                <div class="dashboard-card" style="background-color: #ffebee; border-left: 5px solid #ff5555;">
-                    <h3 style="color: #c62828; margin-bottom: 0.5rem;">Total de Despesas</h3>
-                    <span style="font-size: 2rem; font-weight: bold; color: #c62828;">
-                        R$ -<?php echo number_format($total_despesas, 2, ',', '.'); ?>
-                    </span>
-                </div>
-            </div>
+            <div class="pagina">
+                <h2>Financeiro</h2>
+                <p>Despesas deste mês. O lucro aparece em <a href="historico.php">Histórico e Vendas</a>.</p>
+                <?php aviso_painel(isset($_GET['sucesso']) ? 'Despesas atualizadas.' : null); ?>
 
-            <div class="form-card" style="margin-bottom: 2rem;">
-                <h3>Lançar Nova Despesa</h3>
-                <form action="processar_financeiro.php" method="POST" class="horario-inputs" style="grid-template-columns: 2fr 1fr 1fr auto; align-items: end;"><?= csrf_campo() ?>
-                    <input type="hidden" name="action" value="add">
-                    
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label>Descrição</label>
-                        <input type="text" name="descricao" placeholder="Ex: Conta de Luz" required>
-                    </div>
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label>Valor (R$)</label>
-                        <input type="number" step="0.01" name="valor" placeholder="0,00" required>
-                    </div>
-                    <div class="form-group" style="margin-bottom:0;">
-                        <label>Data</label>
-                        <input type="date" name="data_despesa" value="<?php echo date('Y-m-d'); ?>" required>
-                    </div>
-                    
-                    <button type="submit" class="form-button" style="background-color: #ff5555; border-color: #ff5555;">Lançar Saída</button>
-                </form>
-            </div>
+                <details class="novo" <?= $despesas ? '' : 'open' ?>>
+                    <summary><i class="fas fa-plus" aria-hidden="true"></i> Nova despesa</summary>
+                    <form action="processar_financeiro.php" method="POST"><?= csrf_campo() ?>
+                        <input type="hidden" name="action" value="add">
+                        <div class="form-group">
+                            <label for="descricao">Descrição</label>
+                            <input type="text" id="descricao" name="descricao" maxlength="255" placeholder="Ex: Conta de luz" required>
+                        </div>
+                        <div class="campos">
+                            <div class="form-group">
+                                <label for="valor">Valor (R$)</label>
+                                <input type="number" step="0.01" min="0.01" id="valor" name="valor" placeholder="120,00" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="data_despesa">Data</label>
+                                <input type="date" id="data_despesa" name="data_despesa" value="<?= date('Y-m-d') ?>" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="form-button">Lançar despesa</button>
+                    </form>
+                </details>
 
-            <h3>Histórico de Despesas</h3>
-            <table class="tabela-agenda">
-                <thead>
-                    <tr>
-                        <th>Data</th>
-                        <th>Descrição</th>
-                        <th>Valor</th>
-                        <th>Ação</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (count($despesas) > 0): ?>
-                        <?php foreach ($despesas as $d): ?>
-                            <tr>
-                                <td><?php echo date('d/m/Y', strtotime($d['data_despesa'])); ?></td>
-                                <td><?php echo htmlspecialchars($d['descricao']); ?></td>
-                                <td style="color: #dc3545; font-weight: bold;">- R$ <?php echo number_format($d['valor'], 2, ',', '.'); ?></td>
-                                <td class="actions-cell">
-                                    <?= botao_post('processar_financeiro.php', ['action' => 'delete', 'id' => $d['id']], 'icon-delete', '<i class="fas fa-trash-alt"></i>', 'Apagar esta despesa?', 'Excluir Despesa') ?>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <tr><td colspan="4" style="text-align:center;">Nenhuma despesa lançada neste mês.</td></tr>
-                    <?php endif; ?>
-                </tbody>
-            </table>
+                <ul class="lista-itens">
+                    <li class="item-destaque">
+                        <div class="item-texto"><strong>Total do mês</strong></div>
+                        <strong class="item-valor item-total">R$ <?= number_format($total_despesas, 2, ',', '.') ?></strong>
+                    </li>
+                    <?php foreach ($despesas as $d): ?>
+                        <li>
+                            <div class="item-texto">
+                                <strong><?= htmlspecialchars($d['descricao']) ?></strong>
+                                <span><?= date('d/m/Y', strtotime($d['data_despesa'])) ?></span>
+                            </div>
+                            <strong class="item-valor">R$ <?= number_format($d['valor'], 2, ',', '.') ?></strong>
+                            <div class="item-acoes">
+                                <?= botao_post('processar_financeiro.php', ['action' => 'delete', 'id' => $d['id']], 'acao acao-excluir', '<i class="fas fa-trash-alt" aria-hidden="true"></i>', 'Excluir esta despesa?', 'Excluir despesa') ?>
+                            </div>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
         </main>
     </div>
 </body>

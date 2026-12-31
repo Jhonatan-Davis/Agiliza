@@ -1,14 +1,4 @@
 /* Tela Meu Negócio: a vitrine como o cliente vê e, abaixo, os dados em blocos */
-.negocio {
-  max-width: 64rem;
-  margin: 0 auto;
-}
-.negocio h2 {
-  margin: 0 0 0.25rem;
-}
-.negocio h2 + p {
-  margin: 0 0 1.5rem;
-}
 .edicao-negocio {
   min-width: 0;
   margin: 0;
@@ -19,20 +9,11 @@
   opacity: 0.5;
 }
 
-/* Campos e botões com a mesma letra da página */
-.negocio input,
-.negocio button {
-  font-family: inherit;
-}
-
 /* ---- Vitrine ---- */
-.vitrine,
-.blocos {
+.vitrine {
   background: #fff;
   border: 1px solid var(--agiliza-border);
   border-radius: 16px;
-}
-.vitrine {
   overflow: hidden;
 }
 .vitrine-capa {
@@ -158,48 +139,6 @@
   color: #b3372f !important;
 }
 
-/* ---- Blocos de dados ---- */
-.blocos {
-  margin-top: 1.25rem;
-}
-.bloco {
-  display: grid;
-  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
-  gap: 1rem 2.5rem;
-  padding: 1.75rem 1.5rem;
-}
-.bloco + .bloco {
-  border-top: 1px solid var(--agiliza-border);
-}
-.bloco h3 {
-  margin: 0 0 0.25rem;
-  font-size: 1.1rem;
-}
-.bloco p {
-  margin: 0 0 0.75rem;
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-.bloco .form-group {
-  margin-bottom: 1.25rem;
-}
-.bloco .form-group:last-child {
-  margin-bottom: 0;
-}
-.bloco .form-group label {
-  color: var(--agiliza-ink);
-  font-weight: 600;
-}
-.bloco .form-group label span {
-  color: var(--agiliza-muted);
-  font-weight: 400;
-}
-.bloco .form-group small {
-  display: block;
-  margin-top: 0.4rem;
-  color: var(--agiliza-muted);
-  font-size: 0.85rem;
-}
 .campo-icone {
   position: relative;
 }
@@ -216,31 +155,6 @@
 .campo-icone input[type="text"] {
   height: 2.75rem;
   padding-left: 2.75rem;
-}
-
-/* ---- Salvar sempre à mão ---- */
-.barra-salvar {
-  position: sticky;
-  bottom: 1rem;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  margin-top: 1.25rem;
-  padding: 0.75rem 0.75rem 0.75rem 1.5rem;
-  background: #fff;
-  border: 1px solid var(--agiliza-border);
-  border-radius: 14px;
-  box-shadow: 0 6px 20px rgba(24, 54, 66, 0.12);
-}
-.barra-salvar span {
-  flex: 1;
-  color: var(--agiliza-muted);
-  font-size: 0.95rem;
-}
-.barra-salvar a {
-  color: var(--agiliza-brand-dark);
-  font-weight: 600;
 }
 
 /* ---- Documento ---- */
@@ -262,12 +176,6 @@
   margin-bottom: 1rem !important;
 }
 
-@media (max-width: 900px) {
-  .bloco {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 1.25rem 1rem;
-  }
-}
 @media (max-width: 600px) {
   .vitrine-dados {
     flex-wrap: wrap;
@@ -281,17 +189,5 @@
   .vitrine-texto {
     flex-basis: 100%;
     order: 1;
-  }
-  .barra-salvar {
-    flex-wrap: wrap;
-    justify-content: space-between;
-    bottom: 0.5rem;
-    padding: 0.75rem;
-  }
-  .barra-salvar span:empty {
-    display: none;
-  }
-  .barra-salvar span {
-    flex-basis: 100%;
   }
 }

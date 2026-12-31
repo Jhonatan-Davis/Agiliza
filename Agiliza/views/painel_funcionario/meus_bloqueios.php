@@ -34,118 +34,62 @@ try {
     <title>Meus Bloqueios - Agiliza</title>
     <link rel="stylesheet" href="<?= arquivo_url('views/painel_dono/style_painel.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script> </head>
+</head>
 <body>
     <div class="painel-container">
         <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
-            <h2>Meus Bloqueios</h2>
-            <p>Adicione períodos em que você não estará disponível (almoço, médico, férias, etc.). Os clientes não poderão agendar nestes horários.</p>
+            <?php $acao_bloqueio = BASE_URL . '/views/painel_funcionario/processar_bloqueio.php'; ?>
+            <div class="pagina">
+                <h2>Meus Bloqueios</h2>
+                <p>Nestes períodos os clientes não conseguem agendar com você.</p>
+                <?php aviso_painel(isset($_GET['sucesso']) ? 'Bloqueios atualizados.' : null); ?>
+                <?php aviso_painel($_GET['erro'] ?? null, true); ?>
 
-            <?php
-                if (isset($_GET['sucesso'])) {
-                    echo '<div class="error-message auto-dismiss-message" style="background-color: #4CAF50;">Ação realizada com sucesso!</div>';
-                }
-                if (isset($_GET['erro'])) {
-                    echo '<div class="error-message auto-dismiss-message" style="background-color: #ff3333;">'.htmlspecialchars($_GET['erro']).'</div>';
-                }
-            ?>
-
-            <div class="form-card" style="margin-bottom: 2rem;">
-                <h3>Adicionar Novo Bloqueio</h3>
-                
-                <form action="<?= BASE_URL ?>/views/painel_funcionario/processar_bloqueio.php" method="POST"><?= csrf_campo() ?>
-                    <input type="hidden" name="action" value="add">
-                    
-                    <div class="form-group">
-                        <label for="motivo">Motivo (Ex: Almoço, Dentista, Férias)</label>
-                        <input type="text" id="motivo" name="motivo" class="form-group-input-select" placeholder="Ex: Almoço" required>
-                    </div>
-                    
-                    <div class="horario-inputs" style="grid-template-columns: 1fr 1fr 1fr;">
+                <details class="novo" <?= $bloqueios ? '' : 'open' ?>>
+                    <summary><i class="fas fa-plus" aria-hidden="true"></i> Novo bloqueio</summary>
+                    <form action="<?= $acao_bloqueio ?>" method="POST"><?= csrf_campo() ?>
+                        <input type="hidden" name="action" value="add">
                         <div class="form-group">
-                            <label for="data_bloqueio">Data</label>
-                            <input type="text" id="data_bloqueio" name="data_bloqueio" class="datepicker" placeholder="Selecione o dia" required>
+                            <label for="motivo">Motivo</label>
+                            <input type="text" id="motivo" name="motivo" placeholder="Ex: almoço, dentista, folga" required>
                         </div>
-                        <div class="form-group">
-                            <label for="hora_inicio">Hora de Início</label>
-                            <input type="text" id="hora_inicio" name="hora_inicio" class="timepicker" placeholder="HH:MM" required>
+                        <div class="campos">
+                            <div class="form-group">
+                                <label for="data_bloqueio">Data</label>
+                                <input type="date" id="data_bloqueio" name="data_bloqueio" min="<?= date('Y-m-d') ?>" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="hora_inicio">Das</label>
+                                <input type="time" id="hora_inicio" name="hora_inicio" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="hora_fim">Até</label>
+                                <input type="time" id="hora_fim" name="hora_fim" required>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="hora_fim">Hora de Fim</label>
-                            <input type="text" id="hora_fim" name="hora_fim" class="timepicker" placeholder="HH:MM" required>
-                        </div>
-                    </div>
+                        <button type="submit" class="form-button">Salvar bloqueio</button>
+                    </form>
+                </details>
 
-                    <button type="submit" class="form-button" style="margin-top: 1rem;">Salvar Bloqueio</button>
-                </form>
-            </div>
-
-            <h3>Meus Próximos Bloqueios</h3>
-            <table class="tabela-agenda">
-                <thead>
-                    <tr>
-                        <th>Motivo</th>
-                        <th>Data</th>
-                        <th>Início</th>
-                        <th>Fim</th>
-                        <th>Ação</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (count($bloqueios) > 0): ?>
+                <?php if ($bloqueios): ?>
+                    <ul class="lista-itens">
                         <?php foreach ($bloqueios as $bloqueio): ?>
-                            <tr>
-                                <td><?php echo htmlspecialchars($bloqueio['motivo']); ?></td>
-                                <td><?php echo date('d/m/Y', strtotime($bloqueio['data_hora_inicio'])); ?></td>
-                                <td><?php echo date('H:i', strtotime($bloqueio['data_hora_inicio'])); ?></td>
-                                <td><?php echo date('H:i', strtotime($bloqueio['data_hora_fim'])); ?></td>
-                                <td class="actions-cell">
-                                    <?= botao_post(BASE_URL . '/views/painel_funcionario/processar_bloqueio.php', ['action' => 'delete', 'id' => $bloqueio['id']], 'icon-delete', '<i class="fas fa-trash-alt"></i>', 'Tem certeza que deseja excluir este bloqueio?', 'Excluir Bloqueio') ?>
-                                </td>
-                            </tr>
+                            <li>
+                                <div class="item-texto">
+                                    <strong><?= htmlspecialchars($bloqueio['motivo']) ?></strong>
+                                    <span><?= date('d/m/Y, H:i', strtotime($bloqueio['data_hora_inicio'])) ?> às <?= date('H:i', strtotime($bloqueio['data_hora_fim'])) ?></span>
+                                </div>
+                                <div class="item-acoes">
+                                    <?= botao_post($acao_bloqueio, ['action' => 'delete', 'id' => $bloqueio['id']], 'acao acao-excluir', '<i class="fas fa-trash-alt" aria-hidden="true"></i>', 'Excluir este bloqueio?', 'Excluir bloqueio') ?>
+                                </div>
+                            </li>
                         <?php endforeach; ?>
-                    <?php else: ?>
-                        <tr>
-                            <td colspan="5" style="text-align: center; color: #888;">Nenhum bloqueio futuro cadastrado.</td>
-                        </tr>
-                    <?php endif; ?>
-                </tbody>
-            </table>
+                    </ul>
+                <?php endif; ?>
+            </div>
         </main>
     </div>
-
-<script>
-    // 1. Script da Mensagem de Sucesso que desaparece
-    document.addEventListener('DOMContentLoaded', (event) => {
-        const alertMessage = document.querySelector('.auto-dismiss-message');
-        if (alertMessage) {
-            setTimeout(() => {
-                alertMessage.classList.add('fade-out');
-            }, 3000);
-        }
-    });
-
-    // 2. Ativa o Relógio Bonito (flatpickr)
-    flatpickr(".timepicker", {
-        enableTime: true,
-        noCalendar: true,
-        dateFormat: "H:i",
-        time_24hr: true,
-        minuteIncrement: 15 // Pulos de 15 min
-    });
-
-    // 3. Ativa o Calendário Bonito (flatpickr)
-    flatpickr(".datepicker", {
-        dateFormat: "Y-m-d", // Formato do banco (AAAA-MM-DD)
-        minDate: "today", // Não pode bloquear no passado
-        "locale": "pt" // Traduz
-    });
-</script>
-<?php require APP_ROOT . '/views/cliente/footer.php'; ?>
 </body>
 </html>

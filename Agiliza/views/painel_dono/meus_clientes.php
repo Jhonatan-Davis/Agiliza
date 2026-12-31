@@ -50,6 +50,7 @@ try {
         <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
+            <div class="pagina">
             <h2>Meus Clientes</h2>
             <p>Toque em um cliente para ver o histórico e as suas anotações.</p>
 
@@ -81,6 +82,7 @@ try {
             <?php else: ?>
                 <div class="form-card">Quem agendar com você aparece aqui.</div>
             <?php endif; ?>
+            </div>
         </main>
     </div>
 </body>

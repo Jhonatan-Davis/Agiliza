@@ -15,7 +15,7 @@ $id_dono = $_SESSION['usuario_id'];
 try {
     // 1. Busca a equipe ATUAL
     $stmt_equipe = $pdo->prepare(
-        "SELECT u.id, u.nome, u.email 
+        "SELECT u.id, u.nome, u.email, u.foto_perfil_url
          FROM usuarios u
          JOIN negocio_membros m ON u.id = m.id_usuario
          WHERE m.id_negocio = :id_negocio AND m.funcao = 'funcionario'"
@@ -59,112 +59,88 @@ try {
         <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
-            <h2>Gerenciar Equipe</h2>
-            <?php mostrar_pendencias($pdo, (int)$id_negocio); ?>
-            
-            <?php
-                $avisos = ['1' => 'Funcionário adicionado à equipe.', 'convite' => 'Esta pessoa já tem conta no Agiliza. Enviamos um convite, que aparece na tela inicial do site quando ela entrar.'];
-                if (is_string($_GET['sucesso'] ?? null) && isset($avisos[$_GET['sucesso']])) {
-                    echo '<div class="error-message" style="background-color: #4CAF50;">' . $avisos[$_GET['sucesso']] . '</div>';
-                }
-                if (isset($_GET['removido'])) {
+            <div class="pagina">
+                <h2>Minha Equipe</h2>
+                <p>Quem está aqui recebe agendamentos dos clientes.</p>
+                <?php mostrar_pendencias($pdo, (int)$id_negocio); ?>
+                <?php
+                    aviso_painel([
+                        '1' => 'Funcionário adicionado à equipe.',
+                        'convite' => 'Esta pessoa já tem conta no Agiliza. Enviamos um convite, que aparece na tela inicial do site quando ela entrar.',
+                        'dono_adicionado' => 'Você entrou na equipe e já pode receber agendamentos.',
+                        'dono_removido' => 'Você saiu da equipe e não recebe mais agendamentos.'
+                    ][is_string($_GET['sucesso'] ?? null) ? $_GET['sucesso'] : ''] ?? null);
+                    aviso_painel($_GET['erro'] ?? null, true);
                     $pendentes = (int)($_GET['pendentes'] ?? 0);
-                    echo $pendentes > 0
-                        ? '<div class="aviso-painel aviso-erro">Removido da equipe. Horários futuros ainda marcados com essa pessoa: ' . $pendentes . '. Abra a <a href="agenda_completa.php">Agenda Completa</a> para remarcar com outro profissional ou cancelar.</div>'
-                        : '<div class="aviso-painel">Removido da equipe.</div>';
-                }
-                if (isset($_GET['sucesso']) && $_GET['sucesso'] == 'dono_adicionado') {
-                    echo '<div class="error-message auto-dismiss-message" style="background-color: #4CAF50;">Você foi adicionado à lista de funcionários com sucesso!</div>';
-                }
-                if (isset($_GET['sucesso']) && $_GET['sucesso'] == 'dono_removido') {
-                    echo '<div class="error-message auto-dismiss-message" style="background-color: #4CAF50;">Você foi removido da lista de funcionários.</div>';
-                }
-                if (isset($_GET['erro'])) {
-                    echo '<div class="error-message auto-dismiss-message" style="background-color: #ff3333;">'.htmlspecialchars($_GET['erro']).'</div>';
-                }
-            ?>
+                ?>
+                <?php if (isset($_GET['removido']) && $pendentes > 0): ?>
+                    <div class="aviso-painel aviso-erro">Removido da equipe. Horários futuros ainda marcados com essa pessoa: <?= $pendentes ?>. Abra a <a href="agenda_completa.php">Agenda Completa</a> para remarcar com outro profissional ou cancelar.</div>
+                <?php else: aviso_painel(isset($_GET['removido']) ? 'Removido da equipe.' : null); ?>
+                <?php endif; ?>
 
-            <?php if (!$dono_ja_e_funcionario): // Só mostra se ele AINDA NÃO é funcionário ?>
-                <div class="form-card assistente-rapido-card" style="margin-bottom: 2rem;">
-                    <h3><i class="fas fa-star" style="margin-right: 10px;"></i>Dono Visível na Agenda</h3>
-                    <p>Você também atende clientes? Adicione seu próprio perfil (<?php echo htmlspecialchars(nome_curto($_SESSION['usuario_nome'])); ?>) à lista de funcionários para que os clientes possam agendar com você.</p>
-                    <form action="processar_dono_como_func.php" method="POST"><?= csrf_campo() ?>
-                        <button type="submit" class="form-button">Sim, me adicionar à lista</button>
+                <details class="novo">
+                    <summary><i class="fas fa-plus" aria-hidden="true"></i> Novo funcionário</summary>
+                    <form action="processar_add_funcionario.php" method="POST"><?= csrf_campo() ?>
+                        <div class="form-group">
+                            <label for="nome">Nome</label>
+                            <input type="text" id="nome" name="nome" autocomplete="off" required>
+                        </div>
+                        <div class="campos">
+                            <div class="form-group">
+                                <label for="email">E-mail para entrar</label>
+                                <input type="email" id="email" name="email" autocomplete="off" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="senha">Senha provisória</label>
+                                <input type="password" id="senha" name="senha" autocomplete="new-password" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="form-button">Adicionar à equipe</button>
                     </form>
-                </div>
-            <?php endif; ?>
+                </details>
 
-            <div class="form-card" style="margin-bottom: 2rem;">
-                <h3>Cadastrar Novo Funcionário</h3>
-                <form action="processar_add_funcionario.php" method="POST"><?= csrf_campo() ?>
-                    <div class="form-group">
-                        <label for="nome">Nome do Funcionário</label>
-                        <input type="text" id="nome" name="nome" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="email">E-mail (para login)</label>
-                        <input type="email" id="email" name="email" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="senha">Senha Provisória</label>
-                        <input type="password" id="senha" name="senha" required>
-                    </div>
-                    <button type="submit" class="form-button">Adicionar à Equipe</button>
-                </form>
-            </div>
-
-            <h3>Equipe Atual</h3>
-            <table class="tabela-agenda">
-                <thead>
-                    <tr>
-                        <th>Nome</th>
-                        <th>E-mail (Login)</th>
-                        <th>Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
+                <ul class="lista-itens">
+                    <?php if (!$dono_ja_e_funcionario): ?>
+                        <li class="item-destaque">
+                            <div class="item-texto">
+                                <strong>Você também atende clientes?</strong>
+                                <span>Entre na equipe para eles poderem agendar com você.</span>
+                            </div>
+                            <form action="processar_dono_como_func.php" method="POST"><?= csrf_campo() ?>
+                                <button type="submit" class="form-button">Entrar na equipe</button>
+                            </form>
+                        </li>
+                    <?php endif; ?>
                     <?php foreach ($equipe as $membro): ?>
-                        <tr>
-                            <td>
-                                <?php echo htmlspecialchars($membro['nome']); ?>
-                                <?php if ($membro['id'] == $id_dono) echo ' <strong>(Você)</strong>'; ?>
-                            </td>
-                            <td><?php echo htmlspecialchars($membro['email']); ?></td>
-                            <td class="actions-cell">
-                                
+                        <li>
+                            <img src="<?= htmlspecialchars(public_asset_url($membro['foto_perfil_url'] ?: 'uploads/default_perfil.png')) ?>" alt="">
+                            <div class="item-texto">
+                                <strong><?= htmlspecialchars($membro['nome']) ?><?= $membro['id'] == $id_dono ? ' (você)' : '' ?></strong>
+                                <span><?= htmlspecialchars($membro['email']) ?></span>
+                            </div>
+                            <div class="item-acoes">
                                 <?php if ($membro['id'] == $id_dono): ?>
-                                    <?= botao_post('processar_remover_dono_como_func.php', [], 'btn-remover-dono', 'Deixar de ser funcionário', 'Tem certeza que deseja se remover da lista de funcionários? Você não poderá mais receber agendamentos.', 'Deixar de ser funcionário') ?>
+                                    <?= botao_post('processar_remover_dono_como_func.php', [], 'link-remover', 'Sair da equipe', 'Sair da equipe? Os clientes não vão mais poder agendar com você.', 'Sair da equipe') ?>
                                 <?php else: ?>
-                                    <?= botao_post('processar_remover_funcionario.php', ['id' => $membro['id']], 'icon-delete', '<i class="fas fa-trash-alt"></i>', 'Tem certeza?', 'Remover Funcionário') ?>
+                                    <?= botao_post('processar_remover_funcionario.php', ['id' => $membro['id']], 'acao acao-excluir', '<i class="fas fa-trash-alt" aria-hidden="true"></i>', 'Remover esta pessoa da equipe?', 'Remover da equipe') ?>
                                 <?php endif; ?>
-                                
-                            </td>
-                        </tr>
+                            </div>
+                        </li>
                     <?php endforeach; ?>
                     <?php foreach ($convites as $convite): ?>
-                        <tr>
-                            <td><em>Convite aguardando resposta</em></td>
-                            <td><?php echo htmlspecialchars($convite['email']); ?></td>
-                            <td class="actions-cell">
-                                <?= botao_post('processar_remover_funcionario.php', ['id' => $convite['id']], 'icon-delete', '<i class="fas fa-trash-alt"></i>', 'Cancelar este convite?', 'Cancelar convite') ?>
-                            </td>
-                        </tr>
+                        <li>
+                            <div class="item-texto">
+                                <strong>Convite aguardando resposta</strong>
+                                <span><?= htmlspecialchars($convite['email']) ?></span>
+                            </div>
+                            <div class="item-acoes">
+                                <?= botao_post('processar_remover_funcionario.php', ['id' => $convite['id']], 'acao acao-excluir', '<i class="fas fa-trash-alt" aria-hidden="true"></i>', 'Cancelar este convite?', 'Cancelar convite') ?>
+                            </div>
+                        </li>
                     <?php endforeach; ?>
-                </tbody>
-            </table>
+                </ul>
+            </div>
         </main>
     </div>
-    
-    <script>
-        document.addEventListener('DOMContentLoaded', (event) => {
-            const alertMessage = document.querySelector('.auto-dismiss-message');
-            if (alertMessage) {
-                setTimeout(() => {
-                    alertMessage.classList.add('fade-out');
-                }, 3000); 
-            }
-        });
-    </script>
-    <?php require APP_ROOT . '/views/cliente/footer.php'; ?>
 </body>
 </html>

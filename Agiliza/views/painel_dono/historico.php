@@ -79,170 +79,71 @@ $id_negocio = $_SESSION['id_negocio'];
         <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
-            <h2>Histórico e Vendas</h2>
-            <p>Acompanhe o desempenho financeiro e operacional do seu negócio.</p>
-            
-            <div class="grafico-container" style="margin-bottom: 1.5rem; border-left: 5px solid #4CAF50;">
-                <h3 style="color: #2E7D32;">Lucro Líquido (Faturamento - Despesas)</h3>
-                <div class="grafico-wrapper" style="height: 300px;">
-                    <canvas id="graficoLucro"></canvas>
-                </div>
-            </div>
+            <div class="pagina">
+                <h2>Histórico e Vendas</h2>
+                <p>Conta só os atendimentos concluídos. Valores em R$.</p>
 
-            <div class="grid-graficos">
-                <div class="grafico-container">
-                    <h3>Faturamento Bruto (Últimos 30 dias)</h3>
-                    <div class="grafico-wrapper">
-                        <canvas id="graficoVendas"></canvas>
-                    </div>
-                </div>
-                <div class="grafico-container">
-                    <h3>Dias Mais Movimentados</h3>
-                    <div class="grafico-wrapper">
-                        <canvas id="graficoDias"></canvas>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="grafico-container">
-                <h3>Rendimento por Funcionário (Top Performance)</h3>
-                <div class="grafico-wrapper">
-                    <canvas id="graficoFuncionarios"></canvas>
+                <div class="graficos">
+                    <?php foreach ([
+                        'lucro_mensal' => ['Lucro por mês', 'Vendas menos despesas', 'larga'],
+                        'vendas_30_dias' => ['Vendas por dia', 'Últimos 30 dias, só dias com venda', ''],
+                        'dias_mais_movimentados' => ['Dias mais movimentados', 'Atendimentos por dia da semana', ''],
+                        'rendimento_funcionarios' => ['Vendas por profissional', 'Quem mais vendeu', 'larga'],
+                    ] as $grafico => [$titulo, $explicacao, $classe]): ?>
+                        <section class="grafico <?= $classe ?>">
+                            <h3><?= $titulo ?></h3>
+                            <p><?= $explicacao ?></p>
+                            <div class="grafico-area" data-grafico="<?= $grafico ?>"><canvas role="img" aria-label="<?= $titulo ?>"></canvas></div>
+                        </section>
+                    <?php endforeach; ?>
                 </div>
             </div>
         </main>
     </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        
-        const corRoxa = '#7E57C2';
-        const corRoxaClara = 'rgba(126, 87, 194, 0.2)';
-        const corVerde = '#4CAF50'; 
-        const corVerdeClara = 'rgba(76, 175, 80, 0.2)';
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    Chart.defaults.color = '#60747b';
 
-        // --- 1. Gráfico de LUCRO MENSAL (Verde) ---
-        const ctxLucro = document.getElementById('graficoLucro').getContext('2d');
-        fetch('buscar_dados_graficos.php?grafico=lucro_mensal')
-            .then(response => response.json())
-            .then(data => {
-                // Verifica se tem algum valor diferente de zero
-                const temDados = data.valores && data.valores.some(v => v !== 0);
-
-                if (!temDados) {
-                    ctxLucro.canvas.parentNode.innerHTML = '<div class="no-data-message">Sem dados financeiros (vendas ou despesas concluídas) nos últimos 6 meses.</div>';
-                    return;
-                }
-
-                new Chart(ctxLucro, {
-                    type: 'bar',
-                    data: {
-                        labels: data.labels,
-                        datasets: [{
-                            label: 'Lucro Líquido (R$)',
-                            data: data.valores,
-                            backgroundColor: corVerdeClara,
-                            borderColor: corVerde,
-                            borderWidth: 2,
-                            borderRadius: 4
-                        }]
-                    },
-                    options: { 
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: { y: { beginAtZero: true } }
+    document.querySelectorAll('[data-grafico]').forEach(async (area) => {
+        const nome = area.dataset.grafico;
+        const mensagem = (texto) => { area.className = 'grafico-vazio'; area.textContent = texto; };
+        try {
+            const { labels, valores: textos } = await (await fetch('buscar_dados_graficos.php?grafico=' + nome)).json();
+            const valores = (textos || []).map(Number);
+            if (!valores.some((v) => v !== 0)) {
+                return mensagem('Aparece aqui depois do primeiro atendimento concluído.');
+            }
+            const deitado = nome === 'rendimento_funcionarios';
+            const dinheiro = nome !== 'dias_mais_movimentados';
+            const grade = { grid: { color: '#e8f0f0' }, border: { display: false }, beginAtZero: true, ticks: { precision: 0, maxTicksLimit: 6 } };
+            const rotulos = { grid: { display: false } };
+            new Chart(area.querySelector('canvas'), {
+                type: 'bar',
+                data: { labels, datasets: [{
+                    data: valores,
+                    backgroundColor: valores.map((v) => v < 0 ? '#b3372f' : '#087f8c'), // Prejuizo em vermelho
+                    borderRadius: 4,
+                    maxBarThickness: 40
+                }] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: deitado ? 'y' : 'x',
+                    scales: deitado ? { x: grade, y: rotulos } : { x: rotulos, y: grade },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: ({ dataIndex: i }) => dinheiro
+                            ? valores[i].toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+                            : `Atendimentos: ${valores[i]}` } }
                     }
-                });
-            });
-
-        // --- 2. Gráfico de VENDAS (Linha Roxa) ---
-        const ctxVendas = document.getElementById('graficoVendas').getContext('2d');
-        fetch('buscar_dados_graficos.php?grafico=vendas_30_dias')
-            .then(response => response.json())
-            .then(data => {
-                if (!data.labels || data.labels.length === 0) {
-                    ctxVendas.canvas.parentNode.innerHTML = '<div class="no-data-message">Nenhum agendamento concluído nos últimos 30 dias.</div>';
-                    return;
                 }
-
-                new Chart(ctxVendas, {
-                    type: 'line',
-                    data: {
-                        labels: data.labels,
-                        datasets: [{
-                            label: 'R$ Faturado',
-                            data: data.valores,
-                            backgroundColor: corRoxaClara,
-                            borderColor: corRoxa,
-                            borderWidth: 3,
-                            fill: true,
-                            tension: 0.3
-                        }]
-                    },
-                    options: { 
-                        responsive: true,
-                        maintainAspectRatio: false
-                    }
-                });
             });
-
-        // --- 3. Gráfico de DIAS (Pizza) ---
-        const ctxDias = document.getElementById('graficoDias').getContext('2d');
-        fetch('buscar_dados_graficos.php?grafico=dias_mais_movimentados')
-            .then(response => response.json())
-            .then(data => {
-                if (!data.labels || data.labels.length === 0) {
-                    ctxDias.canvas.parentNode.innerHTML = '<div class="no-data-message">Nenhum dado disponível.</div>';
-                    return;
-                }
-
-                new Chart(ctxDias, {
-                    type: 'doughnut',
-                    data: {
-                        labels: data.labels,
-                        datasets: [{
-                            data: data.valores,
-                            backgroundColor: ['#7E57C2', '#29B6F6', '#66BB6A', '#FFCA28', '#EF5350', '#AB47BC', '#FF7043'],
-                        }]
-                    },
-                    options: { 
-                        responsive: true, 
-                        maintainAspectRatio: false
-                    }
-                });
-            });
-
-        // --- 4. Gráfico de FUNCIONÁRIOS (Barras) ---
-        const ctxFunc = document.getElementById('graficoFuncionarios').getContext('2d');
-        fetch('buscar_dados_graficos.php?grafico=rendimento_funcionarios')
-            .then(response => response.json())
-            .then(data => {
-                if (!data.labels || data.labels.length === 0) {
-                    ctxFunc.canvas.parentNode.innerHTML = '<div class="no-data-message">Nenhum agendamento concluído por funcionários.</div>';
-                    return;
-                }
-
-                new Chart(ctxFunc, {
-                    type: 'bar',
-                    data: {
-                        labels: data.labels,
-                        datasets: [{
-                            label: 'R$ Gerado',
-                            data: data.valores,
-                            backgroundColor: corRoxa,
-                            borderRadius: 4
-                        }]
-                    },
-                    options: { 
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: { y: { beginAtZero: true } }
-                    }
-                });
-            });
-            
+        } catch (erro) {
+            console.error(erro);
+            mensagem('Não foi possível carregar este gráfico. Atualize a página.');
+        }
     });
-    
 </script>
 </body>
 </html>

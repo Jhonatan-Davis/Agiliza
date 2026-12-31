@@ -47,100 +47,45 @@ try {
         <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
-            <h2>Meu Portfólio</h2>
-            <p>Envie fotos dos seus trabalhos. As 4 melhores marcadas como "Destaque" aparecerão para o cliente no agendamento.</p>
-            
-            <?php
-                if (isset($_GET['sucesso'])) {
-                    echo '<div class="error-message auto-dismiss-message" style="background-color: #4CAF50;">Foto enviada com sucesso!</div>';
-                }
-                if (isset($_GET['erro'])) {
-                    echo '<div class="error-message auto-dismiss-message" style="background-color: #ff3333;">'.htmlspecialchars($_GET['erro']).'</div>';
-                }
-            ?>
+            <?php $acao_portfolio = $e_dono ? '../painel_dono/processar_portfolio_dono.php' : 'processar_portfolio.php'; ?>
+            <div class="pagina">
+                <h2>Meu Portfólio</h2>
+                <p>Até 4 fotos em destaque aparecem para o cliente quando ele agenda.</p>
+                <?php aviso_painel(isset($_GET['sucesso']) ? 'Portfólio atualizado.' : null); ?>
+                <?php aviso_painel($_GET['erro'] ?? null, true); ?>
 
-            <div class="form-card" style="margin-bottom: 2rem;">
-                <h3>Adicionar Nova Foto</h3>
-                
-                <form action="<?php echo $e_dono ? '../painel_dono/processar_portfolio_dono.php' : 'processar_portfolio.php'; ?>" method="POST" enctype="multipart/form-data"><?= csrf_campo() ?>
-                    <input type="hidden" name="action" value="add">
-                    
-                    <div class="form-group">
-                        <label>Foto do Trabalho (JPG ou PNG)</label>
-                        <div class="form-group-file">
-                            <input type="file" id="foto_portfolio" name="foto_portfolio" class="file-input-hidden" accept="image/jpeg, image/png" required
-                                   onchange="updateFilename(this.id, 'filename-foto')">
-                            <label for="foto_portfolio" class="file-input-label">Escolher arquivo</label>
-                            <span class="file-input-filename" id="filename-foto">Nenhum arquivo escolhido</span>
+                <details class="novo" <?= $fotos_portfolio ? '' : 'open' ?>>
+                    <summary><i class="fas fa-plus" aria-hidden="true"></i> Nova foto</summary>
+                    <form action="<?= $acao_portfolio ?>" method="POST" enctype="multipart/form-data"><?= csrf_campo() ?>
+                        <input type="hidden" name="action" value="add">
+                        <div class="form-group campo-foto">
+                            <img id="ver-trabalho" alt="" hidden>
+                            <input type="file" id="foto_portfolio" name="foto_portfolio" accept="image/jpeg, image/png" data-mostrar="ver-trabalho" required>
+                            <label for="foto_portfolio"><i class="fas fa-camera" aria-hidden="true"></i> Escolher foto</label>
                         </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="legenda">Legenda (Ex: "Corte Degradê")</label>
-                        <input type="text" id="legenda" name="legenda" placeholder="Descreva o trabalho" required>
-                    </div>
-                    
-                    <div class="aberto-toggle" style="justify-content: flex-start;">
-                        <span>Mostrar no pop-up do cliente?</span>
-                        <label class="switch">
-                            <input type="checkbox" name="destaque_popup" value="1">
-                            <span class="slider"></span>
-                        </label>
-                        <span>Sim</span>
-                    </div>
+                        <div class="form-group">
+                            <label for="legenda">Legenda</label>
+                            <input type="text" id="legenda" name="legenda" placeholder="Ex: corte degradê" required>
+                        </div>
+                        <label class="opcao"><input type="checkbox" name="destaque_popup" value="1"> Mostrar em destaque para o cliente</label>
+                        <button type="submit" class="form-button">Enviar foto</button>
+                    </form>
+                </details>
 
-                    <button type="submit" class="form-button" style="margin-top: 1.5rem;">Enviar Foto</button>
-                </form>
-            </div>
-
-            <h3>Minhas Fotos</h3>
-            <div class="portfolio-grid-func">
-                
-                <?php if (count($fotos_portfolio) > 0): ?>
+                <ul class="fotos">
                     <?php foreach ($fotos_portfolio as $foto): ?>
-                        <div class="portfolio-card-func">
-                            <img src="<?php echo public_asset_url($foto['url_imagem']); ?>" alt="<?php echo htmlspecialchars($foto['legenda']); ?>">
-                            <div class="portfolio-card-body">
-                                <p><?php echo htmlspecialchars($foto['legenda']); ?></p>
+                        <li>
+                            <img src="<?= htmlspecialchars(public_asset_url($foto['url_imagem'])) ?>" alt="">
+                            <div class="item-texto">
+                                <strong><?= htmlspecialchars($foto['legenda']) ?></strong>
+                                <?php if ($foto['destaque_popup']): ?><span>Em destaque</span><?php endif; ?>
                             </div>
-                            <div class="portfolio-card-actions">
-                                <div class="destaque-toggle">
-                                    <label class="switch">
-                                        <input type="checkbox" <?php if ($foto['destaque_popup']) echo 'checked'; ?> disabled>
-                                        <span class="slider"></span>
-                                    </label>
-                                    <span>Destaque</span>
-                                </div>
-                                <?= botao_post($e_dono ? '../painel_dono/processar_portfolio_dono.php' : 'processar_portfolio.php', ['action' => 'delete', 'id' => $foto['id']], 'icon-delete', '<i class="fas fa-trash-alt"></i>', 'Tem certeza que deseja excluir esta foto?', 'Excluir Foto') ?>
-                            </div>
-                        </div>
+                            <?= botao_post($acao_portfolio, ['action' => 'delete', 'id' => $foto['id']], 'acao acao-excluir', '<i class="fas fa-trash-alt" aria-hidden="true"></i>', 'Excluir esta foto?', 'Excluir foto') ?>
+                        </li>
                     <?php endforeach; ?>
-                <?php else: ?>
-                    <p style="color: #777; font-style: italic;">Você ainda não enviou nenhuma foto para o seu portfólio.</p>
-                <?php endif; ?>
-                
+                </ul>
             </div>
         </main>
     </div>
-
-<script>
-    function updateFilename(inputId, spanId) {
-        const input = document.getElementById(inputId);
-        const span = document.getElementById(spanId);
-        if (input.files && input.files.length > 0) {
-            span.textContent = input.files[0].name;
-        } else {
-            span.textContent = 'Nenhum arquivo escolhido';
-        }
-    }
-    document.addEventListener('DOMContentLoaded', (event) => {
-        const alertMessage = document.querySelector('.auto-dismiss-message');
-        if (alertMessage) {
-            setTimeout(() => {
-                alertMessage.classList.add('fade-out');
-            }, 3000);
-        }
-    });
-</script>
 </body>
 </html>
