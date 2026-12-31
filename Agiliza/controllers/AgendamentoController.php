@@ -182,10 +182,10 @@ function buscarDadosAgendamento(): never
 function buscarProfissionalLivre(int $id_negocio, int $id_funcionario, DateTime $inicio, DateTime $fim): int
 {
     global $pdo;
-    $filtro = $id_funcionario ? 'm.id_usuario = ?' : "m.funcao = 'funcionario'";
+    $filtro = $id_funcionario ? 'AND m.id_usuario = ?' : '';
     $stmt = $pdo->prepare(
         "SELECT m.id_usuario FROM negocio_membros m
-         WHERE m.id_negocio = ? AND $filtro
+         WHERE m.id_negocio = ? AND m.funcao = 'funcionario' $filtro
            AND NOT EXISTS (
                SELECT 1 FROM agendamentos a
                WHERE a.id_funcionario = m.id_usuario AND a.status = 'confirmado'
