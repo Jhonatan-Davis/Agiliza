@@ -17,6 +17,7 @@ if (isset($_SESSION['usuario_id'])) {
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
+    <link rel="icon" type="image/png" sizes="64x64" href="<?= PUBLIC_URL ?>/img/agiliza-icon.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sobre o Agiliza - A sua plataforma de agendamentos</title>
@@ -26,7 +27,7 @@ if (isset($_SESSION['usuario_id'])) {
 <body>
 
     <header class="site-header">
-        <a href="<?= PUBLIC_URL ?>/index.php" class="logo">Agili<span>za</span></a>
+        <a href="<?= PUBLIC_URL ?>/index.php" class="logo"><img src="<?= PUBLIC_URL ?>/img/agiliza.png" alt="Agiliza" width="128" height="34"></a>
         <nav>
             <a href="sobre.php">Sobre</a>
             

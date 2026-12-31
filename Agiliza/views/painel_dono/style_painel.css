@@ -2220,8 +2220,11 @@ body {
   color: var(--agiliza-ink);
   font-size: 1.35rem;
 }
-.mobile-header h1 span {
-  color: var(--agiliza-brand);
+.mobile-header h1 img {
+  display: block;
+}
+.sidebar-logo {
+  display: none;
 }
 .menu-toggle {
   border: 0;
@@ -2457,17 +2460,6 @@ body {
     padding: 1.25rem;
     overflow: hidden;
   }
-  .sidebar::before {
-    display: block;
-    flex: 0 0 auto;
-    margin: 0.25rem 0 2rem;
-    color: var(--agiliza-ink);
-    content: "Agiliza";
-    font-size: 1.75rem;
-    font-weight: 900;
-    letter-spacing: -0.04em;
-    text-align: center;
-  }
   .sidebar-nav {
     display: flex !important;
     flex: 1 1 auto;
@@ -2582,18 +2574,12 @@ body {
     border-right: 1px solid #244d59 !important;
     box-shadow: 8px 0 24px rgba(24, 54, 66, 0.18) !important;
   }
-  .sidebar > h1 {
-    display: none !important;
-  }
-  .sidebar::before {
+  .sidebar-logo {
     display: block;
-    flex: 0 0 auto;
-    margin: 0.25rem 0 1rem;
-    color: #ffffff;
-    content: "Agiliza";
-    font-size: 1.75rem;
-    font-weight: 900;
-    text-align: center;
+    flex: none;
+    width: 160px;
+    height: auto;
+    margin: calc(0.25rem + 6px) auto calc(1rem + 6px);
   }
   .sidebar-nav {
     display: flex !important;

@@ -52,11 +52,11 @@ try {
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
+    <link rel="icon" type="image/png" sizes="64x64" href="<?= PUBLIC_URL ?>/img/agiliza-icon.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Criar nova senha - Agiliza</title>
     <link rel="stylesheet" href="<?= arquivo_url('views/login/style_login.css') ?>">
-    <link rel="shortcut icon" href="<?= PUBLIC_URL ?>/uploads/logo_agiliza.png" type="image/png">
 </head>
 <body>
     <div class="login-container">

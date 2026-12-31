@@ -48,6 +48,7 @@ try {
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
+    <link rel="icon" type="image/png" sizes="64x64" href="<?= PUBLIC_URL ?>/img/agiliza-icon.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Agiliza</title>
@@ -89,7 +90,7 @@ try {
                                         <strong><?php echo date('H:i', strtotime($ag['data_hora_inicio'])); ?></strong>
                                         <div>
                                             <span><?php echo htmlspecialchars(nome_curto($ag['cliente_nome'])); ?></span>
-                                            <small><?php echo htmlspecialchars($ag['nome_servico']); ?> com <strong><?php echo htmlspecialchars(nome_curto($ag['funcionario_nome'])); ?></strong></small>
+                                            <small><?php echo htmlspecialchars($ag['nome_servico']); ?> com <?php echo htmlspecialchars(nome_curto($ag['funcionario_nome'])); ?></small>
                                         </div>
                                     </div>
                                     

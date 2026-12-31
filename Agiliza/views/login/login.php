@@ -15,17 +15,17 @@ if (isset($_SESSION['usuario_id'])) {
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
+    <link rel="icon" type="image/png" sizes="64x64" href="<?= PUBLIC_URL ?>/img/agiliza-icon.png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Agiliza</title>
     <link rel="stylesheet" href="<?= arquivo_url('views/login/style_login.css') ?>">
-    <link rel="shortcut icon" href="<?= PUBLIC_URL ?>/uploads/logo_agiliza.png" type="image/png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
     <div class="login-container">
         <div style="text-align: center; margin-bottom: 10px;">
-            <img src="<?= PUBLIC_URL ?>/uploads/logo_agiliza.png" alt="Agiliza" style="width: 60px;">
+            <img src="<?= PUBLIC_URL ?>/img/agiliza.png" alt="Agiliza" width="192" height="51">
         </div>
         
         <h1>Login</h1>

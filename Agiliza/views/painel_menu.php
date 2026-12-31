@@ -47,9 +47,10 @@ $menu_base = BASE_URL . ($menu_dono ? '/views/painel_dono/' : '/views/painel_fun
     <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="sidebar">
         <i class="fas fa-bars"></i>
     </button>
-    <h1>Agili<span>za</span></h1>
+    <h1><img src="<?= PUBLIC_URL ?>/img/agiliza.png" alt="Agiliza" width="128" height="34"></h1>
 </header>
 <nav class="sidebar" id="sidebar">
+    <img src="<?= PUBLIC_URL ?>/img/agiliza-painel.svg" alt="Agiliza" class="sidebar-logo" width="160">
     <div class="sidebar-nav">
         <?php foreach ($menu + $menu_pessoal as $pagina => [$rotulo, $icone]): ?>
             <a href="<?= $menu_base . $pagina ?>.php" class="<?= $pagina === $menu_atual ? 'active' : '' ?>"><i class="fas <?= $icone ?>"></i> <?= $rotulo ?></a>

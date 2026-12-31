@@ -2017,8 +2017,8 @@ a {
   color: var(--agiliza-ink);
   font-size: 1.55rem;
 }
-.site-header .logo span {
-  color: var(--agiliza-brand);
+.site-header .logo img {
+  display: block;
 }
 .site-header nav {
   display: flex;
