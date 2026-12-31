@@ -1,0 +1,297 @@
+/* Tela Meu Negócio: a vitrine como o cliente vê e, abaixo, os dados em blocos */
+.negocio {
+  max-width: 64rem;
+  margin: 0 auto;
+}
+.negocio h2 {
+  margin: 0 0 0.25rem;
+}
+.negocio h2 + p {
+  margin: 0 0 1.5rem;
+}
+.edicao-negocio {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.edicao-negocio:disabled {
+  opacity: 0.5;
+}
+
+/* Campos e botões com a mesma letra da página */
+.negocio input,
+.negocio button {
+  font-family: inherit;
+}
+
+/* ---- Vitrine ---- */
+.vitrine,
+.blocos {
+  background: #fff;
+  border: 1px solid var(--agiliza-border);
+  border-radius: 16px;
+}
+.vitrine {
+  overflow: hidden;
+}
+.vitrine-capa {
+  position: relative;
+  height: clamp(9rem, 24vw, 15rem);
+  background: #cfe6e6;
+}
+.vitrine-capa > img,
+.vitrine-foto > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.vitrine img[hidden],
+.vitrine-contatos i[hidden] {
+  display: none;
+}
+/* O campo continua acessível pelo teclado; quem aparece é a etiqueta */
+.vitrine input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.vitrine label {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: var(--agiliza-ink);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.vitrine label:hover {
+  background: var(--agiliza-brand-dark);
+}
+.vitrine input:focus-visible + label {
+  outline: 3px solid var(--agiliza-accent);
+  outline-offset: 2px;
+}
+.edicao-negocio:disabled label {
+  cursor: not-allowed;
+}
+.vitrine-capa label {
+  top: 1rem;
+  right: 1rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 9px;
+}
+.vitrine-dados {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0 1.5rem 1.25rem;
+}
+.vitrine-foto {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 7.5rem;
+  height: 7.5rem;
+  margin-top: -2.5rem;
+  background: var(--agiliza-brand-soft);
+  border: 4px solid #fff;
+  border-radius: 50%;
+  color: var(--agiliza-brand);
+  font-size: 2.25rem;
+}
+.vitrine-foto > img {
+  border-radius: 50%;
+}
+.vitrine-foto label {
+  right: -0.35rem;
+  bottom: -0.35rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 3px solid #fff;
+  border-radius: 50%;
+}
+.vitrine-foto label span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.vitrine-texto {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1rem;
+  overflow-wrap: anywhere;
+}
+.vitrine-texto [data-copia] {
+  display: block;
+  color: var(--agiliza-muted);
+}
+.vitrine-texto strong[data-copia] {
+  color: var(--agiliza-ink);
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+.selo-verificado {
+  color: var(--agiliza-brand);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.vitrine-contatos {
+  display: flex;
+  gap: 1rem;
+  padding-top: 1rem;
+  color: var(--agiliza-brand);
+  font-size: 1.35rem;
+}
+.erro-imagem {
+  margin: 0.75rem 0 0;
+  color: #b3372f !important;
+}
+
+/* ---- Blocos de dados ---- */
+.blocos {
+  margin-top: 1.25rem;
+}
+.bloco {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  gap: 1rem 2.5rem;
+  padding: 1.75rem 1.5rem;
+}
+.bloco + .bloco {
+  border-top: 1px solid var(--agiliza-border);
+}
+.bloco h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.1rem;
+}
+.bloco p {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.bloco .form-group {
+  margin-bottom: 1.25rem;
+}
+.bloco .form-group:last-child {
+  margin-bottom: 0;
+}
+.bloco .form-group label {
+  color: var(--agiliza-ink);
+  font-weight: 600;
+}
+.bloco .form-group label span {
+  color: var(--agiliza-muted);
+  font-weight: 400;
+}
+.bloco .form-group small {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--agiliza-muted);
+  font-size: 0.85rem;
+}
+.campo-icone {
+  position: relative;
+}
+.campo-icone > i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 2.75rem;
+  color: var(--agiliza-muted);
+  font-size: 1.1rem;
+  line-height: 2.75rem;
+  text-align: center;
+}
+.campo-icone input[type="text"] {
+  height: 2.75rem;
+  padding-left: 2.75rem;
+}
+
+/* ---- Salvar sempre à mão ---- */
+.barra-salvar {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.5rem;
+  background: #fff;
+  border: 1px solid var(--agiliza-border);
+  border-radius: 14px;
+  box-shadow: 0 6px 20px rgba(24, 54, 66, 0.12);
+}
+.barra-salvar span {
+  flex: 1;
+  color: var(--agiliza-muted);
+  font-size: 0.95rem;
+}
+.barra-salvar a {
+  color: var(--agiliza-brand-dark);
+  font-weight: 600;
+}
+
+/* ---- Documento ---- */
+.documento {
+  scroll-margin-top: 1rem;
+}
+.documento strong {
+  color: var(--agiliza-ink);
+}
+.documento summary {
+  width: fit-content;
+  min-height: 2.75rem;
+  color: var(--agiliza-brand-dark);
+  font-weight: 600;
+  line-height: 2.75rem;
+  cursor: pointer;
+}
+.documento .form-group {
+  margin-bottom: 1rem !important;
+}
+
+@media (max-width: 900px) {
+  .bloco {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.25rem 1rem;
+  }
+}
+@media (max-width: 600px) {
+  .vitrine-dados {
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    padding: 0 1rem 1rem;
+  }
+  .vitrine-foto {
+    width: 6rem;
+    height: 6rem;
+  }
+  .vitrine-texto {
+    flex-basis: 100%;
+    order: 1;
+  }
+  .barra-salvar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    bottom: 0.5rem;
+    padding: 0.75rem;
+  }
+  .barra-salvar span:empty {
+    display: none;
+  }
+  .barra-salvar span {
+    flex-basis: 100%;
+  }
+}

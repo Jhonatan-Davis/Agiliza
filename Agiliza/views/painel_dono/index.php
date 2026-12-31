@@ -18,7 +18,6 @@ try {
     $stmt_negocio = $pdo->prepare("SELECT nome_negocio, foto_perfil_url, suspenso_em FROM negocios WHERE id = :id_negocio");
     $stmt_negocio->execute(['id_negocio' => $id_negocio]);
     $negocio = $stmt_negocio->fetch(PDO::FETCH_ASSOC);
-    $pendencias = pendencias_do_negocio($pdo, (int)$id_negocio);
 
     
     // --- 3. Busca os "Próximos Clientes" de HOJE ---
@@ -98,24 +97,7 @@ try {
                     Seu negócio está suspenso por causa de denúncias: saiu da busca e não recebe novos agendamentos.
                     <a href="<?= BASE_URL ?>/views/institucional/contato.php">Falar com o Agiliza</a>
                 </div>
-            <?php elseif ($pendencias): ?>
-                <div class="aviso-painel pendencias">
-                    <strong>Seu negócio ainda não aparece na busca. Falta:</strong>
-                    <ul>
-                        <?php foreach ([
-                            'email' => ['Confirmar seu e-mail', null],
-                            'documento' => ['Informar seu CPF ou o CNPJ', 'meu_negocio.php#documento'],
-                            'endereco' => ['Informar o endereço', 'meu_negocio.php'],
-                            'servico' => ['Cadastrar um serviço', 'meus_servicos.php'],
-                            'horario' => ['Definir os horários de atendimento', 'meus_horarios.php'],
-                            'equipe' => ['Adicionar um profissional, ou você mesmo', 'minha_equipe.php'],
-                        ] as $chave => [$texto, $destino]): ?>
-                            <?php if (in_array($chave, $pendencias, true)): ?>
-                                <li><?= $destino ? '<a href="' . $destino . '">' . $texto . '</a>' : $texto ?></li>
-                            <?php endif; ?>
-                        <?php endforeach; ?>
-                    </ul>
-                </div>
+            <?php else: mostrar_pendencias($pdo, (int)$id_negocio); ?>
             <?php endif; ?>
 
             <?php if ($sem_profissional['total'] > 0): ?>

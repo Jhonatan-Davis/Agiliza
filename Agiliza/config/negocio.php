@@ -37,6 +37,51 @@ function pendencias_do_negocio(PDO $pdo, int $id_negocio): array
     return array_keys(array_filter($stmt->fetch(PDO::FETCH_ASSOC) ?: [], fn($pronto) => !$pronto));
 }
 
+// O que o dono precisa preencher antes de editar o negocio, na ordem dos passos do pop-up.
+// O e-mail fica de fora: ele depende de uma mensagem chegar, e nao de preencher um campo.
+function pendencias_obrigatorias(PDO $pdo, int $id_negocio): array
+{
+    return array_values(array_intersect(
+        ['documento', 'endereco', 'servico', 'horario', 'equipe'], pendencias_do_negocio($pdo, $id_negocio)
+    ));
+}
+
+// Lista do que falta, com o link de cada passo. Fica no painel e nas telas onde se resolve cada item,
+// para o dono seguir ate o fim sem voltar ao inicio. Quando o ultimo termina, avisa uma vez.
+function mostrar_pendencias(PDO $pdo, int $id_negocio): void
+{
+    $faltam = pendencias_do_negocio($pdo, $id_negocio);
+    if (!$faltam) {
+        if (!empty($_SESSION['tinha_pendencias'])) {
+            unset($_SESSION['tinha_pendencias']);
+            echo '<div class="aviso-painel" role="status"><strong>Pronto! Seu negócio já aparece na busca.</strong></div>';
+        }
+        return;
+    }
+    $_SESSION['tinha_pendencias'] = true;
+
+    $passos = [
+        'documento' => ['Informar seu CPF ou o CNPJ', 'meu_negocio.php'],
+        'endereco' => ['Informar o endereço', 'meu_negocio.php'],
+        'servico' => ['Cadastrar um serviço', 'meus_servicos.php'],
+        'horario' => ['Definir os horários de atendimento', 'meus_horarios.php'],
+        'equipe' => ['Adicionar um profissional, ou você mesmo', 'minha_equipe.php'],
+        'email' => ['Confirmar seu e-mail', null], // O botao de reenviar fica no aviso do inicio do painel
+    ];
+    $aqui = basename($_SERVER['SCRIPT_NAME']);
+    echo '<div class="aviso-painel pendencias"><strong>Seu negócio ainda não aparece na busca. Falta:</strong><ul>';
+    foreach (array_intersect_key($passos, array_flip($faltam)) as [$texto, $destino]) {
+        $nesta_tela = $destino !== null && strtok($destino, '#') === $aqui;
+        echo '<li>' . match (true) {
+            $nesta_tela => "<strong>$texto</strong> (nesta tela)",
+            $destino !== null => "<a href=\"$destino\">$texto</a>",
+            $aqui !== 'index.php' => "<a href=\"index.php\">$texto</a>",
+            default => $texto,
+        } . '</li>';
+    }
+    echo '</ul></div>';
+}
+
 // Confere os dados do negocio. Retorna a mensagem de erro, ou null se estiver tudo certo.
 function erro_do_negocio(string $nome, string $endereco, string $referencia): ?string
 {

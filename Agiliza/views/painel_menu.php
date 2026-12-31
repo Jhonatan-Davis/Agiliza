@@ -49,18 +49,24 @@ $menu_base = BASE_URL . ($menu_dono ? '/views/painel_dono/' : '/views/painel_fun
     </button>
     <h1><img src="<?= PUBLIC_URL ?>/img/agiliza.png" alt="Agiliza" width="128" height="34"></h1>
 </header>
-<nav class="sidebar" id="sidebar">
-    <img src="<?= PUBLIC_URL ?>/img/agiliza-painel.svg" alt="Agiliza" class="sidebar-logo" width="160">
+<?php $menu_recolhido = ($_COOKIE['menu_recolhido'] ?? '') === '1'; // Gravado por script_painel.js ?>
+<nav class="sidebar<?= $menu_recolhido ? ' recolhida' : '' ?>" id="sidebar" aria-label="Painel">
+    <div class="sidebar-topo">
+        <img src="<?= PUBLIC_URL ?>/img/agiliza-painel.svg" alt="Agiliza" class="sidebar-logo">
+        <button type="button" class="sidebar-recolher" id="sidebar-recolher" aria-label="Reduzir menu" aria-pressed="<?= $menu_recolhido ? 'true' : 'false' ?>" title="<?= $menu_recolhido ? 'Expandir menu' : 'Reduzir menu' ?>">
+            <i class="fas fa-angle-double-left" aria-hidden="true"></i>
+        </button>
+    </div>
     <div class="sidebar-nav">
         <?php foreach ($menu + $menu_pessoal as $pagina => [$rotulo, $icone]): ?>
-            <a href="<?= $menu_base . $pagina ?>.php" class="<?= $pagina === $menu_atual ? 'active' : '' ?>"><i class="fas <?= $icone ?>"></i> <?= $rotulo ?></a>
+            <a href="<?= $menu_base . $pagina ?>.php" class="<?= $pagina === $menu_atual ? 'active' : '' ?>" title="<?= $rotulo ?>"><i class="fas <?= $icone ?>" aria-hidden="true"></i> <span class="rotulo"><?= $rotulo ?></span></a>
         <?php endforeach; ?>
         <?php if (usuario_e_admin($pdo)): ?>
-            <a href="<?= BASE_URL ?>/views/admin/index.php"><i class="fas fa-shield-alt"></i> Administração</a>
+            <a href="<?= BASE_URL ?>/views/admin/index.php" title="Administração"><i class="fas fa-shield-alt" aria-hidden="true"></i> <span class="rotulo">Administração</span></a>
         <?php endif; ?>
     </div>
     <div class="sidebar-logout">
-        <a href="<?= BASE_URL ?>/controllers/logout.php">Sair</a>
+        <a href="<?= BASE_URL ?>/controllers/logout.php" title="Sair"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> <span class="rotulo">Sair</span></a>
     </div>
 </nav>
 <script src="<?= arquivo_url('views/painel_dono/script_painel.js') ?>" defer></script>

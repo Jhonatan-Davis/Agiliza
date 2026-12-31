@@ -112,6 +112,48 @@ final class NegocioTest extends CasoDeTeste
         $this->assertStringNotContainsString('selo-verificado', (new Navegador())->abrir($perfil)->corpo);
     }
 
+    public function testPopupObrigaACompletarONegocio(): void
+    {
+        $pdo = Ambiente::$pdo;
+        $pdo->exec("UPDATE usuarios SET cpf_hash = NULL, cpf_mascara = NULL WHERE email = 'dono@example.com'");
+        $pdo->exec("UPDATE negocios SET endereco_texto = ''");
+        $pdo->exec('DELETE FROM servicos');
+        $pdo->exec('DELETE FROM horarios_funcionamento');
+        $pdo->exec("DELETE FROM negocio_membros WHERE funcao = 'funcionario'");
+        $dono = $this->entrar('dono')->abrir('views/painel_dono/meu_negocio.php');
+        $enviar = fn(array $dados) => $dono->enviar('views/painel_dono/processar_completar.php', $dados)->corpo;
+        $editar = fn() => $dono->enviar('views/painel_dono/processar_meu_negocio.php', ['nome_negocio' => 'Nome Novo', 'endereco_texto' => 'Rua A, 1']);
+        $nome = fn() => $this->valor('SELECT nome_negocio FROM negocios');
+
+        $this->assertStringContainsString('Passo 1 de 5', $dono->corpo);
+        $this->assertStringContainsString('Passo 2 de 5', $enviar(['passo' => 'documento', 'documento' => '529.982.247-25']));
+        $this->assertStringContainsString('endereço completo', $enviar(['passo' => 'endereco', 'endereco' => 'x']));
+        $this->assertStringContainsString('Passo 3 de 5', $enviar(['passo' => 'endereco', 'endereco' => 'Rua A, 1']));
+
+        $erro = $enviar(['passo' => 'servico', 'nome' => 'Corte "novo"', 'preco' => 'caro', 'duracao' => 30]);
+        $this->assertStringContainsString('Digite o preço', $erro);
+        $this->assertStringContainsString('value="Corte &quot;novo&quot;"', $erro, 'O que foi digitado volta');
+        $editar();
+        $this->assertSame('Salão Central', $nome(), 'O servidor também trava a edição');
+        $servico = ['passo' => 'servico', 'nome' => 'Corte', 'preco' => '35,50', 'duracao' => 30];
+        $this->assertStringContainsString('Passo 4 de 5', $enviar($servico));
+        $enviar($servico);
+        $this->assertSame('35.50', $this->valor('SELECT GROUP_CONCAT(preco) FROM servicos'), 'Clicar duas vezes não repete o serviço');
+
+        $horario = ['passo' => 'horario', 'dias' => [1, 2], 'abre' => '09:00', 'fecha' => '18:00'];
+        $this->assertStringContainsString('um dia', $enviar(['dias' => []] + $horario));
+        $this->assertStringContainsString('aviso-erro', $enviar(['fecha' => '08:00'] + $horario));
+        $this->assertStringContainsString('Passo 5 de 5', $enviar($horario + ['almoco' => '12:00', 'volta' => '13:00']));
+        $this->assertEquals(2, $this->valor("SELECT COUNT(*) FROM horarios_funcionamento WHERE aberto = 1 AND hora_fechamento_manha = '12:00'"));
+
+        $fim = $enviar(['passo' => 'equipe']);
+        $this->assertStringNotContainsString('popup-completar', $fim);
+        $this->assertStringContainsString('já aparece na busca', $fim);
+        $this->assertTrue($this->naBusca());
+        $editar();
+        $this->assertSame('Nome Novo', $nome());
+    }
+
     public function testCnpjRecusadoTiraDaBusca(): void
     {
         Ambiente::$pdo->exec("UPDATE usuarios SET cpf_hash = NULL WHERE email = 'dono@example.com'");

@@ -17,6 +17,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $nome_negocio = texto_enviado('nome_negocio');
     $endereco_texto = texto_enviado('endereco_texto');
     $ponto_referencia = texto_enviado('ponto_referencia');
+    try {
+        $travado = (bool)pendencias_obrigatorias($pdo, (int)$id_negocio);
+    } catch (PDOException $e) {
+        $_SESSION['erro_negocio'] = mensagem_erro($e);
+        header("Location: meu_negocio.php");
+        exit();
+    }
+    if ($travado) { // A pagina abre o pop-up com o que falta
+        header("Location: meu_negocio.php");
+        exit();
+    }
     if ($erro = erro_do_negocio($nome_negocio, $endereco_texto, $ponto_referencia)) {
         $_SESSION['erro_negocio'] = $erro;
         header("Location: meu_negocio.php");

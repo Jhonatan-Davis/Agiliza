@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
+require_once APP_ROOT . '/config/negocio.php';
 
 // --- O "Porteiro" do Dono ---
 if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'dono') {
@@ -40,6 +41,7 @@ try {
 
         <main class="main-content">
             <h2>Gerenciar Serviços</h2>
+            <?php mostrar_pendencias($pdo, (int)$id_negocio); ?>
             
             <?php
                 if (isset($_GET['sucesso'])) {

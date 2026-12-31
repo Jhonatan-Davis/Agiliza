@@ -23,7 +23,7 @@ final class PaginasTest extends CasoDeTeste
         foreach ($pastas as $pasta) {
             foreach (glob(APP_ROOT . "/$pasta/*.php") as $arquivo) {
                 $nome = basename($arquivo, '.php');
-                if (preg_match('/^(processar_|buscar_|topo$|fim$|footer$|usuario_topo$|painel_menu$)/', $nome)) {
+                if (preg_match('/^(processar_|buscar_|topo$|fim$|footer$|usuario_topo$|painel_menu$|popup_completar$)/', $nome)) {
                     continue; // Acoes e pedacos de tela
                 }
                 $tela = "$pasta/$nome.php";

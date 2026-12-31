@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
+require_once APP_ROOT . '/config/negocio.php';
 
 // --- Porteiro ---
 if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'dono') {
@@ -59,6 +60,7 @@ try {
 
         <main class="main-content">
             <h2>Gerenciar Equipe</h2>
+            <?php mostrar_pendencias($pdo, (int)$id_negocio); ?>
             
             <?php
                 $avisos = ['1' => 'Funcionário adicionado à equipe.', 'convite' => 'Esta pessoa já tem conta no Agiliza. Enviamos um convite, que aparece na tela inicial do site quando ela entrar.'];

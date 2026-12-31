@@ -12,4 +12,13 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') mostrarMenu(false);
     });
+
+    // Computador: reduz o menu aos icones. O cookie faz a proxima pagina ja abrir do mesmo jeito
+    const recolher = document.getElementById('sidebar-recolher');
+    recolher.addEventListener('click', () => {
+        const recolhido = menu.classList.toggle('recolhida');
+        recolher.setAttribute('aria-pressed', recolhido);
+        recolher.title = recolhido ? 'Expandir menu' : 'Reduzir menu';
+        document.cookie = `menu_recolhido=${recolhido ? 1 : 0}; path=/; max-age=31536000; samesite=lax`;
+    });
 });

@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
+require_once APP_ROOT . '/config/negocio.php';
 if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'dono') { header("Location: " . BASE_URL . "/views/login/login.php"); exit(); }
 $id_negocio=$_SESSION['id_negocio'];$id_dono=$_SESSION['usuario_id'];
 $horarios_db=[];try{$stmt=$pdo->prepare("SELECT * FROM horarios_funcionamento WHERE id_negocio=:id");$stmt->execute(['id'=>$id_negocio]);foreach($stmt->fetchAll(PDO::FETCH_ASSOC) as $d)$horarios_db[$d['dia_semana']]=$d;$stmt_locais=$pdo->prepare("SELECT * FROM feriados_personalizados WHERE id_negocio=:id ORDER BY data ASC");$stmt_locais->execute(['id'=>$id_negocio]);$feriados_locais=$stmt_locais->fetchAll(PDO::FETCH_ASSOC);$stmt_feriado_config=$pdo->prepare("SELECT bloquear_feriados_auto FROM negocios WHERE id=:id");$stmt_feriado_config->execute(['id'=>$id_negocio]);$bloquear_feriados_auto=$stmt_feriado_config->fetchColumn();}catch(PDOException $e){die("Erro: ".mensagem_erro($e));}
@@ -39,6 +40,7 @@ body{padding:0}
 <div class="painel-container">
 <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 <main class="main-content">
+<?php mostrar_pendencias($pdo, (int)$id_negocio); ?>
 <?php if(isset($_GET['sucesso'])) echo '<div class="auto-dismiss-message" style="background:#087f8c;color:#fff;padding:.75rem;border-radius:9px;margin-bottom:1rem;text-align:center">Horários salvos com sucesso!</div>';?>
 <?php if($modo_edicao):?>
 <div class="business-setup" style="margin:0 auto">
