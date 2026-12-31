@@ -81,7 +81,7 @@ try {
                     }
                 ?>
                 
-                <form action="<?php echo $e_dono ? 'processar_perfil_funcionario.php' : 'processar_perfil_funcionario.php'; ?>" method="POST" enctype="multipart/form-data">
+                <form action="<?php echo $e_dono ? 'processar_perfil_funcionario.php' : 'processar_perfil_funcionario.php'; ?>" method="POST" enctype="multipart/form-data"><?= csrf_campo() ?>
                     <input type="hidden" name="action" value="salvar_perfil">
                     
                     <div class="form-group">
@@ -125,7 +125,7 @@ try {
                     }
                 ?>
                 
-                <form action="<?php echo $e_dono ? 'processar_perfil_funcionario.php' : 'processar_perfil_funcionario.php'; ?>" method="POST">
+                <form action="<?php echo $e_dono ? 'processar_perfil_funcionario.php' : 'processar_perfil_funcionario.php'; ?>" method="POST"><?= csrf_campo() ?>
                     <input type="hidden" name="action" value="mudar_senha">
                 
                     <div class="form-group">

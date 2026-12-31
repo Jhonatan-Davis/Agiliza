@@ -176,7 +176,7 @@ try {
         try {
             const response = await fetch('<?= BASE_URL ?>/controllers/processar_lista_espera.php', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': '<?= csrf_token() ?>'},
                 body: `id_negocio=${id_negocio}&id_funcionario=${idFunc}&data=${data}`
             });
             const res = await response.json();
@@ -400,7 +400,7 @@ try {
         try {
             const response = await fetch('<?= BASE_URL ?>/controllers/processar_lista_espera.php', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': '<?= csrf_token() ?>' },
                 body: `id_negocio=${id_negocio}&id_funcionario=${funcId}&data=${data}`
             });
             const res = await response.json();
@@ -480,6 +480,7 @@ try {
         try {
             const response = await fetch('<?= BASE_URL ?>/controllers/AgendamentoController.php?action=processar', {
                 method: 'POST',
+                headers: { 'X-CSRF-Token': '<?= csrf_token() ?>' },
                 body: formData
             });
             const resultado = await response.json();

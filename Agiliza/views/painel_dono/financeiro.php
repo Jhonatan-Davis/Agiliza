@@ -88,7 +88,7 @@ try {
 
             <div class="form-card" style="margin-bottom: 2rem;">
                 <h3>Lançar Nova Despesa</h3>
-                <form action="processar_financeiro.php" method="POST" class="horario-inputs" style="grid-template-columns: 2fr 1fr 1fr auto; align-items: end;">
+                <form action="processar_financeiro.php" method="POST" class="horario-inputs" style="grid-template-columns: 2fr 1fr 1fr auto; align-items: end;"><?= csrf_campo() ?>
                     <input type="hidden" name="action" value="add">
                     
                     <div class="form-group" style="margin-bottom:0;">
@@ -126,9 +126,7 @@ try {
                                 <td><?php echo htmlspecialchars($d['descricao']); ?></td>
                                 <td style="color: #dc3545; font-weight: bold;">- R$ <?php echo number_format($d['valor'], 2, ',', '.'); ?></td>
                                 <td class="actions-cell">
-                                    <a href="processar_financeiro.php?action=delete&id=<?php echo $d['id']; ?>" class="icon-delete" onclick="return confirm('Apagar esta despesa?');">
-                                        <i class="fas fa-trash-alt"></i>
-                                    </a>
+                                    <?= botao_post('processar_financeiro.php', ['action' => 'delete', 'id' => $d['id']], 'icon-delete', '<i class="fas fa-trash-alt"></i>', 'Apagar esta despesa?', 'Excluir Despesa') ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

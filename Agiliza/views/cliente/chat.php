@@ -213,6 +213,7 @@ try {
                 // (O enviar_mensagem.php já salva como "sent" por padrão)
                 await fetch('<?= BASE_URL ?>/controllers/enviar_mensagem.php', {
                     method: 'POST',
+                    headers: { 'X-CSRF-Token': '<?= csrf_token() ?>' },
                     body: formData
                 });
                 

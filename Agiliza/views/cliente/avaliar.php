@@ -65,7 +65,7 @@ try {
                 Profissional: <?php echo htmlspecialchars($agendamento['nome_profissional']); ?>
             </p>
 
-            <form action="<?= BASE_URL ?>/controllers/processar_avaliacao.php" method="POST">
+            <form action="<?= BASE_URL ?>/controllers/processar_avaliacao.php" method="POST"><?= csrf_campo() ?>
                 <input type="hidden" name="id_agendamento" value="<?php echo $id_agendamento; ?>">
                 <input type="hidden" name="id_negocio" value="<?php echo $agendamento['id_negocio']; ?>">
 

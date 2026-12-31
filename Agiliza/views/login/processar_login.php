@@ -26,6 +26,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             
             // 6. SUCESSO! Senha correta!
             // Guardamos os dados importantes do usuário na sessão
+            session_regenerate_id(true); // Impede o uso de um ID de sessão conhecido antes do login
             $_SESSION['usuario_id'] = $usuario['id'];
             $_SESSION['usuario_nome'] = $usuario['nome'];
             

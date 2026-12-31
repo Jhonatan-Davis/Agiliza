@@ -23,4 +23,13 @@ function public_asset_url(string $path): string
 }
 
 require_once APP_ROOT . '/config/env.php';
+require_once APP_ROOT . '/config/csrf.php';
+
+if (PHP_SAPI !== 'cli') {
+	if (session_status() === PHP_SESSION_NONE) {
+		session_start();
+	}
+	verificar_csrf();
+}
+
 require_once APP_ROOT . '/config/conexao.php';

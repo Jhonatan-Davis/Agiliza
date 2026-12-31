@@ -42,7 +42,7 @@ try {
             <div class="setup-progress-step" data-progress="3"><span class="setup-progress-dot">3</span><small>Localização</small></div>
         </div>
 
-        <form class="business-setup-form" action="<?= BASE_URL ?>/controllers/NegocioController.php?action=criar" method="POST">
+        <form class="business-setup-form" action="<?= BASE_URL ?>/controllers/NegocioController.php?action=criar" method="POST"><?= csrf_campo() ?>
             <section class="setup-panel active" data-step="1">
                 <span class="setup-panel-kicker">Etapa 1 de 3</span>
                 <h2>Vamos começar pelo básico</h2>

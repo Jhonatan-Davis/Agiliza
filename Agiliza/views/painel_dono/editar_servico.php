@@ -15,6 +15,7 @@ if (!isset($_GET['id'])) {
 
 $id_servico = $_GET['id'];
 $id_negocio = $_SESSION['id_negocio'];
+$id_dono = $_SESSION['usuario_id'];
 
 // --- [CORREÇÃO] Verifica se o Dono também é Funcionário ---
 $stmt_check_func = $pdo->prepare(
@@ -72,7 +73,7 @@ try {
             <h2>Editar Serviço</h2>
             
             <div class="form-card">
-                <form action="processar_servico.php" method="POST">
+                <form action="processar_servico.php" method="POST"><?= csrf_campo() ?>
                     <input type="hidden" name="action" value="edit">
                     <input type="hidden" name="id_servico" value="<?php echo $servico['id']; ?>">
                     

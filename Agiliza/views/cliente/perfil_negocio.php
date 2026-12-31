@@ -180,7 +180,7 @@ try {
             
             <div class="perfil-info-bar">
                 <div class="perfil-foto-wrapper">
-                    <img src="<?php echo !empty($negocio['foto_perfil_url']) ? htmlspecialchars($negocio['foto_perfil_url']) : 'uploads/default_negocio.png'; ?>" alt="Logo do Negócio">
+                    <img src="<?php echo !empty($negocio['foto_perfil_url']) ? htmlspecialchars($negocio['foto_perfil_url']) : PUBLIC_URL . '/uploads/default_qualquer.png'; ?>" alt="Logo do Negócio">
                 </div>
                 <div class="perfil-details">
                     <h1><?php echo htmlspecialchars($negocio['nome_negocio']); ?></h1>
@@ -328,7 +328,7 @@ try {
                 try {
                     const response = await fetch('<?= BASE_URL ?>/controllers/favoritar_negocio.php', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': '<?= csrf_token() ?>' },
                         body: `id_negocio=${idNegocio}&action=${isFavorited ? 'remover' : 'adicionar'}`
                     });
                     const data = await response.json();

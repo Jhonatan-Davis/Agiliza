@@ -3,7 +3,7 @@ session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 // --- Porteiro ---
-if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'dono') {
+if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'dono' || $_SERVER['REQUEST_METHOD'] != 'POST') {
     die("Acesso negado.");
 }
 

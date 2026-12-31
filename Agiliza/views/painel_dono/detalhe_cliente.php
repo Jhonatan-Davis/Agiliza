@@ -82,7 +82,7 @@ try {
                     <h3><i class="fas fa-sticky-note" style="color: #FBC02D;"></i> Anotações Internas</h3>
                     <p style="font-size: 0.85rem; color: #888;">Só você pode ver isso. Use para anotar preferências, alergias, etc.</p>
                     
-                    <form action="processar_cliente_nota.php" method="POST">
+                    <form action="processar_cliente_nota.php" method="POST"><?= csrf_campo() ?>
                         <input type="hidden" name="id_cliente" value="<?php echo $id_cliente; ?>">
                         <div class="form-group">
                             <textarea name="anotacao" rows="8" style="resize: vertical;" placeholder="Ex: Cliente prefere ser atendido pelo Bruno..."><?php echo htmlspecialchars($nota_atual ?? ''); ?></textarea>

@@ -48,7 +48,7 @@ $primeira_vez=empty($horarios_db);$modo_edicao=isset($_GET['editar'])||$primeira
 <h1><?= $primeira_vez?'Configure seus horários':'Editar horários'?></h1>
 <p class="setup-subtitle"><?= $primeira_vez?'Primeira vez por aqui — vamos configurar em 3 passos.':'Ajuste dias, horários e feriados.'?></p>
 <div class="setup-progress"><div class="setup-progress-step active" data-progress="1"><span class="setup-progress-dot">1</span><small>Dias</small></div><span class="setup-progress-line"></span><div class="setup-progress-step" data-progress="2"><span class="setup-progress-dot">2</span><small>Horários</small></div><span class="setup-progress-line"></span><div class="setup-progress-step" data-progress="3"><span class="setup-progress-dot">3</span><small>Feriados</small></div></div>
-<form class="business-setup-form" action="processar_horarios.php" method="POST">
+<form class="business-setup-form" action="processar_horarios.php" method="POST"><?= csrf_campo() ?>
 <section class="setup-panel active" data-step="1">
 <span class="setup-panel-kicker">Etapa 1 de 3</span><h2>Quais dias você abre?</h2><p class="setup-panel-description">Ative os dias de funcionamento.</p>
 <div class="wizard-dias">
@@ -93,12 +93,13 @@ $primeira_vez=empty($horarios_db);$modo_edicao=isset($_GET['editar'])||$primeira
 </div>
 <div style="border:1px solid #cfe0e0;border-radius:10px;padding:14px;background:#fbfdfd">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><strong>Feriados locais</strong><button type="button" class="form-button" id="btn-abrir-modal-feriado" style="padding:6px 12px;font-size:.8rem">+ Adicionar</button></div>
-<?php if(count($feriados_locais)>0):?><div style="display:grid;gap:6px"><?php foreach($feriados_locais as $f):?><div style="display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px"><span style="font-size:.85rem"><?=date('d/m/Y',strtotime($f['data']))?> — <?=htmlspecialchars($f['descricao'])?></span><a href="processar_feriados.php?action=del_feriado&id=<?=$f['id']?>" class="icon-delete" onclick="return confirm('Excluir?')"><i class="fas fa-trash-alt" style="color:#c84b4b"></i></a></div><?php endforeach;?></div><?php else:?><p style="text-align:center;color:#888;font-size:.85rem">Nenhum feriado local cadastrado.</p><?php endif;?>
+<?php if(count($feriados_locais)>0):?><div style="display:grid;gap:6px"><?php foreach($feriados_locais as $f):?><div style="display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px"><span style="font-size:.85rem"><?=date('d/m/Y',strtotime($f['data']))?> — <?=htmlspecialchars($f['descricao'])?></span><button type="submit" form="form-feriado-excluir" name="id" value="<?=$f['id']?>" class="botao-post icon-delete" title="Excluir Feriado" aria-label="Excluir Feriado" onclick="return confirm('Excluir?')"><i class="fas fa-trash-alt" style="color:#c84b4b"></i></button></div><?php endforeach;?></div><?php else:?><p style="text-align:center;color:#888;font-size:.85rem">Nenhum feriado local cadastrado.</p><?php endif;?>
 </div>
 <div class="setup-actions"><button type="button" class="setup-back" data-previous-step="2"><i class="fas fa-arrow-left"></i> Voltar</button><button type="submit" class="login-button setup-submit"><i class="fas fa-check"></i> Salvar horários</button></div>
 </section>
 </form>
-<form id="form-feriado-config" action="processar_feriados.php" method="POST" style="display:none"><input type="hidden" name="action" value="salvar_config"><input type="hidden" name="bloquear_feriados" id="hidden-bloquear"></form>
+<form id="form-feriado-excluir" action="processar_feriados.php" method="POST" style="display:none"><?= csrf_campo() ?><input type="hidden" name="action" value="del_feriado"></form>
+<form id="form-feriado-config" action="processar_feriados.php" method="POST" style="display:none"><?= csrf_campo() ?><input type="hidden" name="action" value="salvar_config"><input type="hidden" name="bloquear_feriados" id="hidden-bloquear"></form>
 </div>
 <?php else:?>
 <h2>Meus horários</h2><p>Visão geral do funcionamento.</p>
@@ -117,7 +118,7 @@ $primeira_vez=empty($horarios_db);$modo_edicao=isset($_GET['editar'])||$primeira
 <?php endif;?>
 </main></div>
 <div class="modal-overlay" id="modal-feriado-overlay"><div class="modal-container"><div class="modal-header"><h2>Adicionar feriado local</h2><button class="modal-close-btn" id="modal-feriado-close-btn">&times;</button></div><div class="modal-body">
-<form action="processar_feriados.php" method="POST" class="form-feriado-local"><input type="hidden" name="action" value="add_feriado"><div class="form-group"><label>Data</label><input type="date" name="data_feriado" required></div><div class="form-group"><label>Descrição</label><input type="text" name="descricao_feriado" placeholder="Aniversário da Cidade" required></div><button type="submit" class="form-button">Adicionar</button></form>
+<form action="processar_feriados.php" method="POST" class="form-feriado-local"><?= csrf_campo() ?><input type="hidden" name="action" value="add_feriado"><div class="form-group"><label>Data</label><input type="date" name="data_feriado" required></div><div class="form-group"><label>Descrição</label><input type="text" name="descricao_feriado" placeholder="Aniversário da Cidade" required></div><button type="submit" class="form-button">Adicionar</button></form>
 </div></div></div>
 <script>
 const setupPanels=[...document.querySelectorAll('.setup-panel')],setupProgressSteps=[...document.querySelectorAll('.setup-progress-step')];

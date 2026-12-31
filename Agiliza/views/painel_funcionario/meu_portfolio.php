@@ -90,7 +90,7 @@ try {
             <div class="form-card" style="margin-bottom: 2rem;">
                 <h3>Adicionar Nova Foto</h3>
                 
-                <form action="<?php echo $e_dono ? '../painel_dono/processar_portfolio_dono.php' : 'processar_portfolio.php'; ?>" method="POST" enctype="multipart/form-data">
+                <form action="<?php echo $e_dono ? '../painel_dono/processar_portfolio_dono.php' : 'processar_portfolio.php'; ?>" method="POST" enctype="multipart/form-data"><?= csrf_campo() ?>
                     <input type="hidden" name="action" value="add">
                     
                     <div class="form-group">
@@ -139,11 +139,7 @@ try {
                                     </label>
                                     <span>Destaque</span>
                                 </div>
-                                <a href="<?php echo $e_dono ? '../painel_dono/processar_portfolio_dono.php' : 'processar_portfolio.php'; ?>?action=delete&id=<?php echo $foto['id']; ?>" 
-                                   class="icon-delete" title="Excluir Foto"
-                                   onclick="return confirm('Tem certeza que deseja excluir esta foto?');">
-                                   <i class="fas fa-trash-alt"></i>
-                                </a>
+                                <?= botao_post($e_dono ? '../painel_dono/processar_portfolio_dono.php' : 'processar_portfolio.php', ['action' => 'delete', 'id' => $foto['id']], 'icon-delete', '<i class="fas fa-trash-alt"></i>', 'Tem certeza que deseja excluir esta foto?', 'Excluir Foto') ?>
                             </div>
                         </div>
                     <?php endforeach; ?>

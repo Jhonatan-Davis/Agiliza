@@ -47,9 +47,9 @@ try {
     }
     
     // --- AÇÃO 3: DELETAR FERIADO LOCAL ---
-    else if ($action == 'del_feriado' && isset($_GET['id'])) {
+    else if ($action == 'del_feriado' && $_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
         
-        $id_feriado = $_GET['id'];
+        $id_feriado = $_POST['id'];
         
         // Checagem de segurança: só deleta se o feriado for DESTE negócio
         $stmt = $pdo->prepare("DELETE FROM feriados_personalizados WHERE id = :id AND id_negocio = :id_negocio");

@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/../config/bootstrap.php';
-session_start();
 
 $tipo_cadastro = $_GET['tipo'] ?? '';
 if (!in_array($tipo_cadastro, ['cliente', 'dono'], true)) {
@@ -94,7 +93,7 @@ if (isset($_SESSION['usuario_id'])) {
     </div>
 
     <!-- Container do Formulário com Painéis de Etapas -->
-    <form class="business-setup-form" action="processar_cadastro.php" method="POST" autocomplete="off">
+    <form class="business-setup-form" action="processar_cadastro.php" method="POST" autocomplete="off"><?= csrf_campo() ?>
         <input type="hidden" name="tipo_usuario" value="<?= htmlspecialchars($tipo_cadastro) ?>">
         
         <section class="setup-panel active" data-step="1">

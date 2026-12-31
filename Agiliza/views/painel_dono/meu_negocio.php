@@ -93,7 +93,7 @@ try {
             ?>
 
             <div class="form-card">
-                <form action="processar_meu_negocio.php" method="POST" enctype="multipart/form-data">
+                <form action="processar_meu_negocio.php" method="POST" enctype="multipart/form-data"><?= csrf_campo() ?>
                     
                     <div class="form-group">
                         <label for="nome_negocio">Nome do Negócio</label>

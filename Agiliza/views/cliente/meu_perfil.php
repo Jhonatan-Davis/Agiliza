@@ -82,7 +82,7 @@ $user_agent = $_SERVER['HTTP_USER_AGENT'];
                     }
                 ?>
                 
-                <form action="<?= BASE_URL ?>/controllers/processar_perfil.php" method="POST" enctype="multipart/form-data">
+                <form action="<?= BASE_URL ?>/controllers/processar_perfil.php" method="POST" enctype="multipart/form-data"><?= csrf_campo() ?>
                     <input type="hidden" name="action" value="salvar_perfil">
                     <div class="profile-form-grid">
                         <div class="form-group profile-photo-field">
@@ -168,7 +168,7 @@ $user_agent = $_SERVER['HTTP_USER_AGENT'];
                     unset($_SESSION['sucesso_senha']);
                 }
             ?>
-            <form action="<?= BASE_URL ?>/controllers/processar_perfil.php" method="POST">
+            <form action="<?= BASE_URL ?>/controllers/processar_perfil.php" method="POST"><?= csrf_campo() ?>
                 <input type="hidden" name="action" value="mudar_senha">
                 <div class="form-group">
                     <label for="senha_atual">Senha Atual</label>

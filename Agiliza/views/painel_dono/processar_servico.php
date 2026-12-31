@@ -66,9 +66,9 @@ try {
             'id_negocio' => $id_negocio
         ]);
     // --- AÇÃO 3: DELETAR (DELETE) ---
-    } else if ($action == 'delete' && isset($_GET['id'])) {
+    } else if ($action == 'delete' && $_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
         
-        $id_servico = $_GET['id']; // O ID veio do link (GET)
+        $id_servico = $_POST['id']; // O ID veio do formulário (POST)
 
         $stmt = $pdo->prepare(
             "DELETE FROM servicos 

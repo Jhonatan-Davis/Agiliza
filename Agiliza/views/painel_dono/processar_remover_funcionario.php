@@ -8,11 +8,11 @@ if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'dono') {
 }
 
 // 1. Verificar se um ID foi enviado pela URL
-if (!isset($_GET['id'])) {
+if (!isset($_POST['id'])) {
     die("ID do funcionário não fornecido.");
 }
 
-$id_funcionario_para_remover = $_GET['id'];
+$id_funcionario_para_remover = $_POST['id'];
 $id_negocio = $_SESSION['id_negocio'];
 
 try {

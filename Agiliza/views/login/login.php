@@ -1,6 +1,5 @@
 <?php
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
-session_start();
 // Se o usuário já estiver logado, redireciona
 if (isset($_SESSION['usuario_id'])) {
     if ($_SESSION['funcao'] == 'dono') {
@@ -46,7 +45,7 @@ if (isset($_SESSION['usuario_id'])) {
             }
         ?>
 
-        <form action="<?= BASE_URL ?>/views/login/processar_login.php" method="POST" autocomplete="off">
+        <form action="<?= BASE_URL ?>/views/login/processar_login.php" method="POST" autocomplete="off"><?= csrf_campo() ?>
             
             <div class="form-group">
                 <label for="email">E-mail</label>

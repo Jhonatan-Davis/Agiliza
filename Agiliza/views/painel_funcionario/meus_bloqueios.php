@@ -76,7 +76,7 @@ try {
             <div class="form-card" style="margin-bottom: 2rem;">
                 <h3>Adicionar Novo Bloqueio</h3>
                 
-                <form action="processar_bloqueio.php" method="POST">
+                <form action="processar_bloqueio.php" method="POST"><?= csrf_campo() ?>
                     <input type="hidden" name="action" value="add">
                     
                     <div class="form-group">
@@ -123,11 +123,7 @@ try {
                                 <td><?php echo date('H:i', strtotime($bloqueio['data_hora_inicio'])); ?></td>
                                 <td><?php echo date('H:i', strtotime($bloqueio['data_hora_fim'])); ?></td>
                                 <td class="actions-cell">
-                                    <a href="processar_bloqueio.php?action=delete&id=<?php echo $bloqueio['id']; ?>" 
-                                       class="icon-delete" title="Excluir Bloqueio"
-                                       onclick="return confirm('Tem certeza que deseja excluir este bloqueio?');">
-                                       <i class="fas fa-trash-alt"></i>
-                                    </a>
+                                    <?= botao_post('processar_bloqueio.php', ['action' => 'delete', 'id' => $bloqueio['id']], 'icon-delete', '<i class="fas fa-trash-alt"></i>', 'Tem certeza que deseja excluir este bloqueio?', 'Excluir Bloqueio') ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

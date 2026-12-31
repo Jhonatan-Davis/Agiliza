@@ -90,7 +90,7 @@ try {
 
             <div class="form-card" style="margin-bottom: 2rem;">
                 <h3>Cadastrar Novo Serviço</h3>
-                <form action="processar_servico.php" method="POST">
+                <form action="processar_servico.php" method="POST"><?= csrf_campo() ?>
                     <input type="hidden" name="action" value="add">
                     
                     <div class="form-group">
@@ -141,11 +141,7 @@ try {
                                     <a href="editar_servico.php?id=<?php echo $servico['id']; ?>" class="icon-edit" title="Editar Serviço">
                                         <i class="fas fa-edit"></i>
                                     </a>
-                                    <a href="processar_servico.php?action=delete&id=<?php echo $servico['id']; ?>" 
-                                       class="icon-delete" title="Excluir Serviço"
-                                       onclick="return confirm('Tem certeza que deseja excluir este serviço?');">
-                                       <i class="fas fa-trash-alt"></i>
-                                    </a>
+                                    <?= botao_post('processar_servico.php', ['action' => 'delete', 'id' => $servico['id']], 'icon-delete', '<i class="fas fa-trash-alt"></i>', 'Tem certeza que deseja excluir este serviço?', 'Excluir Serviço') ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

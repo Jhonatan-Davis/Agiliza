@@ -155,11 +155,7 @@ try {
                         </div>
                         <div class="card-actions">
                             <a href="chat.php?id=<?php echo $ag['id']; ?>" class="action-btn chat-btn"><i class="fas fa-comment"></i> Chat</a>
-                            <a href="<?= BASE_URL ?>/controllers/AgendamentoController.php?action=cancelar&id=<?php echo $ag['id']; ?>"
-                               class="action-btn cancel-btn"
-                               onclick="return confirm('Tem certeza?');">
-                               <i class="fas fa-times"></i> Cancelar
-                            </a>
+                            <?= botao_post(BASE_URL . '/controllers/AgendamentoController.php', ['action' => 'cancelar', 'id' => $ag['id']], 'action-btn cancel-btn', '<i class="fas fa-times"></i> Cancelar', 'Tem certeza?', 'Cancelar agendamento') ?>
                         </div>
                     </div>
                 <?php endforeach; ?>

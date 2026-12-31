@@ -106,7 +106,7 @@ try {
                 <div class="form-card assistente-rapido-card" style="margin-bottom: 2rem;">
                     <h3><i class="fas fa-star" style="margin-right: 10px;"></i>Dono Visível na Agenda</h3>
                     <p>Você também atende clientes? Adicione seu próprio perfil (<?php echo htmlspecialchars($_SESSION['usuario_nome']); ?>) à lista de funcionários para que os clientes possam agendar com você.</p>
-                    <form action="processar_dono_como_func.php" method="POST">
+                    <form action="processar_dono_como_func.php" method="POST"><?= csrf_campo() ?>
                         <button type="submit" class="form-button">Sim, me adicionar à lista</button>
                     </form>
                 </div>
@@ -114,7 +114,7 @@ try {
 
             <div class="form-card" style="margin-bottom: 2rem;">
                 <h3>Cadastrar Novo Funcionário</h3>
-                <form action="processar_add_funcionario.php" method="POST">
+                <form action="processar_add_funcionario.php" method="POST"><?= csrf_campo() ?>
                     <div class="form-group">
                         <label for="nome">Nome do Funcionário</label>
                         <input type="text" id="nome" name="nome" required>
@@ -151,17 +151,9 @@ try {
                             <td class="actions-cell">
                                 
                                 <?php if ($membro['id'] == $id_dono): ?>
-                                    <a href="processar_remover_dono_como_func.php" 
-                                       class="btn-remover-dono" 
-                                       onclick="return confirm('Tem certeza que deseja se remover da lista de funcionários? Você não poderá mais receber agendamentos.');">
-                                       Deixar de ser funcionário
-                                    </a>
+                                    <?= botao_post('processar_remover_dono_como_func.php', [], 'btn-remover-dono', 'Deixar de ser funcionário', 'Tem certeza que deseja se remover da lista de funcionários? Você não poderá mais receber agendamentos.', 'Deixar de ser funcionário') ?>
                                 <?php else: ?>
-                                    <a href="processar_remover_funcionario.php?id=<?php echo $membro['id']; ?>" 
-                                       class="icon-delete" title="Remover Funcionário"
-                                       onclick="return confirm('Tem certeza?');">
-                                       <i class="fas fa-trash-alt"></i>
-                                    </a>
+                                    <?= botao_post('processar_remover_funcionario.php', ['id' => $membro['id']], 'icon-delete', '<i class="fas fa-trash-alt"></i>', 'Tem certeza?', 'Remover Funcionário') ?>
                                 <?php endif; ?>
                                 
                             </td>

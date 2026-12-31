@@ -2823,3 +2823,12 @@ body {
     display: table-cell !important;
   }
 }
+
+/* Botões de botao_post(): tira a aparência padrão sem competir com as classes de cada um */
+:where(.botao-post) {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}

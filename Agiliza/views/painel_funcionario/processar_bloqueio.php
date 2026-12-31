@@ -51,9 +51,9 @@ try {
     }
 
     // --- AÇÃO 2: DELETAR BLOQUEIO ---
-    else if ($action == 'delete' && isset($_GET['id'])) {
+    else if ($action == 'delete' && $_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
         
-        $id_bloqueio = $_GET['id'];
+        $id_bloqueio = $_POST['id'];
         
         // Segurança: Só pode deletar se o bloqueio for DELE
         $stmt = $pdo->prepare(

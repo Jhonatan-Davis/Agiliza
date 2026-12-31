@@ -17,9 +17,9 @@ try {
         $stmt->execute(['neg' => $id_negocio, 'desc' => $desc, 'val' => $valor, 'data' => $data]);
     }
     
-    elseif ($action == 'delete' && isset($_GET['id'])) {
+    elseif ($action == 'delete' && $_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
         $stmt = $pdo->prepare("DELETE FROM despesas WHERE id = :id AND id_negocio = :neg");
-        $stmt->execute(['id' => $_GET['id'], 'neg' => $id_negocio]);
+        $stmt->execute(['id' => $_POST['id'], 'neg' => $id_negocio]);
     }
 
     header("Location: financeiro.php?sucesso=1");

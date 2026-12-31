@@ -6,7 +6,6 @@ use PHPMailer\PHPMailer\Exception;
 
 require_once APP_ROOT . '/config/mail.php';
 
-session_start();
 date_default_timezone_set('America/Sao_Paulo');
 
 function responderJson(array $dados): never
@@ -297,10 +296,10 @@ function processarAgendamento(): never
 function cancelarAgendamento(): never
 {
     global $pdo;
-    if (!isset($_SESSION['usuario_id'])) {
+    if (!isset($_SESSION['usuario_id']) || $_SERVER['REQUEST_METHOD'] !== 'POST') {
         exit('Acesso negado.');
     }
-    $id = (int)($_GET['id'] ?? 0);
+    $id = (int)($_POST['id'] ?? 0);
     if (!$id) {
         exit('ID do agendamento não fornecido.');
     }

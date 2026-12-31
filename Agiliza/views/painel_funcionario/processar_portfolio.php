@@ -54,9 +54,9 @@ if ($action == 'add' && $_SERVER["REQUEST_METHOD"] == "POST") {
 }
 
 // --- AÇÃO 2: DELETAR FOTO ---
-else if ($action == 'delete' && isset($_GET['id'])) {
+else if ($action == 'delete' && $_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['id'])) {
     
-    $id_foto = $_GET['id'];
+    $id_foto = $_POST['id'];
     
     try {
         $stmt_get = $pdo->prepare(
