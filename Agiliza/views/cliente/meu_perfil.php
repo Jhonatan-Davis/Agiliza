@@ -144,6 +144,7 @@ $user_agent = $_SERVER['HTTP_USER_AGENT'];
                 <i class="fas fa-key"></i> Alterar senha
             </button>
         </div>
+        <p class="link-excluir-conta"><a href="<?= BASE_URL ?>/views/institucional/excluir_conta.php">Excluir minha conta</a></p>
     </main>
 
     <div class="password-modal<?php echo (isset($_SESSION['erro_senha']) || isset($_SESSION['sucesso_senha'])) ? ' is-open' : ''; ?>" id="password-modal" aria-hidden="<?php echo (isset($_SESSION['erro_senha']) || isset($_SESSION['sucesso_senha'])) ? 'false' : 'true'; ?>">

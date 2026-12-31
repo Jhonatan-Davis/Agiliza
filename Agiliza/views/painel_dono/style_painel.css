@@ -3027,3 +3027,11 @@ body {
     text-align: center;
   }
 }
+
+.link-excluir-conta {
+  margin-top: 1.5rem;
+}
+.link-excluir-conta a {
+  color: #b3372f;
+  text-decoration: underline;
+}

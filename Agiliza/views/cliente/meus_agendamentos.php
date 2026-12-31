@@ -25,7 +25,7 @@ try {
     // 2. Busca Próximos Agendamentos
     $stmt_proximos = $pdo->prepare(
         "SELECT a.id, a.data_hora_inicio, a.id_negocio,
-            n.nome_negocio, n.endereco_texto,
+            n.encerrado_em, n.nome_negocio, n.endereco_texto,
             f.nome AS funcionario_nome, s.nome_servico, a.status, a.aviso_cliente
         FROM agendamentos a
         JOIN negocios n ON a.id_negocio = n.id
@@ -43,7 +43,7 @@ try {
     // 3. Busca Histórico
     $stmt_historico = $pdo->prepare(
         "SELECT a.id, a.data_hora_inicio, a.id_negocio,
-            n.nome_negocio,
+            n.encerrado_em, n.nome_negocio,
             f.nome AS funcionario_nome, s.nome_servico, a.status, a.aviso_cliente
         FROM agendamentos a
         JOIN negocios n ON a.id_negocio = n.id
@@ -162,7 +162,9 @@ try {
                         </div>
                         <div class="card-actions">
                             <?php if ($ag['status'] === 'cancelado'): ?>
+                                <?php if (!$ag['encerrado_em']): ?>
                                 <a href="agendamento.php?id_negocio=<?= (int)$ag['id_negocio'] ?>" class="action-btn rebook-btn">Escolher outro horário</a>
+                                <?php endif; ?>
                             <?php else: ?>
                             <a href="chat.php?id=<?php echo $ag['id']; ?>" class="action-btn chat-btn"><i class="fas fa-comment"></i> Chat</a>
                             <?= botao_post(BASE_URL . '/controllers/AgendamentoController.php', ['action' => 'cancelar', 'id' => $ag['id']], 'action-btn cancel-btn', '<i class="fas fa-times"></i> Cancelar', 'Tem certeza?', 'Cancelar agendamento') ?>
@@ -224,9 +226,11 @@ try {
                                     <i class="fas fa-star"></i> Avaliar
                                 </a>
                             <?php else: ?>
+                                <?php if (!$ag['encerrado_em']): ?>
                                 <a href="agendamento.php?id_negocio=<?php echo $ag['id_negocio']; ?>" class="action-btn rebook-btn">
                                     Agendar Novamente
                                 </a>
+                                <?php endif; ?>
                             <?php endif; ?>
                         </div>
                     </div>

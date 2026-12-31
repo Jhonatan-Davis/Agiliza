@@ -22,7 +22,7 @@ if ($id_usuario_logado) {
 
 try {
     // 1. Buscar dados do negócio
-    $stmt_negocio = $pdo->prepare("SELECT * FROM negocios WHERE id = :id_negocio");
+    $stmt_negocio = $pdo->prepare("SELECT * FROM negocios WHERE id = :id_negocio AND encerrado_em IS NULL");
     $stmt_negocio->execute(['id_negocio' => $id_negocio_da_pagina]);
     $negocio = $stmt_negocio->fetch(PDO::FETCH_ASSOC);
 

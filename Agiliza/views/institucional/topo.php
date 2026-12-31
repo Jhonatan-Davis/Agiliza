@@ -28,8 +28,6 @@ if (isset($_SESSION['usuario_id'])) {
     <header class="site-header">
         <a href="<?= PUBLIC_URL ?>/index.php" class="logo"><img src="<?= PUBLIC_URL ?>/img/agiliza.png" alt="Agiliza" width="128" height="34"></a>
         <nav>
-            <a href="<?= BASE_URL ?>/views/cliente/sobre.php">Sobre</a>
-            
             <?php if ($usuario): ?>
                 <div class="user-dropdown">
                     <button class="dropdown-btn">
@@ -44,6 +42,7 @@ if (isset($_SESSION['usuario_id'])) {
                     </div>
                 </div>
             <?php else: ?>
+                <a href="<?= BASE_URL ?>/views/cliente/sobre.php">Sobre</a>
                 <a href="<?= BASE_URL ?>/views/login/login.php">Fazer Login</a>
                 <a href="<?= BASE_URL ?>/cadastro/selecao.php">Cadastre-se</a>
             <?php endif; ?>

@@ -3328,3 +3328,58 @@ body.modal-open {
   color: var(--agiliza-muted);
   font-size: 0.9rem;
 }
+
+/* ---- Excluir conta ---- */
+.link-excluir-conta {
+  margin-top: 1.5rem;
+}
+.link-excluir-conta a {
+  color: #b3372f;
+  text-decoration: underline;
+}
+.aviso-exclusao {
+  padding: 0.75rem 1rem;
+  background: #fdf0ee;
+  border: 1px solid #b3372f;
+  border-radius: 8px;
+  color: #8f2a24;
+}
+.form-exclusao {
+  max-width: 24rem;
+  margin-top: 2rem;
+}
+.form-exclusao label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+.form-exclusao .search-input {
+  width: 100%;
+}
+.form-exclusao .confirmo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  font-weight: 400;
+}
+.acoes-exclusao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+.botao-excluir {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  background: #b3372f;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.botao-excluir:hover {
+  background: #8f2a24;
+}

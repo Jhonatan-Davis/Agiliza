@@ -130,6 +130,7 @@ try {
                     <button type="submit" class="form-button">Alterar Senha</button>
                 </form>
             </div>
+            <p class="link-excluir-conta"><a href="<?= BASE_URL ?>/views/institucional/excluir_conta.php">Excluir minha conta</a></p>
         </main>
     </div>
 

@@ -47,6 +47,7 @@ Os nomes e valores das imagens são fictícios.
 - **Regras no servidor:** expediente, feriados, bloqueios e permissões são conferidos no PHP, não só na tela.
 - **Proteção dos formulários:** todo envio exige um token CSRF, verificado em um único ponto do sistema.
 - **Login:** senhas com `password_hash`, limite de tentativas e recuperação por link de uso único. O banco guarda apenas o hash do link.
+- **Exclusão de conta:** apaga os dados pessoais e mantém os atendimentos antigos sem identificação, para não alterar o histórico dos negócios.
 - **Uploads:** só imagens são aceitas, e a pasta não executa scripts.
 
 ## Como rodar no seu computador
@@ -119,7 +120,6 @@ Agiliza/
 ## Próximos passos
 
 - Testes automatizados no repositório
-- Exclusão da conta pelo próprio usuário
 - Lembretes por WhatsApp
 - Pagamento online
 - Integração com o Google Agenda

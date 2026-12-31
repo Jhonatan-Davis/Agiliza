@@ -15,7 +15,8 @@ CREATE TABLE usuarios (
     senha VARCHAR(255) NOT NULL,
     telefone VARCHAR(30) NULL,
     foto_perfil_url VARCHAR(500) NULL,
-    criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    excluido_em DATETIME NULL
 ) ENGINE=InnoDB;
 
 CREATE TABLE categorias_negocio (
@@ -49,6 +50,7 @@ CREATE TABLE negocios (
     instagram VARCHAR(150) NULL,
     facebook VARCHAR(150) NULL,
     criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    encerrado_em DATETIME NULL,
     KEY idx_negocio_dono (id_dono),
     KEY idx_negocio_tipo (id_tipo_negocio),
     CONSTRAINT fk_negocio_dono FOREIGN KEY (id_dono)

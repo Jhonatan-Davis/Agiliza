@@ -22,11 +22,18 @@ try {
     // A chave única impede repetição; quem já foi avisado pode entrar de novo
     $stmt = $pdo->prepare(
         "INSERT INTO lista_espera (id_negocio, id_cliente, id_funcionario, data_desejada)
-         VALUES (:neg, :cli, :func, :data)
+         SELECT id, :cli, :func, :data FROM negocios WHERE id = :neg AND encerrado_em IS NULL
          ON DUPLICATE KEY UPDATE status = 'ativo'"
     );
     $stmt->execute(['neg' => $id_negocio, 'cli' => $id_cliente, 'func' => $id_funcionario, 'data' => $data->format('Y-m-d')]);
 
+    if (!$stmt->rowCount()) { // 0 também quando a pessoa já estava na lista
+        $existe = $pdo->prepare('SELECT 1 FROM negocios WHERE id = :id AND encerrado_em IS NULL');
+        $existe->execute(['id' => $id_negocio]);
+        if (!$existe->fetchColumn()) {
+            exit(json_encode(['sucesso' => false, 'erro' => 'Este negócio não está mais no Agiliza.']));
+        }
+    }
     echo json_encode(['sucesso' => true, 'mensagem' => 'Pronto! Você está na lista.']);
 
 } catch (Exception $e) {

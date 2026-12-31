@@ -65,3 +65,19 @@ function enviar_email(string $para, string $assunto, string $html, string $respo
         return false;
     }
 }
+
+// Manda o navegador para a proxima pagina e segue rodando, para os e-mails nao fazerem ninguem esperar.
+// Depois desta chamada, nada mais chega ao navegador e a sessao nao pode mudar.
+function redirecionar_e_continuar(string $url): void
+{
+    session_write_close();
+    ignore_user_abort(true);
+    set_time_limit(0);
+    header("Location: $url");
+    header('Content-Length: 0');
+    header('Connection: close');
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+    flush();
+}

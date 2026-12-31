@@ -36,10 +36,10 @@ require __DIR__ . '/topo.php';
         <p>Usamos apenas um cookie, que mantém você conectado enquanto navega. Não usamos cookies de publicidade nem de rastreamento.</p>
 
         <h2>Por quanto tempo guardamos</h2>
-        <p>Os dados ficam guardados enquanto a conta existir. Depois de um pedido de exclusão, podemos manter apenas o que a lei exigir.</p>
+        <p>Os dados ficam guardados enquanto a conta existir. Quando você exclui a conta, apagamos nome, e-mail, telefone, fotos, mensagens e avaliações na hora. Os atendimentos antigos continuam no histórico dos negócios, sem o seu nome. Se um dono excluir a conta, o negócio sai do ar e só o nome dele continua no histórico dos clientes.</p>
 
         <h2>Seus direitos</h2>
-        <p>A Lei Geral de Proteção de Dados (LGPD) permite que você peça para ver, corrigir, receber uma cópia ou excluir seus dados. Nome, e-mail, foto e senha podem ser alterados em Meu Perfil. Para os outros pedidos, inclusive excluir a conta, use a <a href="contato.php">página de contato</a>.</p>
+        <p>A Lei Geral de Proteção de Dados (LGPD) permite que você peça para ver, corrigir, receber uma cópia ou excluir seus dados. Em Meu Perfil você altera nome, e-mail, foto e senha e pode <a href="excluir_conta.php">excluir a conta</a>. Para os outros pedidos, use a <a href="contato.php">página de contato</a>.</p>
 
         <h2>Mudanças nesta política</h2>
         <p>Se algo mudar, esta página será atualizada, com a nova data no início.</p>

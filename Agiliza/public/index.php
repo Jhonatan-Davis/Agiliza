@@ -47,7 +47,7 @@ if (!$visitante) {
         $sql = "SELECT n.id, n.nome_negocio, n.foto_perfil_url, n.capa_url, n.endereco_texto,
                        (SELECT COUNT(*) FROM favoritos f WHERE f.id_negocio = n.id AND f.id_cliente = :id_usuario) as e_favorito
                 FROM negocios n 
-                WHERE 1=1";
+                WHERE n.encerrado_em IS NULL";
         
         $params = [':id_usuario' => $_SESSION['usuario_id']];
 

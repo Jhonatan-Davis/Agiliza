@@ -47,17 +47,9 @@ if (email_em_teste()) {
     $texto .= ' MODO DE TESTE: o e-mail não é enviado. Se a conta existir, ele fica em ' . arquivo_email_teste();
 }
 $_SESSION['aviso_recuperacao'] = ['texto' => $texto, 'erro' => false];
-session_write_close();
 
 // Responde antes de enviar: a demora do envio tambem revelaria que a conta existe.
-ignore_user_abort(true);
-header("Location: $pagina");
-header('Content-Length: 0');
-header('Connection: close');
-while (ob_get_level() > 0) {
-    ob_end_clean();
-}
-flush();
+redirecionar_e_continuar($pagina);
 
 if ($usuario) {
     enviar_email(

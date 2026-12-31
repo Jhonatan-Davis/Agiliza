@@ -41,6 +41,16 @@ try {
     $stmt_ag->execute(['id_negocio' => $id_negocio, 'agora' => $agora, 'hoje_fim' => $hoje_fim]);
     $proximos_clientes = $stmt_ag->fetchAll(PDO::FETCH_ASSOC);
 
+    // Horários futuros com quem saiu da equipe ou excluiu a conta
+    $stmt_sem = $pdo->prepare(
+        "SELECT COUNT(*) AS total, MIN(DATE(a.data_hora_inicio)) AS primeiro FROM agendamentos a
+         WHERE a.id_negocio = :id_negocio AND a.status = 'confirmado' AND a.data_hora_inicio > NOW()
+           AND NOT EXISTS (SELECT 1 FROM negocio_membros m WHERE m.id_negocio = a.id_negocio
+                           AND m.id_usuario = a.id_funcionario AND m.funcao = 'funcionario')"
+    );
+    $stmt_sem->execute(['id_negocio' => $id_negocio]);
+    $sem_profissional = $stmt_sem->fetch(PDO::FETCH_ASSOC);
+
 } catch (PDOException $e) {
     die("Erro ao carregar dashboard: " . mensagem_erro($e));
 }
@@ -77,6 +87,13 @@ try {
             </div>
             
             <p>Olá, <strong><?php echo htmlspecialchars(nome_curto($_SESSION['usuario_nome'])); ?></strong>! Aqui está o resumo do seu negócio hoje.</p>
+
+            <?php if ($sem_profissional['total'] > 0): ?>
+                <div class="aviso-painel aviso-erro">
+                    Horários futuros com quem não está mais na equipe: <?= (int)$sem_profissional['total'] ?>.
+                    <a href="agenda_completa.php?semana=<?= $sem_profissional['primeiro'] ?>">Abrir a agenda para remarcar ou cancelar</a>
+                </div>
+            <?php endif; ?>
 
             <div class="dashboard-grid">
             
