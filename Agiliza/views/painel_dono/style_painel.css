@@ -2335,7 +2335,7 @@ body {
 }
 .dashboard-grid,
 .grid-graficos {
-  grid-template-columns: 1fr !important;
+  grid-template-columns: minmax(0, 1fr) !important;
   gap: 1rem;
 }
 .dashboard-card {
@@ -2660,6 +2660,8 @@ body {
     width: calc(100% - var(--menu-largura)) !important;
     margin-left: var(--menu-largura) !important;
   }
+}
+@media (min-width: 901px) {
   .dashboard-grid {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) !important;
   }
@@ -3163,6 +3165,77 @@ body {
   text-decoration: underline;
 }
 
+/* ---- Dashboard no celular e no tablet ---- */
+.icon-btn.chat-link {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--agiliza-brand);
+  text-decoration: none;
+}
+.perfil-info-card > div > img,
+.perfil-info-card > div > strong {
+  display: block;
+  margin-inline: auto;
+}
+.notification-popup {
+  width: min(350px, calc(100vw - 2rem));
+}
+@media (max-width: 900px) {
+  /* Uma coluna so: os lugares fixos dos cards valem apenas no computador */
+  .dashboard-grid > .dashboard-card {
+    grid-row: auto !important;
+    grid-column: auto !important;
+  }
+  .card-meu-perfil {
+    order: 1; /* O dia de hoje vem antes dos atalhos do perfil */
+  }
+  .card-rendimento-mensal {
+    min-height: 0;
+  }
+  .card-rendimento-mensal .grafico-wrapper {
+    height: 14rem;
+  }
+  .cliente-item {
+    flex-direction: row;
+    align-items: center;
+    padding-inline: 0;
+  }
+  .cliente-info {
+    flex: 1;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .cliente-info > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .cliente-acoes {
+    gap: 0;
+  }
+  .cliente-acoes span.chat-link {
+    display: none; /* Aviso de chat indisponivel: no celular o espaco fica para o nome */
+  }
+  .empty-message-card {
+    min-height: 8rem;
+  }
+  .perfil-info-card img {
+    border-color: var(--agiliza-brand);
+  }
+  .perfil-info-card span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .perfil-negocio-link {
+    margin: 1rem 0;
+    background: #f2f7f7;
+    border-color: var(--agiliza-border);
+  }
+}
+
 /* ---- Menu reduzido aos ícones (a partir de 601px) ---- */
 .sidebar-recolher {
   display: none;
@@ -3185,6 +3258,9 @@ body {
   .sidebar-nav {
     justify-content: flex-start;
     gap: 0.3rem;
+  }
+  .sidebar-nav a {
+    flex-direction: row;
   }
   .sidebar-recolher {
     display: grid;

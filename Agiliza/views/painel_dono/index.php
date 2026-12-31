@@ -129,7 +129,7 @@ try {
                                             <i class="fas fa-comment"></i>
                                         </a>
                                     <?php else: ?>
-                                        <span class="icon-btn chat-link" style="color: #ccc; cursor: not-allowed;" title="Chat privado do funcionário">
+                                        <span class="icon-btn chat-link" style="color: #a9b8bc; cursor: not-allowed;" title="Chat privado do funcionário">
                                             <i class="fas fa-comment-slash"></i>
                                         </span>
                                     <?php endif; ?>
@@ -162,7 +162,7 @@ try {
                 </div>
                 
                 <div class="dashboard-card card-rendimento-mensal">
-                    <h3>Rendimento (Últimos 6 meses)</h3>
+                    <h3>Rendimento em R$ (últimos 6 meses)</h3>
                     <div class="grafico-wrapper">
                         <canvas id="graficoRendimentoMensal"></canvas>
                     </div>
@@ -175,8 +175,6 @@ try {
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         // --- Gráfico ---
-        const corRoxa = '#7E57C2';
-        const corRoxaClara = 'rgba(126, 87, 194, 0.2)';
         const ctxRendimento = document.getElementById('graficoRendimentoMensal').getContext('2d');
         
         fetch('buscar_dados_graficos.php?grafico=rendimento_mensal')
@@ -193,12 +191,12 @@ try {
                         datasets: [{
                             label: 'R$ Faturado',
                             data: data.valores,
-                            backgroundColor: corRoxaClara,
-                            borderColor: corRoxa,
-                            borderWidth: 2
+                            backgroundColor: '#087f8c',
+                            borderRadius: 4,
+                            maxBarThickness: 48
                         }]
                     },
-                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
                 });
             });
 
