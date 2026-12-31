@@ -2,7 +2,6 @@
 session_start();
 require_once __DIR__ . '/../config/bootstrap.php';
 require_once APP_ROOT . '/config/chat.php';
-date_default_timezone_set('America/Sao_Paulo');
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['usuario_id']) || $_SERVER["REQUEST_METHOD"] != "POST") {

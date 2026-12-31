@@ -3,19 +3,20 @@ session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'dono') { header("Location: " . BASE_URL . "/views/login/login.php"); exit(); }
 $id_negocio=$_SESSION['id_negocio'];$id_dono=$_SESSION['usuario_id'];
-$stmt_check_func=$pdo->prepare("SELECT COUNT(*) FROM negocio_membros WHERE id_usuario=:id_dono AND id_negocio=:id_negocio AND funcao='funcionario'");
-$stmt_check_func->execute(['id_dono'=>$id_dono,'id_negocio'=>$id_negocio]);$dono_e_funcionario=$stmt_check_func->fetchColumn()>0;
 $horarios_db=[];try{$stmt=$pdo->prepare("SELECT * FROM horarios_funcionamento WHERE id_negocio=:id");$stmt->execute(['id'=>$id_negocio]);foreach($stmt->fetchAll(PDO::FETCH_ASSOC) as $d)$horarios_db[$d['dia_semana']]=$d;$stmt_locais=$pdo->prepare("SELECT * FROM feriados_personalizados WHERE id_negocio=:id ORDER BY data ASC");$stmt_locais->execute(['id'=>$id_negocio]);$feriados_locais=$stmt_locais->fetchAll(PDO::FETCH_ASSOC);$stmt_feriado_config=$pdo->prepare("SELECT bloquear_feriados_auto FROM negocios WHERE id=:id");$stmt_feriado_config->execute(['id'=>$id_negocio]);$bloquear_feriados_auto=$stmt_feriado_config->fetchColumn();}catch(PDOException $e){die("Erro: ".mensagem_erro($e));}
 $dias_da_semana=[1=>'Segunda-feira',2=>'Terça-feira',3=>'Quarta-feira',4=>'Quinta-feira',5=>'Sexta-feira',6=>'Sábado',0=>'Domingo'];$dias_curto=[1=>'Seg',2=>'Ter',3=>'Qua',4=>'Qui',5=>'Sex',6=>'Sáb',0=>'Dom'];
 $primeira_vez=empty($horarios_db);$modo_edicao=isset($_GET['editar'])||$primeira_vez;
+$erros_horario=[];if($modo_edicao&&isset($_SESSION['horarios_form'])){['horarios'=>$horarios_db,'erros'=>$erros_horario,'feriados'=>$bloquear_feriados_auto]=$_SESSION['horarios_form'];$primeira_vez=false;}
+unset($_SESSION['horarios_form']);
 ?>
 <!DOCTYPE html><html lang="pt-br"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Meus Horários - Agiliza</title>
-<link rel="stylesheet" href="<?= BASE_URL ?>/views/painel_dono/style_painel.css">
+<link rel="stylesheet" href="<?= arquivo_url('views/painel_dono/style_painel.css') ?>">
 <link rel="stylesheet" href="<?= BASE_URL ?>/views/login/style_cadastro.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <style>
+body{padding:0}
 :root{--agiliza-brand:#087f8c;--agiliza-brand-dark:#05616b}
 .timepicker::-webkit-calendar-picker-indicator{display:none}
 .form-button,.login-button{background:#087f8c!important;border-color:#087f8c!important}
@@ -35,11 +36,7 @@ $primeira_vez=empty($horarios_db);$modo_edicao=isset($_GET['editar'])||$primeira
 .wizard-dia:has(input:checked){border-color:#087f8c;background:#e5f4f3}
 </style></head><body>
 <div class="painel-container">
-<header class="mobile-header"><button class="menu-toggle" id="menu-toggle"><i class="fas fa-bars"></i></button><h1>Agili<span>za</span></h1></header>
-<nav class="sidebar"><div class="sidebar-nav">
-<a href="index.php">Dashboard</a><a href="agenda_completa.php">Agenda Completa</a><a href="meu_negocio.php">Meu Negócio</a><a href="minha_equipe.php">Minha Equipe</a><a href="meus_servicos.php">Meus Serviços</a><a href="meus_horarios.php" class="active">Meus Horários</a><a href="historico.php">Histórico e Vendas</a><a href="financeiro.php">Financeiro</a><a href="meus_clientes.php">Meus Clientes</a>
-<?php if($dono_e_funcionario):?><a href="meu_perfil.php" class="link-extra"><i class="fas fa-user-cog"></i> Meu Perfil (Pessoal)</a><a href="meu_portfolio.php" class="link-extra"><i class="fas fa-camera"></i> Meu Portfólio</a><?php endif;?>
-</div><div class="sidebar-logout"><a href="<?= BASE_URL ?>/controllers/logout.php">Sair</a></div></nav>
+<?php require APP_ROOT . '/views/painel_menu.php'; ?>
 <main class="main-content">
 <?php if(isset($_GET['sucesso'])) echo '<div class="auto-dismiss-message" style="background:#087f8c;color:#fff;padding:.75rem;border-radius:9px;margin-bottom:1rem;text-align:center">Horários salvos com sucesso!</div>';?>
 <?php if($modo_edicao):?>
@@ -47,6 +44,7 @@ $primeira_vez=empty($horarios_db);$modo_edicao=isset($_GET['editar'])||$primeira
 <div class="setup-kicker"><i class="fas fa-clock"></i> Horários de funcionamento</div>
 <h1><?= $primeira_vez?'Configure seus horários':'Editar horários'?></h1>
 <p class="setup-subtitle"><?= $primeira_vez?'Primeira vez por aqui — vamos configurar em 3 passos.':'Ajuste dias, horários e feriados.'?></p>
+<?php if($erros_horario):?><div role="alert" style="background:#fdf0ee;border:1px solid #b3372f;color:#8f2a24;border-radius:9px;padding:.75rem 1rem;margin-bottom:1rem;text-align:left"><strong>Os horários ainda não foram salvos.</strong><br><?=implode('<br>',array_map('htmlspecialchars',$erros_horario))?></div><?php endif;?>
 <div class="setup-progress"><div class="setup-progress-step active" data-progress="1"><span class="setup-progress-dot">1</span><small>Dias</small></div><span class="setup-progress-line"></span><div class="setup-progress-step" data-progress="2"><span class="setup-progress-dot">2</span><small>Horários</small></div><span class="setup-progress-line"></span><div class="setup-progress-step" data-progress="3"><span class="setup-progress-dot">3</span><small>Feriados</small></div></div>
 <form class="business-setup-form" action="processar_horarios.php" method="POST"><?= csrf_campo() ?>
 <section class="setup-panel active" data-step="1">
@@ -59,7 +57,7 @@ $primeira_vez=empty($horarios_db);$modo_edicao=isset($_GET['editar'])||$primeira
 <div class="setup-actions"><a href="<?= $primeira_vez?'index.php':'meus_horarios.php'?>" class="setup-back" style="text-decoration:none"><?= $primeira_vez?'Depois':'Cancelar'?></a><button type="button" class="login-button setup-next" data-next-step="2">Continuar <i class="fas fa-arrow-right"></i></button></div>
 </section>
 <section class="setup-panel" data-step="2" hidden>
-<span class="setup-panel-kicker">Etapa 2 de 3</span><h2>Defina os horários</h2><p class="setup-panel-description">Preencha manhã e tarde. Deixe vazio se não abrir no período.</p>
+<span class="setup-panel-kicker">Etapa 2 de 3</span><h2>Defina os horários</h2><p class="setup-panel-description">Deixe o período vazio se não abrir. Sem intervalo de almoço, preencha só Abre Manhã e Fecha Tarde.</p>
 <div class="form-card assistente-rapido-card" style="margin-bottom:12px;padding:12px">
 <strong style="font-size:.8rem">Assistente rápido</strong>
 <div class="horario-inputs" style="margin-top:8px">
@@ -88,7 +86,7 @@ $primeira_vez=empty($horarios_db);$modo_edicao=isset($_GET['editar'])||$primeira
 <section class="setup-panel" data-step="3" hidden>
 <span class="setup-panel-kicker">Etapa 3 de 3</span><h2>Feriados</h2><p class="setup-panel-description">Configure feriados nacionais e locais. Você pode pular e ajustar depois.</p>
 <div style="border:1px solid #cfe0e0;border-radius:10px;padding:14px;background:#fbfdfd;margin-bottom:12px">
-<div class="aberto-toggle" style="margin:0"><strong>Bloquear feriados nacionais?</strong><div><span>Não</span><label class="switch"><input type="checkbox" id="chk-feriado-wizard" <?php if($bloquear_feriados_auto) echo 'checked';?>><span class="slider"></span></label><span>Sim</span></div></div>
+<div class="aberto-toggle" style="margin:0"><strong>Bloquear feriados nacionais?</strong><div><span>Não</span><label class="switch"><input type="checkbox" id="chk-feriado-wizard" name="bloquear_feriados" <?php if($bloquear_feriados_auto) echo 'checked';?>><span class="slider"></span></label><span>Sim</span></div></div>
 <p style="font-size:.8rem;color:#60747b;margin:8px 0 0">Salvo junto com os horários ao clicar em Salvar.</p>
 </div>
 <div style="border:1px solid #cfe0e0;border-radius:10px;padding:14px;background:#fbfdfd">
@@ -99,7 +97,6 @@ $primeira_vez=empty($horarios_db);$modo_edicao=isset($_GET['editar'])||$primeira
 </section>
 </form>
 <form id="form-feriado-excluir" action="processar_feriados.php" method="POST" style="display:none"><?= csrf_campo() ?><input type="hidden" name="action" value="del_feriado"></form>
-<form id="form-feriado-config" action="processar_feriados.php" method="POST" style="display:none"><?= csrf_campo() ?><input type="hidden" name="action" value="salvar_config"><input type="hidden" name="bloquear_feriados" id="hidden-bloquear"></form>
 </div>
 <?php else:?>
 <h2>Meus horários</h2><p>Visão geral do funcionamento.</p>
@@ -125,14 +122,12 @@ const setupPanels=[...document.querySelectorAll('.setup-panel')],setupProgressSt
 function showSetupStep(s){setupPanels.forEach(p=>{const a=Number(p.dataset.step)===s;p.hidden=!a;p.classList.toggle('active',a)});setupProgressSteps.forEach(e=>{const p=Number(e.dataset.progress);e.classList.toggle('active',p===s);e.classList.toggle('completed',p<s)});}
 document.querySelectorAll('[data-next-step]').forEach(b=>b.addEventListener('click',()=>showSetupStep(Number(b.dataset.nextStep))));
 document.querySelectorAll('[data-previous-step]').forEach(b=>b.addEventListener('click',()=>showSetupStep(Number(b.dataset.previousStep))));
-if(setupPanels.length) showSetupStep(1);
+if(setupPanels.length) showSetupStep(<?= $erros_horario?2:1?>);
 const btnAplicar=document.getElementById('btn_aplicar_horario'),btnDiasUteis=document.getElementById('btn_dias_uteis');
 const hAb=document.getElementById('helper_abertura_manha'),hFc=document.getElementById('helper_fechamento_manha'),hAbT=document.getElementById('helper_abertura_tarde'),hFcT=document.getElementById('helper_fechamento_tarde');
 const cbs=document.querySelectorAll('.helper-dia');
 if(btnDiasUteis) btnDiasUteis.addEventListener('click',()=>cbs.forEach(cb=>cb.checked=(cb.value>=1&&cb.value<=5)));
 if(btnAplicar) btnAplicar.addEventListener('click',()=>{const ab=hAb.value,fc=hFc.value,abT=hAbT.value,fcT=hFcT.value;cbs.forEach(cb=>{if(cb.checked){const d=cb.value,c=document.getElementById('container-dia-'+d);if(c){c.querySelector('input[name="abertura_manha['+d+']"]').value=ab;c.querySelector('input[name="fechamento_manha['+d+']"]').value=fc;c.querySelector('input[name="abertura_tarde['+d+']"]').value=abT;c.querySelector('input[name="fechamento_tarde['+d+']"]').value=fcT;}}})});
-const chkWizard=document.getElementById('chk-feriado-wizard');
-document.querySelector('.business-setup-form')?.addEventListener('submit',()=>{if(chkWizard){document.getElementById('hidden-bloquear').value=chkWizard.checked?'on':'';const fd=new FormData(document.getElementById('form-feriado-config'));fetch('processar_feriados.php',{method:'POST',body:fd});}});
 document.addEventListener('DOMContentLoaded',()=>{const a=document.querySelector('.auto-dismiss-message');if(a) setTimeout(()=>a.classList.add('fade-out'),3000)});
 const btnAbrir=document.getElementById('btn-abrir-modal-feriado'),overlay=document.getElementById('modal-feriado-overlay'),btnFechar=document.getElementById('modal-feriado-close-btn');
 if(btnAbrir) btnAbrir.addEventListener('click',()=>overlay.classList.add('show'));
@@ -141,5 +136,4 @@ if(overlay) overlay.addEventListener('click',e=>{if(e.target===overlay) overlay.
 document.querySelectorAll('.timepicker').forEach(el=>{if(el._flatpickr) el._flatpickr.destroy();});
 flatpickr(".timepicker",{enableTime:true,noCalendar:true,dateFormat:"H:i",time_24hr:true,minuteIncrement:15,allowInput:true,clickOpens:true,wrap:false,onKeyDown:(s,d,inst,e)=>{if(e.key==='Enter'){e.preventDefault();inst.close();e.target.blur();}}});
 </script>
-<script src="script_painel.js"></script>
 </body></html>

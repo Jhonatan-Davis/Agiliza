@@ -6,7 +6,6 @@ if (PHP_SAPI !== 'cli') { // Só o agendador do servidor pode rodar
 
 // ROBÔ DE RETENÇÃO DE CLIENTES
 require_once __DIR__ . '/../config/bootstrap.php';
-date_default_timezone_set('America/Sao_Paulo');
 
 // Inclui PHPMailer (para enviar o convite)
 use PHPMailer\PHPMailer\Exception;

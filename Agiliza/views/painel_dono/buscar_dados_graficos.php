@@ -4,7 +4,6 @@ header('Content-Type: application/json');
 
 session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
-date_default_timezone_set('America/Sao_Paulo');
 
 // --- Porteiro ---
 if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'dono') {
@@ -16,6 +15,15 @@ $id_negocio = $_SESSION['id_negocio'];
 
 // Pega qual gráfico o JavaScript está pedindo
 $grafico_pedido = $_GET['grafico'] ?? 'vendas_30_dias';
+
+// Primeiro dia do gráfico de 6 meses. Parte do dia 1 porque "31 menos 1 mês" pula os meses mais curtos.
+$inicio_6_meses = new DateTime('first day of -5 months midnight');
+
+function rotulo_mes(string $ano_mes): string
+{
+    $meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    return $meses[(int)substr($ano_mes, 5, 2) - 1] . '/' . substr($ano_mes, 2, 2);
+}
 
 // Nosso tradutor de dias (para o gráfico de "dias da semana")
 $dias_traduzidos = [1 => 'Dom', 2 => 'Seg', 3 => 'Ter', 4 => 'Qua', 5 => 'Qui', 6 => 'Sex', 7 => 'Sáb'];
@@ -29,9 +37,8 @@ try {
         $stmt = $pdo->prepare(
             "SELECT 
                 DATE(a.data_hora_inicio) as dia, 
-                SUM(s.preco) as total_faturado
+                SUM(a.preco) as total_faturado
             FROM agendamentos a
-            JOIN servicos s ON a.id_servico = s.id
             WHERE a.id_negocio = :id_negocio 
               AND a.status = 'concluido' 
               AND a.data_hora_inicio >= CURDATE() - INTERVAL 30 DAY
@@ -88,10 +95,9 @@ try {
         $stmt = $pdo->prepare(
             "SELECT 
                 u.nome, 
-                SUM(s.preco) as total_faturado
+                SUM(a.preco) as total_faturado
             FROM agendamentos a
             JOIN usuarios u ON a.id_funcionario = u.id
-            JOIN servicos s ON a.id_servico = s.id
             JOIN negocio_membros m ON u.id = m.id_usuario 
             WHERE a.id_negocio = :id_negocio 
               AND a.status = 'concluido'
@@ -120,22 +126,21 @@ try {
         $stmt = $pdo->prepare(
             "SELECT 
                 DATE_FORMAT(a.data_hora_inicio, '%Y-%m') as mes_ano, 
-                SUM(s.preco) as total_faturado
+                SUM(a.preco) as total_faturado
             FROM agendamentos a
-            JOIN servicos s ON a.id_servico = s.id
             WHERE a.id_negocio = :id_negocio 
               AND a.status = 'concluido' 
-              AND a.data_hora_inicio >= CURDATE() - INTERVAL 6 MONTH
+              AND a.data_hora_inicio >= :inicio
             GROUP BY DATE_FORMAT(a.data_hora_inicio, '%Y-%m')
             ORDER BY mes_ano ASC"
         );
-        $stmt->execute(['id_negocio' => $id_negocio]);
+        $stmt->execute(['id_negocio' => $id_negocio, 'inicio' => $inicio_6_meses->format('Y-m-d')]);
         $dados = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $labels = [];
         $valores = [];
         foreach($dados as $dado) {
-            $labels[] = strftime('%b/%y', strtotime($dado['mes_ano'] . '-01'));
+            $labels[] = rotulo_mes($dado['mes_ano']);
             $valores[] = $dado['total_faturado'];
         }
         echo json_encode(['labels' => $labels, 'valores' => $valores]);
@@ -150,8 +155,8 @@ try {
         
         // 1. Cria um array com os últimos 6 meses (para garantir a linha do tempo)
         $dados_meses = [];
-        for ($i = 5; $i >= 0; $i--) {
-            $mes_chave = date('Y-m', strtotime("-$i months")); // Ex: 2025-11
+        for ($i = 0; $i < 6; $i++) {
+            $mes_chave = (clone $inicio_6_meses)->modify("+$i months")->format('Y-m'); // Ex: 2025-11
             $dados_meses[$mes_chave] = [
                 'faturamento' => 0,
                 'despesas' => 0
@@ -160,15 +165,14 @@ try {
 
         // 2. Busca o FATURAMENTO (Entradas)
         $stmt_fat = $pdo->prepare(
-            "SELECT DATE_FORMAT(a.data_hora_inicio, '%Y-%m') as mes, SUM(s.preco) as total
+            "SELECT DATE_FORMAT(a.data_hora_inicio, '%Y-%m') as mes, SUM(a.preco) as total
              FROM agendamentos a
-             JOIN servicos s ON a.id_servico = s.id
              WHERE a.id_negocio = :id_negocio 
                AND a.status = 'concluido' 
-               AND a.data_hora_inicio >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+               AND a.data_hora_inicio >= :inicio
              GROUP BY mes"
         );
-        $stmt_fat->execute(['id_negocio' => $id_negocio]);
+        $stmt_fat->execute(['id_negocio' => $id_negocio, 'inicio' => $inicio_6_meses->format('Y-m-d')]);
         while ($row = $stmt_fat->fetch(PDO::FETCH_ASSOC)) {
             if (isset($dados_meses[$row['mes']])) {
                 $dados_meses[$row['mes']]['faturamento'] = $row['total'];
@@ -180,10 +184,10 @@ try {
             "SELECT DATE_FORMAT(data_despesa, '%Y-%m') as mes, SUM(valor) as total
              FROM despesas
              WHERE id_negocio = :id_negocio
-               AND data_despesa >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+               AND data_despesa >= :inicio
              GROUP BY mes"
         );
-        $stmt_desp->execute(['id_negocio' => $id_negocio]);
+        $stmt_desp->execute(['id_negocio' => $id_negocio, 'inicio' => $inicio_6_meses->format('Y-m-d')]);
         while ($row = $stmt_desp->fetch(PDO::FETCH_ASSOC)) {
             if (isset($dados_meses[$row['mes']])) {
                 $dados_meses[$row['mes']]['despesas'] = $row['total'];
@@ -198,7 +202,7 @@ try {
             $lucro = $valores_mes['faturamento'] - $valores_mes['despesas'];
             
             // Formata a data (Ex: Nov/25)
-            $labels[] = strftime('%b/%y', strtotime($mes . '-01'));
+            $labels[] = rotulo_mes($mes);
             $valores[] = $lucro;
         }
 

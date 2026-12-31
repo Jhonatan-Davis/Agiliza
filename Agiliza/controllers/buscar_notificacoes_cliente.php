@@ -2,7 +2,6 @@
 header('Content-Type: application/json');
 session_start();
 require_once __DIR__ . '/../config/bootstrap.php';
-date_default_timezone_set('America/Sao_Paulo');
 
 if (!isset($_SESSION['usuario_id'])) {
     echo json_encode(['sucesso' => false]);

@@ -2832,3 +2832,76 @@ body {
   font: inherit;
   cursor: pointer;
 }
+
+/* ---- Itens do menu ---- */
+.sidebar .sidebar-nav a i {
+  color: inherit !important;
+}
+.sidebar .sidebar-nav a.active {
+  color: #ffffff !important;
+  background: var(--agiliza-brand) !important;
+}
+
+/* ---- Menu do celular ---- */
+@media (min-width: 601px) {
+  .mobile-header {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .menu-toggle {
+    width: 2.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+  }
+  /* Fechado, o menu some; o botao do topo abre a lista completa */
+  .sidebar:not(.active) {
+    display: none !important;
+  }
+  .main-content {
+    padding-bottom: 2rem;
+  }
+  .sidebar.active {
+    inset: 3.75rem 0 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    height: auto;
+    max-height: none;
+    padding: 1rem;
+    overflow-y: auto;
+    border-radius: 0;
+  }
+  .sidebar.active .sidebar-nav {
+    flex: 0 0 auto;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.25rem;
+    overflow: visible;
+  }
+  .sidebar.active .sidebar-nav a {
+    display: flex !important;
+    flex-direction: row;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    text-align: left;
+    text-indent: 0;
+  }
+  .sidebar.active .sidebar-nav a i {
+    width: 1.5rem;
+    margin: 0 0.75rem 0 0;
+    text-align: center;
+  }
+  .sidebar.active .sidebar-logout {
+    display: block !important;
+    margin-top: 1rem;
+  }
+  .sidebar.active .sidebar-logout a {
+    text-indent: 0;
+  }
+  body:has(.sidebar.active) {
+    overflow: hidden;
+  }
+}

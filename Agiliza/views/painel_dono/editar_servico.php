@@ -17,13 +17,6 @@ $id_servico = $_GET['id'];
 $id_negocio = $_SESSION['id_negocio'];
 $id_dono = $_SESSION['usuario_id'];
 
-// --- [CORREÇÃO] Verifica se o Dono também é Funcionário ---
-$stmt_check_func = $pdo->prepare(
-    "SELECT COUNT(*) FROM negocio_membros 
-     WHERE id_usuario = :id_dono AND id_negocio = :id_negocio AND funcao = 'funcionario'"
-);
-$stmt_check_func->execute(['id_dono' => $id_dono, 'id_negocio' => $id_negocio]);
-$dono_e_funcionario = $stmt_check_func->fetchColumn() > 0;
 
 // 2. Buscar os dados deste serviço no banco
 try {
@@ -47,27 +40,12 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Editar Serviço - Agiliza</title>
-    <link rel="stylesheet" href="<?= BASE_URL ?>/views/painel_dono/style_painel.css">
+    <link rel="stylesheet" href="<?= arquivo_url('views/painel_dono/style_painel.css') ?>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
     <div class="painel-container">
-        <header class="mobile-header">
-            <button class="menu-toggle" id="menu-toggle">
-                <i class="fas fa-bars"></i>
-            </button>
-            <h1>Agili<span>za</span></h1>
-        </header>
-        <nav class="sidebar">
-            <div class="sidebar-nav">
-                <a href="index.php">Agenda Completa</a>
-                <a href="meu_negocio.php">Meu Negócio</a>
-                <a href="minha_equipe.php">Minha Equipe</a>
-                <a href="meus_servicos.php" class="active">Meus Serviços</a>
-            </div>
-            <div class="sidebar-logout">
-                <a href="<?= BASE_URL ?>/controllers/logout.php">Sair</a>
-            </div>
-        </nav>
+        <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
             <h2>Editar Serviço</h2>
@@ -101,7 +79,6 @@ try {
             </div>
         </main>
     </div>
-    <script src="script_painel.js"></script>
     <?php require APP_ROOT . '/views/cliente/footer.php'; ?>
 </body>
 </html>

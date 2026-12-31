@@ -1,7 +1,6 @@
 <?php
 session_start();
 require_once __DIR__ . '/../config/bootstrap.php';
-date_default_timezone_set('America/Sao_Paulo');
 
 // --- 1. Verifica se o usuário é um visitante (sem login) ---
 $visitante = !isset($_SESSION['usuario_id']);
@@ -42,7 +41,7 @@ if (!$visitante) {
         $tipos_de_negocio = $stmt_tipos->fetchAll(PDO::FETCH_ASSOC);
 
         // 3. Lógica de Busca
-        $busca_atual = isset($_GET['busca']) ? htmlspecialchars($_GET['busca']) : '';
+        $busca_atual = is_string($_GET['busca'] ?? null) ? trim($_GET['busca']) : '';
         $tipo_atual = isset($_GET['id_tipo']) ? (int)$_GET['id_tipo'] : 0; 
         
         $sql = "SELECT n.id, n.nome_negocio, n.foto_perfil_url, n.capa_url, n.endereco_texto,
@@ -52,9 +51,9 @@ if (!$visitante) {
         
         $params = [':id_usuario' => $_SESSION['usuario_id']];
 
-        if (!empty($busca_atual)) {
+        if ($busca_atual !== '') {
             $sql .= " AND n.nome_negocio LIKE :busca";
-            $params[':busca'] = '%' . $busca_atual . '%';
+            $params[':busca'] = '%' . addcslashes($busca_atual, '%_\\') . '%';
         }
         if (!empty($tipo_atual)) {
             $sql .= " AND n.id_tipo_negocio = :id_tipo";
@@ -216,7 +215,7 @@ if (!$visitante) {
             <form action="index.php" method="GET" class="search-filter-bar">
                 <div class="search-group">
                     <label for="busca">Nome do estabelecimento</label>
-                    <input type="text" id="busca" name="busca" class="search-input" placeholder="Ex: Barbearia do Zé" value="<?php echo $busca_atual; ?>">
+                    <input type="text" id="busca" name="busca" class="search-input" placeholder="Ex: Barbearia do Zé" value="<?php echo htmlspecialchars($busca_atual); ?>">
                 </div>
                 <div class="filter-group">
                     <label for="id_tipo">Filtrar por tipo de negócio</label>
@@ -265,7 +264,7 @@ if (!$visitante) {
 
     <?php require APP_ROOT . '/views/cliente/footer.php'; ?>
     
-    <script src="<?= PUBLIC_URL ?>/js/texto.js"></script>
+    <script src="<?= arquivo_url('public/js/texto.js') ?>"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             // 1. Dropdown do Usuário

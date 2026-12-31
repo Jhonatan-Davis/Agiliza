@@ -3,13 +3,12 @@ session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 // --- Porteiro ---
-if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'funcionario') {
+if (!isset($_SESSION['usuario_id'], $_SESSION['funcao'])) {
     header("Location: " . BASE_URL . "/views/login/login.php");
     exit();
 }
 
 $id_funcionario = $_SESSION['usuario_id'];
-date_default_timezone_set('America/Sao_Paulo');
 
 // --- Busca os bloqueios futuros deste funcionário ---
 try {
@@ -32,7 +31,7 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meus Bloqueios - Agiliza</title>
-    <link rel="stylesheet" href="<?= BASE_URL ?>/views/painel_dono/style_painel.css">
+    <link rel="stylesheet" href="<?= arquivo_url('views/painel_dono/style_painel.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -40,25 +39,7 @@ try {
     <script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script> </head>
 <body>
     <div class="painel-container">
-        <header class="mobile-header">
-            <button class="menu-toggle" id="menu-toggle">
-                <i class="fas fa-bars"></i>
-            </button>
-            <h1>Agili<span>za</span></h1>
-        </header>
-        <nav class="sidebar">
-    
-            <div class="sidebar-nav">
-                <a href="index.php">Dashboard</a> 
-                <a href="agenda_completa.php">Agenda Completa</a>
-                <a href="meu_perfil.php">Meu Perfil</a>
-                <a href="meu_portfolio.php">Meu Portfólio</a>
-                <a href="meus_bloqueios.php" class="active">Meus Bloqueios</a>
-            </div>
-            <div class="sidebar-logout">
-                <a href="<?= BASE_URL ?>/controllers/logout.php">Sair</a>
-            </div>
-        </nav>
+        <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
             <h2>Meus Bloqueios</h2>
@@ -76,7 +57,7 @@ try {
             <div class="form-card" style="margin-bottom: 2rem;">
                 <h3>Adicionar Novo Bloqueio</h3>
                 
-                <form action="processar_bloqueio.php" method="POST"><?= csrf_campo() ?>
+                <form action="<?= BASE_URL ?>/views/painel_funcionario/processar_bloqueio.php" method="POST"><?= csrf_campo() ?>
                     <input type="hidden" name="action" value="add">
                     
                     <div class="form-group">
@@ -123,7 +104,7 @@ try {
                                 <td><?php echo date('H:i', strtotime($bloqueio['data_hora_inicio'])); ?></td>
                                 <td><?php echo date('H:i', strtotime($bloqueio['data_hora_fim'])); ?></td>
                                 <td class="actions-cell">
-                                    <?= botao_post('processar_bloqueio.php', ['action' => 'delete', 'id' => $bloqueio['id']], 'icon-delete', '<i class="fas fa-trash-alt"></i>', 'Tem certeza que deseja excluir este bloqueio?', 'Excluir Bloqueio') ?>
+                                    <?= botao_post(BASE_URL . '/views/painel_funcionario/processar_bloqueio.php', ['action' => 'delete', 'id' => $bloqueio['id']], 'icon-delete', '<i class="fas fa-trash-alt"></i>', 'Tem certeza que deseja excluir este bloqueio?', 'Excluir Bloqueio') ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

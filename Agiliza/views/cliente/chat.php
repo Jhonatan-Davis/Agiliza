@@ -2,7 +2,6 @@
 session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 require_once APP_ROOT . '/config/chat.php';
-date_default_timezone_set('America/Sao_Paulo');
 
 // --- 1. Porteiro ---
 if (!isset($_SESSION['usuario_id'])) {

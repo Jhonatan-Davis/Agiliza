@@ -9,36 +9,25 @@ if (!isset($_SESSION['usuario_id'])) {
 }
 
 $id_cliente = $_SESSION['usuario_id'];
-$id_negocio = $_POST['id_negocio'] ?? 0;
-$id_funcionario = $_POST['id_funcionario'] ?? 0;
-$data = $_POST['data'] ?? '';
+$id_negocio = (int)($_POST['id_negocio'] ?? 0);
+$id_funcionario = (int)($_POST['id_funcionario'] ?? 0); // 0 = qualquer profissional
+$data = ler_data($_POST['data'] ?? null);
 
-if (empty($id_negocio) || empty($data)) {
-    echo json_encode(['sucesso' => false, 'erro' => 'Dados incompletos.']);
+if (!$id_negocio || !$data || $data < new DateTime('today')) {
+    echo json_encode(['sucesso' => false, 'erro' => 'Escolha uma data a partir de hoje.']);
     exit();
 }
 
 try {
-    // 1. Verifica se já está na lista para esse dia/profissional
-    $stmt_check = $pdo->prepare(
-        "SELECT id FROM lista_espera 
-         WHERE id_cliente = :cli AND id_negocio = :neg AND data_desejada = :data AND id_funcionario = :func"
-    );
-    $stmt_check->execute(['cli' => $id_cliente, 'neg' => $id_negocio, 'data' => $data, 'func' => $id_funcionario]);
-    
-    if ($stmt_check->rowCount() > 0) {
-        echo json_encode(['sucesso' => true, 'mensagem' => 'Você já está na lista!']);
-        exit();
-    }
-
-    // 2. Insere na lista
+    // A chave única impede repetição; quem já foi avisado pode entrar de novo
     $stmt = $pdo->prepare(
-        "INSERT INTO lista_espera (id_negocio, id_cliente, id_funcionario, data_desejada) 
-         VALUES (:neg, :cli, :func, :data)"
+        "INSERT INTO lista_espera (id_negocio, id_cliente, id_funcionario, data_desejada)
+         VALUES (:neg, :cli, :func, :data)
+         ON DUPLICATE KEY UPDATE status = 'ativo'"
     );
-    $stmt->execute(['neg' => $id_negocio, 'cli' => $id_cliente, 'func' => $id_funcionario, 'data' => $data]);
+    $stmt->execute(['neg' => $id_negocio, 'cli' => $id_cliente, 'func' => $id_funcionario, 'data' => $data->format('Y-m-d')]);
 
-    echo json_encode(['sucesso' => true, 'mensagem' => 'Pronto! Avisaremos você.']);
+    echo json_encode(['sucesso' => true, 'mensagem' => 'Pronto! Você está na lista.']);
 
 } catch (Exception $e) {
     echo json_encode(['sucesso' => false, 'erro' => mensagem_erro($e)]);

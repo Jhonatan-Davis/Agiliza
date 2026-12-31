@@ -1,15 +1,15 @@
 <?php
 session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
-date_default_timezone_set('America/Sao_Paulo');
 
 // --- Porteiro ---
-if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'funcionario') {
+if (!isset($_SESSION['usuario_id'], $_SESSION['funcao'])) {
     die("Acesso negado.");
 }
 
 $id_funcionario = $_SESSION['usuario_id'];
 $action = $_REQUEST['action'] ?? null;
+$pagina_retorno = BASE_URL . ($_SESSION['funcao'] == 'dono' ? '/views/painel_dono' : '/views/painel_funcionario') . '/meus_bloqueios.php';
 
 try {
     // --- AÇÃO 1: ADICIONAR BLOQUEIO ---
@@ -22,17 +22,16 @@ try {
 
         // Validação básica
         if (empty($motivo) || empty($data) || empty($hora_inicio) || empty($hora_fim)) {
-            header("Location: meus_bloqueios.php?erro=Preencha todos os campos.");
+            header("Location: $pagina_retorno?erro=" . urlencode("Preencha todos os campos."));
             exit();
         }
         
-        // Combina data e hora para o formato DATETIME do banco
-        $data_hora_inicio_str = $data . ' ' . $hora_inicio . ':00';
-        $data_hora_fim_str = $data . ' ' . $hora_fim . ':00';
+        $inicio = ler_data("$data $hora_inicio", 'Y-m-d H:i');
+        $fim = ler_data("$data $hora_fim", 'Y-m-d H:i');
 
         // Validação de tempo
-        if (new DateTime($data_hora_fim_str) <= new DateTime($data_hora_inicio_str)) {
-            header("Location: meus_bloqueios.php?erro=A hora de fim deve ser maior que a hora de início.");
+        if (!$inicio || !$fim || $fim <= $inicio) {
+            header("Location: $pagina_retorno?erro=" . urlencode("Confira a data e as horas: o fim precisa ser depois do início."));
             exit();
         }
 
@@ -45,8 +44,8 @@ try {
             'id_func' => $id_funcionario,
             'id_neg' => $_SESSION['id_negocio'], // Pega o ID do negócio da sessão
             'motivo' => $motivo,
-            'inicio' => $data_hora_inicio_str,
-            'fim' => $data_hora_fim_str
+            'inicio' => $inicio->format('Y-m-d H:i:s'),
+            'fim' => $fim->format('Y-m-d H:i:s')
         ]);
     }
 
@@ -67,11 +66,11 @@ try {
     }
     
     // Se chegou aqui, deu certo
-    header("Location: meus_bloqueios.php?sucesso=1");
+    header("Location: $pagina_retorno?sucesso=1");
     exit();
 
 } catch (Exception $e) {
-    header("Location: meus_bloqueios.php?erro=" . urlencode(mensagem_erro($e)));
+    header("Location: $pagina_retorno?erro=" . urlencode(mensagem_erro($e)));
     exit();
 }
 ?>

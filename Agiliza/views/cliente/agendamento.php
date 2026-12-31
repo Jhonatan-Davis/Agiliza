@@ -4,9 +4,9 @@ require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 // --- 1. O "Porteiro" (Auth-Guard) ---
 if (!isset($_SESSION['usuario_id'])) {
-    // Pega a URL atual para que o login possa redirecionar de volta
-    $redirect_url = 'agendamento.php?' . $_SERVER['QUERY_STRING'];
-    header("Location: " . BASE_URL . "/views/login/login.php?redirect=" . urlencode($redirect_url));
+    // Depois de entrar ou se cadastrar, a pessoa volta para este agendamento
+    $_SESSION['voltar_para'] = BASE_URL . '/views/cliente/agendamento.php?id_negocio=' . (int)($_GET['id_negocio'] ?? 0);
+    header("Location: " . BASE_URL . "/views/login/login.php");
     exit();
 }
 
@@ -155,48 +155,8 @@ try {
 
         </div> </main>
 
-<script src="<?= PUBLIC_URL ?>/js/texto.js"></script>
+<script src="<?= arquivo_url('public/js/texto.js') ?>"></script>
 <script>
-    // --- [NOVO] Lógica da Lista de Espera ---
-    const boxLista = document.getElementById('box-lista-espera');
-    const btnLista = document.getElementById('btn-entrar-lista');
-
-    // 1. Função para entrar na lista
-    btnLista.addEventListener('click', async () => {
-        const data = inputData.value; // Pega a data do calendário
-        const idFunc = agendamentoSelecionado.profissional.id;
-        
-        if (!data || !idFunc) return;
-
-        btnLista.disabled = true;
-        btnLista.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Entrando...';
-
-        try {
-            const response = await fetch('<?= BASE_URL ?>/controllers/processar_lista_espera.php', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': '<?= csrf_token() ?>'},
-                body: `id_negocio=${id_negocio}&id_funcionario=${idFunc}&data=${data}`
-            });
-            const res = await response.json();
-
-            if (res.sucesso) {
-                alert('Pronto! Você será avisado por e-mail se um horário vagar neste dia.');
-                btnLista.innerHTML = '<i class="fas fa-check"></i> Você está na lista!';
-                btnLista.style.backgroundColor = '#4CAF50';
-                btnLista.style.borderColor = '#4CAF50';
-            } else {
-                alert('Erro: ' + res.erro);
-                btnLista.disabled = false;
-                btnLista.innerHTML = '<i class="fas fa-bell"></i> Tentar Novamente';
-            }
-        } catch (error) {
-            console.error(error);
-            alert('Erro de conexão.');
-        }
-    });
-
-    // 2. Atualizar a função carregarHorarios para MOSTRAR o botão
-    // (Você precisa encontrar a função carregarHorarios existente e adicionar isso no final dela)
     // --- 1. Elementos Globais ---
     const id_negocio = <?php echo $id_negocio; ?>;
     let agendamentoSelecionado = {}; 
@@ -373,8 +333,10 @@ try {
             
             // Reseta o botão para o estado original
             btnListaEspera.disabled = false;
-            btnListaEspera.innerHTML = '<i class="fas fa-bell"></i> Avise-me se vagar';
-            btnListaEspera.style.backgroundColor = '#e0a800';
+            btnListaEspera.innerHTML = '<i class="fas fa-bell"></i> Avise-me se vagar um horário';
+            btnListaEspera.style.backgroundColor = '';
+            btnListaEspera.style.borderColor = '';
+            document.getElementById('data-lista-espera').textContent = dataFormatada.toLocaleDateString('pt-BR');
 
         } catch (error) {
             console.error('Erro:', error);
@@ -383,14 +345,9 @@ try {
     }
     // --- [NOVO] Lógica do Botão "Entrar na Lista" ---
     btnListaEspera.addEventListener('click', async () => {
-        const data = inputData.value || new Date().toISOString().split('T')[0];
+        const data = inputData.value;
         const funcId = agendamentoSelecionado.profissional.id;
         
-        if(funcId == 0) {
-             alert("Por favor, selecione um profissional específico para entrar na lista de espera.");
-             return;
-        }
-
         btnListaEspera.disabled = true;
         btnListaEspera.innerHTML = 'Processando...';
 
@@ -414,6 +371,8 @@ try {
         } catch (error) {
             console.error(error);
             alert('Erro de conexão.');
+            btnListaEspera.disabled = false;
+            btnListaEspera.innerHTML = 'Tentar Novamente';
         }
     });
 
@@ -528,18 +487,6 @@ try {
     // Inicia o assistente
     irParaPasso('passo-1-servico');
     carregarServicos();
-    // [NOVO] SEMPRE mostra a opção de lista de espera se não for feriado
-            areaListaEspera.style.display = 'block';
-            
-            // [ADICIONE ISSO] Atualiza a data no texto do card
-            const dataFormatadaTexto = new Date(dataSelecionada + 'T00:00:00').toLocaleDateString('pt-BR');
-            document.getElementById('data-lista-espera').textContent = dataFormatadaTexto;
-            
-            // Reseta o botão para o estado original (Roxo)
-            btnListaEspera.disabled = false;
-            btnListaEspera.innerHTML = '<i class="fas fa-bell"></i> Avise-me se vagar um horário';
-            btnListaEspera.style.backgroundColor = ''; // Remove cores inline antigas
-
 </script>
 <?php require 'footer.php'; ?>
 </body>

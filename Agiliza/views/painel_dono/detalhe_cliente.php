@@ -11,9 +11,6 @@ if ($id_cliente == 0) { die("Cliente não encontrado."); }
 
 // Verifica sidebar
 $id_dono = $_SESSION['usuario_id'];
-$stmt_check = $pdo->prepare("SELECT COUNT(*) FROM negocio_membros WHERE id_usuario = :id AND funcao = 'funcionario'");
-$stmt_check->execute(['id' => $id_dono]);
-$dono_e_funcionario = $stmt_check->fetchColumn() > 0;
 
 try {
     // 1. Dados do Cliente
@@ -52,27 +49,15 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detalhes do Cliente - Agiliza</title>
-    <link rel="stylesheet" href="<?= BASE_URL ?>/views/painel_dono/style_painel.css">
+    <link rel="stylesheet" href="<?= arquivo_url('views/painel_dono/style_painel.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
     <div class="painel-container">
-        <header class="mobile-header">
-            <button class="menu-toggle" id="menu-toggle">
-                <i class="fas fa-bars"></i>
-            </button>
-            <h1>Agili<span>za</span></h1>
-        </header>
-        <nav class="sidebar">
-            <div class="sidebar-nav">
-                <a href="index.php">Dashboard</a> 
-                <a href="meus_clientes.php" class="active">Meus Clientes</a>
-                <a href="meus_clientes.php" style="margin-top: 2rem; border: 1px solid #ddd; text-align: center;">&larr; Voltar para Lista</a>
-            </div>
-            <div class="sidebar-logout"><a href="<?= BASE_URL ?>/controllers/logout.php">Sair</a></div>
-        </nav>
+        <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
+            <p><a href="meus_clientes.php">Voltar para Meus Clientes</a></p>
             <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem;">
                 <img src="<?php echo public_asset_url($cliente['foto_perfil_url'] ?? 'uploads/default_perfil.png'); ?>"
                      style="width: 100px; height: 100px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
@@ -123,6 +108,5 @@ try {
             </div>
         </main>
     </div>
-    <script src="script_painel.js"></script>
 </body>
 </html>

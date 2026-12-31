@@ -10,7 +10,6 @@ if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'dono') {
 
 $id_dono = $_SESSION['usuario_id'];
 $id_negocio = $_SESSION['id_negocio'];
-date_default_timezone_set('America/Sao_Paulo');
 
 try {
     // --- 1. Busca os dados do NEGÓCIO ---
@@ -18,14 +17,7 @@ try {
     $stmt_negocio->execute(['id_negocio' => $id_negocio]);
     $negocio = $stmt_negocio->fetch(PDO::FETCH_ASSOC);
 
-    // --- 2. Verifica se o Dono também é Funcionário ---
-    $stmt_check_func = $pdo->prepare(
-        "SELECT COUNT(*) FROM negocio_membros 
-         WHERE id_usuario = :id_dono AND id_negocio = :id_negocio AND funcao = 'funcionario'"
-    );
-    $stmt_check_func->execute(['id_dono' => $id_dono, 'id_negocio' => $id_negocio]);
-    $dono_e_funcionario = $stmt_check_func->fetchColumn() > 0;
-
+    
     // --- 3. Busca os "Próximos Clientes" de HOJE ---
     $agora = date('Y-m-d H:i:s');
     $hoje_fim = date('Y-m-d 23:59:59');
@@ -59,44 +51,13 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard - Agiliza</title>
-    <link rel="stylesheet" href="<?= BASE_URL ?>/views/painel_dono/style_painel.css?v=<?= filemtime(__DIR__ . '/style_painel.css') ?>">
+    <link rel="stylesheet" href="<?= arquivo_url('views/painel_dono/style_painel.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
     <div class="painel-container">
-        <header class="mobile-header">
-            <button class="menu-toggle" id="menu-toggle">
-                <i class="fas fa-bars"></i>
-            </button>
-            <h1>Agili<span>za</span></h1>
-        </header>
-        <h1>Agili<span>za</span></h1>
-        <nav class="sidebar">
-            <div class="sidebar-nav">
-                <a href="index.php" class="active">Dashboard</a> 
-                <a href="agenda_completa.php">Agenda Completa</a>
-                <a href="meu_negocio.php">Meu Negócio</a>
-                <a href="minha_equipe.php">Minha Equipe</a>
-                <a href="meus_servicos.php">Meus Serviços</a>
-                <a href="meus_horarios.php">Meus Horários</a>
-                <a href="historico.php">Histórico e Vendas</a>
-                <a href="financeiro.php">Financeiro</a>
-                <a href="meus_clientes.php">Meus Clientes</a>
-                
-                <?php if ($dono_e_funcionario): ?>
-                    <a href="meu_perfil.php" class="link-extra">
-                        <i class="fas fa-user-cog"></i> Meu Perfil (Pessoal)
-                    </a>
-                    <a href="meu_portfolio.php" class="link-extra">
-                        <i class="fas fa-camera"></i> Meu Portfólio
-                    </a>
-                <?php endif; ?>
-            </div>
-            <div class="sidebar-logout">
-                <a href="<?= BASE_URL ?>/controllers/logout.php">Sair</a>
-            </div>
-        </nav>
+        <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
             
@@ -176,7 +137,7 @@ try {
         </main>
     </div>
 
-<script src="<?= PUBLIC_URL ?>/js/texto.js"></script>
+<script src="<?= arquivo_url('public/js/texto.js') ?>"></script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         // --- Gráfico ---
@@ -262,6 +223,5 @@ try {
         setInterval(verificarNovasNotificacoes, 30000);
     });
 </script>
-<script src="script_painel.js"></script>
 </body>
 </html>

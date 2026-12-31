@@ -9,7 +9,6 @@ if (!isset($_SESSION['usuario_id'])) {
 }
 
 $id_cliente = $_SESSION['usuario_id'];
-date_default_timezone_set('America/Sao_Paulo');
 
 // Tradutores manuais
 $dias_traduzidos = [0 => 'Domingo', 1 => 'Segunda-feira', 2 => 'Terça-feira', 3 => 'Quarta-feira', 4 => 'Quinta-feira', 5 => 'Sexta-feira', 6 => 'Sábado'];
@@ -123,6 +122,9 @@ try {
         <?php
             if (isset($_GET['sucesso']) && $_GET['sucesso'] == 'cancelado') {
                 echo '<div class="error-message auto-dismiss-message" style="background-color: #4CAF50; color: white; padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem;">Agendamento cancelado com sucesso!</div>';
+            }
+            if (($_GET['erro'] ?? '') === 'cancelar') {
+                echo '<div class="error-message" style="background-color: #b3372f; color: white; padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem;">Este agendamento já começou, foi concluído ou cancelado, por isso não pode mais ser cancelado.</div>';
             }
             if (isset($_GET['sucesso']) && $_GET['sucesso'] == 'avaliado') {
                 echo '<div class="error-message auto-dismiss-message" style="background-color: #4CAF50; color: white; padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem;">Obrigado pela sua avaliação!</div>';

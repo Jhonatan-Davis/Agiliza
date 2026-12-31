@@ -69,17 +69,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 $novo_usuario_id = $pdo->lastInsertId();
 
 // FAZ O LOGIN AUTOMÁTICO DELE
+session_regenerate_id(true);
 $_SESSION['usuario_id'] = $novo_usuario_id;
 $_SESSION['usuario_nome'] = $nome;
 
-// AGORA, A LÓGICA DE REDIRECIONAMENTO (O que você pediu)
+$voltar_para = $_SESSION['voltar_para'] ?? null; // Agendamento que a pessoa estava fazendo
+unset($_SESSION['voltar_para']);
+
 if ($tipo_usuario == 'dono') {
     // O usuário é um Dono, manda ele criar o negócio
     header("Location: " . BASE_URL . "/views/negocio/criar_negocio.php");
     exit();
 } else {
     // O usuário é um Cliente, manda para a tela inicial
-    header("Location: " . PUBLIC_URL . "/index.php");
+    header("Location: " . ($voltar_para ?? PUBLIC_URL . "/index.php"));
     exit();
 }
 

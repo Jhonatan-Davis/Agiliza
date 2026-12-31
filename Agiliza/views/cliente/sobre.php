@@ -1,7 +1,6 @@
 <?php
 session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
-date_default_timezone_set('America/Sao_Paulo');
 
 // Tenta buscar os dados do usuário se ele estiver logado
 $usuario = null;

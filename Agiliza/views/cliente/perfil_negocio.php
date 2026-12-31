@@ -1,7 +1,6 @@
 <?php
 session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
-date_default_timezone_set('America/Sao_Paulo');
 
 $id_negocio_da_pagina = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
@@ -337,7 +336,7 @@ try {
                             icon.classList.remove('fas'); icon.classList.add('far');
                         }
                     } else {
-                        if (data.erro === 'Usuário não logado.') { window.location.href = 'login/login.php'; }
+                        if (data.erro === 'Usuário não logado.') { window.location.href = '<?= BASE_URL ?>/views/login/login.php'; }
                     }
                 } catch (error) { console.error('Erro na requisição:', error); }
             });

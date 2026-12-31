@@ -1,0 +1,49 @@
+<?php
+// Menu dos paineis do dono e do funcionario. Unico lugar para incluir ou mudar um item.
+$menu = ['index' => ['Dashboard', 'fa-home'], 'agenda_completa' => ['Agenda Completa', 'fa-calendar-alt']];
+$menu_pessoal = [
+    'meu_perfil' => ['Meu Perfil', 'fa-user-cog'],
+    'meu_portfolio' => ['Meu Portfólio', 'fa-camera'],
+    'meus_bloqueios' => ['Meus Bloqueios', 'fa-ban']
+];
+
+$menu_dono = $_SESSION['funcao'] === 'dono';
+if ($menu_dono) {
+    $menu += [
+        'meu_negocio' => ['Meu Negócio', 'fa-store'],
+        'minha_equipe' => ['Minha Equipe', 'fa-users'],
+        'meus_servicos' => ['Meus Serviços', 'fa-list'],
+        'meus_horarios' => ['Meus Horários', 'fa-clock'],
+        'historico' => ['Histórico e Vendas', 'fa-chart-line'],
+        'financeiro' => ['Financeiro', 'fa-wallet'],
+        'meus_clientes' => ['Meus Clientes', 'fa-address-book']
+    ];
+    // Os itens pessoais so aparecem para o dono que tambem atende
+    $stmt_menu = $pdo->prepare(
+        "SELECT COUNT(*) FROM negocio_membros WHERE id_usuario = :usuario AND id_negocio = :negocio AND funcao = 'funcionario'"
+    );
+    $stmt_menu->execute(['usuario' => $_SESSION['usuario_id'], 'negocio' => $_SESSION['id_negocio']]);
+    $menu_pessoal = $stmt_menu->fetchColumn() ? $menu_pessoal : [];
+}
+
+$menu_atual = basename($_SERVER['SCRIPT_NAME'], '.php');
+$menu_atual = ['editar_servico' => 'meus_servicos', 'detalhe_cliente' => 'meus_clientes'][$menu_atual] ?? $menu_atual;
+$menu_base = BASE_URL . ($menu_dono ? '/views/painel_dono/' : '/views/painel_funcionario/');
+?>
+<header class="mobile-header">
+    <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="sidebar">
+        <i class="fas fa-bars"></i>
+    </button>
+    <h1>Agili<span>za</span></h1>
+</header>
+<nav class="sidebar" id="sidebar">
+    <div class="sidebar-nav">
+        <?php foreach ($menu + $menu_pessoal as $pagina => [$rotulo, $icone]): ?>
+            <a href="<?= $menu_base . $pagina ?>.php" class="<?= $pagina === $menu_atual ? 'active' : '' ?>"><i class="fas <?= $icone ?>"></i> <?= $rotulo ?></a>
+        <?php endforeach; ?>
+    </div>
+    <div class="sidebar-logout">
+        <a href="<?= BASE_URL ?>/controllers/logout.php">Sair</a>
+    </div>
+</nav>
+<script src="<?= arquivo_url('views/painel_dono/script_painel.js') ?>" defer></script>

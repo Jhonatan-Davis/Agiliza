@@ -104,8 +104,12 @@ try {
 	$stmt->execute(['id_usuario' => $_SESSION['usuario_id']]);
 	$membro = $stmt->fetch(PDO::FETCH_ASSOC);
 
+	// Quem foi mandado para o login no meio de um agendamento volta para ele
+	$voltar_para = $_SESSION['voltar_para'] ?? null;
+	unset($_SESSION['voltar_para']);
+
 	if (!$membro) {
-		header('Location: ' . PUBLIC_URL . '/index.php');
+		header('Location: ' . ($voltar_para ?? PUBLIC_URL . '/index.php'));
 		exit();
 	}
 
@@ -116,7 +120,7 @@ try {
 		? '/views/painel_dono/index.php'
 		: '/views/painel_funcionario/index.php';
 
-	header('Location: ' . BASE_URL . $destino);
+	header('Location: ' . ($voltar_para ?? BASE_URL . $destino));
 	exit();
 } catch (PDOException $e) {
 	header('Location: ' . BASE_URL . '/views/login/login.php?erro=db');

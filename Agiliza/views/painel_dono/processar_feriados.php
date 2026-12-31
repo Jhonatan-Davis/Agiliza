@@ -14,21 +14,8 @@ $action = $_REQUEST['action'] ?? null;
 
 try {
 
-    // --- AÇÃO 1: SALVAR A CONFIGURAÇÃO (Sim/Não para feriados nacionais) ---
-    if ($action == 'salvar_config' && $_SERVER["REQUEST_METHOD"] == "POST") {
-        
-        // Verifica se o checkbox "bloquear_feriados" foi marcado
-        $bloquear = isset($_POST['bloquear_feriados']) ? 1 : 0;
-        
-        $stmt = $pdo->prepare("UPDATE negocios SET bloquear_feriados_auto = :bloquear WHERE id = :id_negocio");
-        $stmt->execute([
-            'bloquear' => $bloquear,
-            'id_negocio' => $id_negocio
-        ]);
-    }
-
     // --- AÇÃO 2: ADICIONAR FERIADO LOCAL ---
-    else if ($action == 'add_feriado' && $_SERVER["REQUEST_METHOD"] == "POST") {
+    if ($action == 'add_feriado' && $_SERVER["REQUEST_METHOD"] == "POST") {
 
         $data = $_POST['data_feriado'];
         $descricao = $_POST['descricao_feriado'];

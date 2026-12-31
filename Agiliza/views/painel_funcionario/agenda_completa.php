@@ -9,14 +9,13 @@ if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'funcionario') {
 }
 
 $id_funcionario = $_SESSION['usuario_id'];
-date_default_timezone_set('America/Sao_Paulo');
 
 // Tradutor de dias
 $dias_traduzidos = [0 => 'Domingo', 1 => 'Segunda-feira', 2 => 'Terça-feira', 3 => 'Quarta-feira', 4 => 'Quinta-feira', 5 => 'Sexta-feira', 6 => 'Sábado'];
 
 // --- [NOVO] Lógica de Paginação de Semana ---
 // 1. Pega a data da URL (ou usa 'hoje' se não houver)
-$data_base = new DateTime($_GET['semana'] ?? 'today');
+$data_base = ler_data($_GET['semana'] ?? null) ?? new DateTime('today');
 $dia_semana_base = $data_base->format('w'); // 0=Domingo, 1=Segunda...
 
 // 2. Calcula o início e o fim da semana selecionada
@@ -61,30 +60,12 @@ $data_hoje_obj = new DateTime(); // Para checar se o agendamento já passou
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agenda Completa - Agiliza</title>
-    <link rel="stylesheet" href="<?= BASE_URL ?>/views/painel_dono/style_painel.css">
+    <link rel="stylesheet" href="<?= arquivo_url('views/painel_dono/style_painel.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
     <div class="painel-container">
-        <header class="mobile-header">
-            <button class="menu-toggle" id="menu-toggle">
-                <i class="fas fa-bars"></i>
-            </button>
-            <h1>Agili<span>za</span></h1>
-        </header>
-        <nav class="sidebar">
-      
-            <div class="sidebar-nav">
-                <a href="index.php">Dashboard</a>
-                <a href="agenda_completa.php" class="active">Agenda Completa</a>
-                <a href="meu_perfil.php">Meu Perfil</a>
-                <a href="meu_portfolio.php">Meu Portfólio</a>
-                <a href="meus_bloqueios.php">Meus Bloqueios</a>
-            </div>
-            <div class="sidebar-logout">
-                <a href="<?= BASE_URL ?>/controllers/logout.php">Sair</a>
-            </div>
-        </nav>
+        <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
             

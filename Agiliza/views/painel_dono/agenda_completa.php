@@ -9,22 +9,14 @@ if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'dono') {
 }
 
 $id_negocio = $_SESSION['id_negocio'];
-date_default_timezone_set('America/Sao_Paulo');
 $id_dono = $_SESSION['usuario_id'];
 
-// --- [CORREÇÃO] Verifica se o Dono também é Funcionário ---
-$stmt_check_func = $pdo->prepare(
-    "SELECT COUNT(*) FROM negocio_membros 
-     WHERE id_usuario = :id_dono AND id_negocio = :id_negocio AND funcao = 'funcionario'"
-);
-$stmt_check_func->execute(['id_dono' => $id_dono, 'id_negocio' => $id_negocio]);
-$dono_e_funcionario = $stmt_check_func->fetchColumn() > 0;
 
 // Tradutor de dias
 $dias_traduzidos = [0 => 'Domingo', 1 => 'Segunda-feira', 2 => 'Terça-feira', 3 => 'Quarta-feira', 4 => 'Quinta-feira', 5 => 'Sexta-feira', 6 => 'Sábado'];
 
 // --- [NOVO] Lógica de Paginação de Semana ---
-$data_base = new DateTime($_GET['semana'] ?? 'today');
+$data_base = ler_data($_GET['semana'] ?? null) ?? new DateTime('today');
 $dia_semana_base = $data_base->format('w');
 $data_inicio_semana = (clone $data_base)->modify('-' . $dia_semana_base . ' days');
 $data_fim_semana = (clone $data_inicio_semana)->modify('+6 days');
@@ -70,45 +62,12 @@ $data_hoje_obj = new DateTime();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agenda Completa - Agiliza</title>
-    <link rel="stylesheet" href="<?= BASE_URL ?>/views/painel_dono/style_painel.css">
+    <link rel="stylesheet" href="<?= arquivo_url('views/painel_dono/style_painel.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
     <div class="painel-container">
-        <header class="mobile-header">
-            <button class="menu-toggle" id="menu-toggle">
-                <i class="fas fa-bars"></i>
-            </button>
-            <h1>Agili<span>za</span></h1>
-        </header>
-        <nav class="sidebar">
-            <div class="sidebar-nav">
-                <a href="index.php">Dashboard</a> 
-                <a href="agenda_completa.php" class="active">Agenda Completa</a>
-                <a href="meu_negocio.php">Meu Negócio</a>
-                <a href="minha_equipe.php">Minha Equipe</a>
-                <a href="meus_servicos.php">Meus Serviços</a>
-                <a href="meus_horarios.php">Meus Horários</a>
-                <a href="historico.php">Histórico e Vendas</a>
-                <a href="financeiro.php">Financeiro</a>
-                <a href="meus_clientes.php">Meus Clientes</a>
-                
-                <?php if ($dono_e_funcionario): // A lógica PHP que já existe ?>
-                    
-                    <a href="meu_perfil.php" class="link-extra">
-                        <i class="fas fa-user-cog"></i> Meu Perfil (Pessoal)
-                    </a>
-                    <a href="meu_portfolio.php" class="link-extra">
-                        <i class="fas fa-camera"></i> Meu Portfólio
-                    </a>
-                    
-                <?php endif; ?>
-            </div>
-            
-            <div class="sidebar-logout">
-                <a href="<?= BASE_URL ?>/controllers/logout.php">Sair</a>
-            </div>
-        </nav>
+        <?php require APP_ROOT . '/views/painel_menu.php'; ?>
 
         <main class="main-content">
             
@@ -177,7 +136,6 @@ $data_hoje_obj = new DateTime();
             
         </main>
     </div>
-    <script src="script_painel.js"></script>
     <?php require APP_ROOT . '/views/cliente/footer.php'; ?>
     
 </body>
