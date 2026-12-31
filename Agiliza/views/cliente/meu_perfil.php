@@ -26,7 +26,7 @@ try {
 
 // Pega informações do "Dispositivo Conectado"
 $ip_address = $_SERVER['REMOTE_ADDR'];
-$user_agent = $_SERVER['HTTP_USER_AGENT'];
+$user_agent = $_SERVER['HTTP_USER_AGENT'] ?? 'Não identificado';
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">

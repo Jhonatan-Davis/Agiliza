@@ -1,0 +1,26 @@
+{
+    "name": "jhonatan-davis/agiliza",
+    "description": "Sistema de agendamento para negócios que atendem com hora marcada",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2",
+        "ext-pdo_mysql": "*",
+        "ext-mbstring": "*",
+        "ext-fileinfo": "*"
+    },
+    "require-dev": {
+        "ext-curl": "*",
+        "phpunit/phpunit": "^11.5"
+    },
+    "autoload-dev": {
+        "classmap": ["tests/apoio/"]
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "platform": { "php": "8.2.12" },
+        "sort-packages": true
+    }
+}

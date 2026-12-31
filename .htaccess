@@ -1,5 +1,6 @@
 # Impede acesso pelo navegador ao .env, ao .git e aos dumps do banco
 RedirectMatch 404 "/\.(git|env)"
+RedirectMatch 404 "/(vendor|tests)/"
 <FilesMatch "\.(sql|dump|bak)$">
     Require all denied
 </FilesMatch>

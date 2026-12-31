@@ -103,6 +103,17 @@ Os scripts de `Agiliza/jobs` rodam pela linha de comando, uma vez por dia:
 - `cron_lembrete_retorno.php` convida para voltar os clientes que já estão na época de um novo atendimento
 - `cron_concluir_agendamentos.php` marca como concluídos os horários que já passaram (o site também faz isso enquanto alguém está usando)
 
+## Testes
+
+Os testes abrem o site em um servidor temporário e conferem cadastro, login, recuperação de senha, agendamento, permissões, exclusão de conta e todas as telas. Você precisa do [Composer](https://getcomposer.org/) e do MySQL ligado.
+
+```bat
+composer install
+composer test
+```
+
+Eles usam só o banco `agiliza_teste`, que é apagado e criado de novo a cada execução. O banco `agiliza` não é alterado, e nenhum e-mail é enviado. Se o seu MySQL tem senha, informe antes: `set TESTE_DB_PASS=sua-senha`.
+
 ## Organização das pastas
 
 ```text
@@ -115,11 +126,11 @@ Agiliza/
 ├── src/           PHPMailer
 ├── views/         Telas do cliente, do dono e do profissional
 └── database.sql   Estrutura do banco e tipos de negócio
+tests/             Testes automatizados
 ```
 
 ## Próximos passos
 
-- Testes automatizados no repositório
 - Lembretes por WhatsApp
 - Pagamento online
 - Integração com o Google Agenda

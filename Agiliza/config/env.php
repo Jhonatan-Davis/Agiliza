@@ -7,7 +7,8 @@ function env(string $chave, string $padrao = ''): string
 
     if ($valores === null) {
         $valores = [];
-        $arquivo = dirname(__DIR__, 2) . '/.env';
+        // Os testes apontam AGILIZA_ENV para outro arquivo, para nunca usar o banco de verdade
+        $arquivo = getenv('AGILIZA_ENV') ?: dirname(__DIR__, 2) . '/.env';
         $linhas = is_file($arquivo) ? file($arquivo, FILE_IGNORE_NEW_LINES) : [];
         foreach ($linhas as $linha) {
             $linha = trim($linha);
