@@ -112,6 +112,20 @@ final class AgendamentoTest extends CasoDeTeste
         $this->assertTrue($this->reservar($cliente, '10:00', $this->ana, $natal)['sucesso']);
     }
 
+    public function testTelaDeAgendarMarcaOsDiasFechados(): void
+    {
+        $feriado = date('Y-m-d', strtotime('wednesday next week')); // Domingo ja e fechado
+        $this->inserir('feriados_personalizados', ['id_negocio' => $this->negocio, 'data' => $feriado, 'descricao' => 'Reforma']);
+        $tela = $this->entrar('cliente')->abrir("views/cliente/agendamento.php?id_negocio=$this->negocio")->corpo;
+        preg_match_all('~<button type="button" data-dia="([\d-]+)"[^>]*?(disabled)?>~', $tela, $dias, PREG_SET_ORDER);
+        $this->assertCount(14, $dias);
+        foreach ($dias as $dia) {
+            $fechado = $dia[1] === $feriado || date('w', strtotime($dia[1])) === '0';
+            $this->assertSame($fechado, isset($dia[2]), $dia[1]);
+        }
+        $this->assertContains($feriado, array_column($dias, 1));
+    }
+
     public function testVisitanteNaoReserva(): void
     {
         $this->assertFalse($this->reservar(new Navegador(), '10:00', $this->ana)['sucesso']);

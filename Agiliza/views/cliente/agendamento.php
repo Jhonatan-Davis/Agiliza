@@ -16,17 +16,26 @@ if (!isset($_GET['id_negocio'])) {
 }
 $id_negocio = (int)$_GET['id_negocio'];
 
-// Define a data de "hoje"
-$data_hoje_formatada = date('Y-m-d');
-
 try {
     // Busca dados do negócio (para o título)
-    $stmt_negocio = $pdo->prepare("SELECT nome_negocio FROM negocios WHERE id = :id AND encerrado_em IS NULL AND suspenso_em IS NULL");
+    $stmt_negocio = $pdo->prepare("SELECT nome_negocio, endereco_texto, foto_perfil_url FROM negocios WHERE id = :id AND encerrado_em IS NULL AND suspenso_em IS NULL");
     $stmt_negocio->execute(['id' => $id_negocio]);
     $negocio = $stmt_negocio->fetch(PDO::FETCH_ASSOC);
 
     if (!$negocio) {
         die("Negócio não encontrado.");
+    }
+
+    // Próximas duas semanas, com os dias em que o negócio não abre
+    $dias = [];
+    for ($i = 0; $i < 14; $i++) {
+        $dia = new DateTime("today +$i days");
+        $dias[] = [
+            'data' => $dia->format('Y-m-d'), 'numero' => $dia->format('j'),
+            'nome' => ['Hoje', 'Amanhã'][$i] ?? ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'][$dia->format('w')],
+            'mes' => ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][$dia->format('n') - 1],
+            'fechado' => isset(turnos_do_dia($pdo, $id_negocio, $dia)['erro']),
+        ];
     }
 
     // Busca dados do usuário (para o header)
@@ -46,11 +55,9 @@ try {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agendamento - Agiliza</title>
     <link rel="stylesheet" href="<?= css_url('style_site.css') ?>">
+    <link rel="stylesheet" href="<?= css_url('agendar.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script> </head>
+</head>
 <body>
 
     <header class="site-header">
@@ -71,423 +78,322 @@ try {
         </nav>
     </header>
 
-    <main class="site-container">
-        <h1>Agendar Horário</h1>
-        <p class="wizard-subtitulo">Para: <strong><?php echo htmlspecialchars($negocio['nome_negocio']); ?></strong></p>
+    <main class="site-container agendar">
+        <h1>Agendar horário</h1>
+        <a class="agendar-negocio" href="perfil_negocio.php?id=<?= $id_negocio ?>">
+            <?php if ($negocio['foto_perfil_url']): ?>
+                <img src="<?= htmlspecialchars(public_asset_url($negocio['foto_perfil_url'])) ?>" alt="">
+            <?php else: ?>
+                <i class="fas fa-store" aria-hidden="true"></i>
+            <?php endif; ?>
+            <span><strong><?= htmlspecialchars($negocio['nome_negocio']) ?></strong> <?= htmlspecialchars($negocio['endereco_texto'] ?? '') ?></span>
+        </a>
 
-        <div class="wizard-stepper">
-            <div class="step active" id="stepper-1">
-                <div class="step-icon">1</div>
-                <span>Serviço</span>
-            </div>
-            <div class="step" id="stepper-2">
-                <div class="step-icon">2</div>
-                <span>Profissional</span>
-            </div>
-            <div class="step" id="stepper-3">
-                <div class="step-icon">3</div>
-                <span>Horário</span>
-            </div>
-            <div class="step" id="stepper-4">
-                <div class="step-icon">4</div>
-                <span>Confirmar</span>
-            </div>
-        </div>
-
-        <div class="wizard-content">
-
-            <div id="passo-1-servico" class="wizard-step active-step">
-                <h2>Qual serviço você gostaria de agendar?</h2>
-                <div id="lista-servicos" class="card-grid">
-                    <p>Carregando serviços...</p>
+        <ol class="etapas" id="etapas">
+            <li class="etapa aberta" data-etapa="servico">
+                <div class="etapa-topo">
+                    <h2 tabindex="-1">Serviço</h2>
+                    <p class="etapa-escolha"></p>
+                    <button type="button" class="etapa-trocar" aria-label="Trocar o serviço">Trocar</button>
                 </div>
-            </div>
+                <div class="etapa-corpo"><div class="opcoes" id="lista-servicos" aria-live="polite"></div></div>
+            </li>
 
-            <div id="passo-2-profissional" class="wizard-step">
-                <button class="wizard-back-btn" data-target="passo-1-servico">&larr; Voltar (Escolher outro serviço)</button>
-                <h2>Com qual profissional?</h2>
-                <div id="lista-profissionais" class="card-grid professional-grid">
+            <li class="etapa" data-etapa="profissional">
+                <div class="etapa-topo">
+                    <h2 tabindex="-1">Profissional</h2>
+                    <p class="etapa-escolha"></p>
+                    <button type="button" class="etapa-trocar" aria-label="Trocar o profissional">Trocar</button>
+                </div>
+                <div class="etapa-corpo"><div class="opcoes" id="lista-profissionais" aria-live="polite"></div></div>
+            </li>
+
+            <li class="etapa" data-etapa="hora">
+                <div class="etapa-topo">
+                    <h2 tabindex="-1">Dia e horário</h2>
+                    <p class="etapa-escolha"></p>
+                    <button type="button" class="etapa-trocar" aria-label="Trocar o dia e o horário">Trocar</button>
+                </div>
+                <div class="etapa-corpo">
+                    <div class="dias" id="dias">
+                        <?php foreach ($dias as $dia): ?>
+                            <button type="button" data-dia="<?= $dia['data'] ?>" aria-pressed="false" <?= $dia['fechado'] ? 'disabled' : '' ?>>
+                                <span><?= $dia['nome'] ?></span>
+                                <strong><?= $dia['numero'] ?></strong>
+                                <span><?= $dia['fechado'] ? 'fechado' : $dia['mes'] ?></span>
+                            </button>
+                        <?php endforeach; ?>
                     </div>
-            </div>
-            
-            <div id="passo-3-horario" class="wizard-step">
-                <button class="wizard-back-btn" data-target="passo-2-profissional">&larr; Voltar (Escolher outro profissional)</button>
-                <h2>Quando?</h2>
-                
-                <div class="form-group" style="margin-top: 1.5rem; max-width: 300px;">
-                    <label for="data_agendamento">Escolha o dia:</label>
-                    <input type="text" id="data_agendamento" name="data_agendamento" class="search-input" placeholder="Selecione uma data...">
-                </div>
-                
-                <div class="horarios-container" id="horarios-container" style="display: none;">
-                    <h3 id="horarios-titulo">Horários disponíveis para...</h3>
-                    
-                    <div class="horarios-grid" id="horarios-grid">
-                        </div>
+                    <label class="outra-data">Outra data <input type="date" id="outra-data" class="search-input" min="<?= date('Y-m-d') ?>"></label>
 
-                    <div id="area-lista-espera" class="waiting-list-card" style="display: none;">
-                        <h4>
-                            <i class="fas fa-clock"></i> Não encontrou um horário?
-                        </h4>
-                        <p>
-                            Entre na lista de espera para o dia <strong><span id="data-lista-espera"></span></strong>. 
-                            Se alguém cancelar, te avisaremos por e-mail imediatamente!
-                        </p>
-                        <button id="btn-entrar-lista" type="button">
-                            <i class="fas fa-bell"></i> Avise-me se vagar um horário
-                        </button>
+                    <div id="horarios" aria-live="polite"></div>
+
+                    <div class="espera" id="espera" hidden>
+                        <p id="espera-texto"></p>
+                        <button type="button" id="btn-espera"><i class="fas fa-bell" aria-hidden="true"></i> Entrar na lista de espera</button>
                     </div>
-
                 </div>
-            </div>
+            </li>
 
-            <div id="passo-4-confirmacao" class="wizard-step">
-                <button class="wizard-back-btn" data-target="passo-3-horario">&larr; Voltar (Escolher outro horário)</button>
-                <h2>Confirme seu Agendamento</h2>
-                
-                <div class="resumo-card" id="resumo-agendamento">
-                    <p>Carregando resumo...</p>
+            <li class="etapa" data-etapa="confirmar">
+                <div class="etapa-topo"><h2 tabindex="-1">Confirmar</h2></div>
+                <div class="etapa-corpo">
+                    <p class="resumo" id="resumo"></p>
+                    <p class="agendar-erro" id="erro-reserva" role="alert" hidden></p>
+                    <button type="button" class="form-button" id="btn-confirmar">Confirmar agendamento</button>
                 </div>
+            </li>
+        </ol>
 
-                <button class="form-button" id="btn-confirmar-agendamento" style="width: 100%; margin-top: 1rem; padding: 1rem; font-size: 1.2rem;">
-                    Confirmar e Agendar
-                </button>
-            </div>
-
-        </div> </main>
+        <section class="reservado" id="reservado" hidden>
+            <i class="fas fa-check" aria-hidden="true"></i>
+            <h2 tabindex="-1">Horário reservado</h2>
+            <p id="reservado-texto"></p>
+            <p>Para ver ou cancelar, abra Meus Agendamentos.</p>
+            <a href="meus_agendamentos.php" class="form-button">Ver meus agendamentos</a>
+        </section>
+    </main>
 
 <script src="<?= arquivo_url('public/js/texto.js') ?>"></script>
 <script>
-    // --- 1. Elementos Globais ---
-    const id_negocio = <?php echo $id_negocio; ?>;
-    let agendamentoSelecionado = {}; 
+    const AGENDA = '<?= BASE_URL ?>/controllers/AgendamentoController.php';
+    const TOKEN = '<?= csrf_token() ?>';
+    const id_negocio = <?= $id_negocio ?>;
+    const el = (id) => document.getElementById(id);
+    const etapas = [...document.querySelectorAll('.etapa')];
+    const escolha = { servico: null, profissional: null, dia: null, hora: null };
+    let pedido = 0; // Só a última consulta de horários vale: a pessoa pode trocar de dia antes da resposta
 
-    const passos = {
-        'passo-1-servico': document.getElementById('passo-1-servico'),
-        'passo-2-profissional': document.getElementById('passo-2-profissional'),
-        'passo-3-horario': document.getElementById('passo-3-horario'),
-        'passo-4-confirmacao': document.getElementById('passo-4-confirmacao')
-    };
-    const steppers = {
-        'passo-1-servico': document.getElementById('stepper-1'),
-        'passo-2-profissional': document.getElementById('stepper-2'),
-        'passo-3-horario': document.getElementById('stepper-3'),
-        'passo-4-confirmacao': document.getElementById('stepper-4')
-    };
-    
-    const listaServicosContainer = document.getElementById('lista-servicos');
-    const listaProfissionaisContainer = document.getElementById('lista-profissionais');
-    const horariosContainer = document.getElementById('horarios-container');
-    const horariosGrid = document.getElementById('horarios-grid');
-    const inputData = document.getElementById('data_agendamento');
-    const resumoContainer = document.getElementById('resumo-agendamento');
-    const btnConfirmar = document.getElementById('btn-confirmar-agendamento');
-    const areaListaEspera = document.getElementById('area-lista-espera');
-    const btnListaEspera = document.getElementById('btn-entrar-lista');
+    const reais = (valor) => Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const diaPorExtenso = (dia) => new Date(dia + 'T00:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const buscar = async (filtros) => (await fetch(`${AGENDA}?${new URLSearchParams({ action: 'dados', id_negocio, ...filtros })}`)).json();
 
-    
-    // --- 2. Função de Navegação ---
-    function irParaPasso(idPasso) {
-        Object.values(passos).forEach(passo => passo.classList.remove('active-step'));
-        Object.values(steppers).forEach(stepper => stepper.classList.remove('active'));
-        
-        let passoAlvoEncontrado = false;
-        Object.keys(steppers).forEach(key => {
-            if (!passoAlvoEncontrado) {
-                steppers[key].classList.add('active');
-            }
-            if (key === idPasso) {
-                passoAlvoEncontrado = true;
+    // --- Etapas: uma aberta por vez; as já escolhidas mostram a escolha e o botão Trocar ---
+    function abrir(nome, rolar = true) {
+        const textos = {
+            servico: escolha.servico && `${escolha.servico.nome_servico}, ${reais(escolha.servico.preco)}`,
+            profissional: escolha.profissional?.nome,
+            hora: escolha.hora && `${diaPorExtenso(escolha.dia)}, às ${escolha.hora}`
+        };
+        etapas.forEach((etapa) => {
+            const aberta = etapa.dataset.etapa === nome;
+            const texto = textos[etapa.dataset.etapa];
+            etapa.classList.toggle('aberta', aberta);
+            etapa.classList.toggle('feita', !aberta && !!texto);
+            if (etapa.querySelector('.etapa-escolha')) {
+                etapa.querySelector('.etapa-escolha').textContent = texto || '';
             }
         });
-
-        passos[idPasso].classList.add('active-step');
-        window.scrollTo(0, 0);
-        
-        // Se for o Passo 3, carrega os horários da data selecionada
-        if (idPasso === 'passo-3-horario') {
-            const dataInicial = fp.selectedDates.length > 0 ? fp.formatDate(fp.selectedDates[0], "Y-m-d") : fp.formatDate(new Date(), "Y-m-d");
-            carregarHorarios(dataInicial);
+        if (rolar) {
+            const etapa = document.querySelector('.etapa.aberta');
+            etapa.querySelector('h2').focus({ preventScroll: true });
+            etapa.scrollIntoView({ block: 'nearest' });
         }
     }
-    
-    // --- 3. Lógica dos Botões "Voltar" ---
-    document.querySelectorAll('.wizard-back-btn').forEach(button => {
-        button.addEventListener('click', (e) => {
-            const alvo = e.target.dataset.target;
-            irParaPasso(alvo);
-        });
-    });
 
-    // --- 4. PASSO 1: Carregar Serviços ---
+    function seguir() {
+        if (!escolha.servico) return abrir('servico');
+        if (!escolha.profissional) {
+            abrir('profissional');
+            return carregarProfissionais();
+        }
+        if (!escolha.hora) {
+            abrir('hora');
+            return carregarHorarios();
+        }
+        el('erro-reserva').hidden = true;
+        el('resumo').innerHTML = resumo();
+        abrir('confirmar');
+    }
+
+    const resumo = () => `<strong>${escaparHtml(escolha.servico.nome_servico)}</strong> ${escolha.profissional.id ? 'com ' + escaparHtml(escolha.profissional.nome) : 'com o profissional que estiver livre'}, `
+        + `${escaparHtml(diaPorExtenso(escolha.dia))}, às <strong>${escaparHtml(escolha.hora)}</strong>. `
+        + `Dura ${escaparHtml(escolha.servico.duracao_minutos)} minutos e custa <strong>${reais(escolha.servico.preco)}</strong>.`;
+
+    document.querySelectorAll('.etapa-trocar').forEach((botao) => botao.addEventListener('click', () => {
+        const nome = botao.closest('.etapa').dataset.etapa;
+        escolha.hora = null; // Os horários livres dependem do serviço e do profissional
+        abrir(nome);
+        if (nome === 'hora') carregarHorarios();
+    }));
+
+    // --- Listas de serviços e profissionais ---
+    function falhou(area, tentarDeNovo) {
+        area.innerHTML = '<p>Não foi possível carregar. Confira sua internet.</p>';
+        const botao = document.createElement('button');
+        botao.type = 'button';
+        botao.className = 'agendar-tentar';
+        botao.textContent = 'Tentar de novo';
+        botao.addEventListener('click', tentarDeNovo);
+        area.append(botao);
+    }
+
+    function mostrarOpcoes(area, opcoes, html, escolher) {
+        area.innerHTML = '';
+        opcoes.forEach((opcao) => {
+            const botao = document.createElement('button');
+            botao.type = 'button';
+            botao.className = 'opcao-agenda';
+            botao.innerHTML = html(opcao);
+            botao.addEventListener('click', () => { escolher(opcao); seguir(); });
+            area.append(botao);
+        });
+    }
+
     async function carregarServicos() {
-        listaServicosContainer.innerHTML = '<p>Carregando serviços...</p>';
+        const area = el('lista-servicos');
+        area.innerHTML = '<p>Carregando serviços...</p>';
         try {
-            const response = await fetch(`<?= BASE_URL ?>/controllers/AgendamentoController.php?action=dados&subaction=servicos&id_negocio=${id_negocio}`);
-            const servicos = await response.json();
-            listaServicosContainer.innerHTML = '';
-            if (servicos.erro || servicos.length === 0) {
-                listaServicosContainer.innerHTML = '<p>Nenhum serviço disponível para agendamento online.</p>';
+            const servicos = await buscar({ subaction: 'servicos' });
+            if (servicos.erro) throw new Error(servicos.erro);
+            if (!servicos.length) {
+                area.innerHTML = '<p>Este negócio ainda não tem serviços para agendar.</p>';
                 return;
             }
-            servicos.forEach(servico => {
-                const card = document.createElement('div');
-                card.className = 'wizard-card-item servico-card';
-                card.innerHTML = `<div class="card-content"><strong>${escaparHtml(servico.nome_servico)}</strong><span>${escaparHtml(servico.duracao_minutos)} min</span></div><div class="card-price">R$ ${parseFloat(servico.preco).toFixed(2).replace('.', ',')}</div>`;
-                card.addEventListener('click', () => {
-                    agendamentoSelecionado.servico = servico;
-                    irParaPasso('passo-2-profissional');
-                    carregarProfissionais();
-                });
-                listaServicosContainer.appendChild(card);
-            });
-        } catch (error) {
-            console.error('Erro ao buscar serviços:', error);
-            listaServicosContainer.innerHTML = '<p>Erro ao carregar serviços.</p>';
+            mostrarOpcoes(area, servicos, (s) => `<span class="opcao-texto"><strong>${escaparHtml(s.nome_servico)}</strong><span>${escaparHtml(s.duracao_minutos)} minutos</span></span><strong class="opcao-preco">${reais(s.preco)}</strong>`,
+                (s) => { escolha.servico = s; });
+        } catch (erro) {
+            console.error(erro);
+            falhou(area, carregarServicos);
         }
     }
-    
-    // --- 5. PASSO 2: Carregar Profissionais ---
+
     async function carregarProfissionais() {
-        listaProfissionaisContainer.innerHTML = '<p>Carregando profissionais...</p>';
+        const area = el('lista-profissionais');
+        area.innerHTML = '<p>Carregando profissionais...</p>';
         try {
-            const response = await fetch(`<?= BASE_URL ?>/controllers/AgendamentoController.php?action=dados&subaction=profissionais&id_negocio=${id_negocio}`);
-            const profissionais = await response.json();
-            listaProfissionaisContainer.innerHTML = '';
-            if (profissionais.erro) {
-                listaProfissionaisContainer.innerHTML = `<p style="color:red;">${escaparHtml(profissionais.erro)}</p>`;
+            const profissionais = await buscar({ subaction: 'profissionais' });
+            if (profissionais.erro) throw new Error(profissionais.erro);
+            if (!profissionais.length) {
+                area.innerHTML = '<p>Este negócio ainda não tem profissionais para agendar.</p>';
                 return;
             }
-            if (profissionais.length > 1) {
-                const itemQualquer = document.createElement('div');
-                itemQualquer.className = 'wizard-card-item professional-card';
-                itemQualquer.dataset.id_prof = 0;
-                itemQualquer.innerHTML = `<img src="<?= PUBLIC_URL ?>/uploads/default_qualquer.png" alt="Qualquer"><div class="card-content"><strong>Qualquer um</strong></div>`;
-                itemQualquer.addEventListener('click', () => {
-                    agendamentoSelecionado.profissional = { id: 0, nome: 'Qualquer' };
-                    irParaPasso('passo-3-horario');
-                });
-                listaProfissionaisContainer.appendChild(itemQualquer);
-            }
-            profissionais.forEach(prof => {
-                const item = document.createElement('div');
-                item.className = 'wizard-card-item professional-card';
-                item.dataset.id_prof = prof.id;
-                let portfolioHtml = '';
-                if (prof.portfolio && prof.portfolio.length > 0) {
-                    portfolioHtml = `<div class="professional-portfolio-popup"><h5>Portfólio de ${escaparHtml(prof.nome)}</h5><div class="portfolio-grid">${prof.portfolio.map(url => `<img src="${escaparHtml(url)}" alt="Corte">`).join('')}</div></div>`;
-                }
-                item.innerHTML = `<img src="${escaparHtml(prof.foto_perfil_url)}" alt="${escaparHtml(prof.nome)}"><div class="card-content"><strong>${escaparHtml(prof.nome)}</strong></div>${portfolioHtml}`;
-                item.addEventListener('click', () => {
-                    agendamentoSelecionado.profissional = prof;
-                    irParaPasso('passo-3-horario');
-                });
-                listaProfissionaisContainer.appendChild(item);
-            });
-        } catch (error) {
-            console.error('Erro ao buscar profissionais:', error);
-            listaProfissionaisContainer.innerHTML = '<p>Erro ao carregar profissionais.</p>';
+            const opcoes = profissionais.length > 1 ? [{ id: 0, nome: 'Sem preferência' }, ...profissionais] : profissionais;
+            mostrarOpcoes(area, opcoes, (p) => (p.id
+                ? `<img class="opcao-foto" src="${escaparHtml(p.foto_perfil_url)}" alt=""><span class="opcao-texto"><strong>${escaparHtml(p.nome)}</strong></span>`
+                    + `<span class="opcao-trabalhos">${p.portfolio.map((url) => `<img src="${escaparHtml(url)}" alt="">`).join('')}</span>`
+                : `<i class="opcao-foto fas fa-users" aria-hidden="true"></i><span class="opcao-texto"><strong>${p.nome}</strong><span>Quem estiver livre no horário</span></span>`),
+                (p) => { escolha.profissional = p; });
+        } catch (erro) {
+            console.error(erro);
+            falhou(area, carregarProfissionais);
         }
     }
-    
-   // --- 6. PASSO 3: Carregar Horários (ATUALIZADA COM LISTA DE ESPERA) ---
-    async function carregarHorarios(dataSelecionada) {
-        horariosContainer.style.display = 'block';
-        horariosGrid.innerHTML = '<p>Carregando horários...</p>';
-        areaListaEspera.style.display = 'none'; // Esconde a lista enquanto carrega
 
-        const servicoId = agendamentoSelecionado.servico.id;
-        const funcId = agendamentoSelecionado.profissional.id;
-        
-        // Atualiza o título
-        const dataFormatada = new Date(dataSelecionada + 'T00:00:00');
-        document.getElementById('horarios-titulo').textContent = `Horários disponíveis para ${dataFormatada.toLocaleDateString('pt-BR')}:`;
+    // --- Dia e horário ---
+    const botoesDia = [...document.querySelectorAll('#dias button')];
+    const escolherDia = (dia) => { escolha.dia = dia; carregarHorarios(); };
+    botoesDia.forEach((botao) => botao.addEventListener('click', () => {
+        el('outra-data').value = '';
+        escolherDia(botao.dataset.dia);
+    }));
+    el('outra-data').addEventListener('change', (evento) => { if (evento.target.value) escolherDia(evento.target.value); });
 
+    async function carregarHorarios() {
+        escolha.dia ??= botoesDia.find((botao) => !botao.disabled)?.dataset.dia;
+        botoesDia.forEach((botao) => botao.setAttribute('aria-pressed', botao.dataset.dia === escolha.dia));
+        const area = el('horarios');
+        el('espera').hidden = true;
+        if (!escolha.dia) {
+            area.innerHTML = '<p>Este negócio não abre nas próximas duas semanas. Escolha outra data.</p>';
+            return;
+        }
+        area.innerHTML = '<p>Carregando horários...</p>';
+        const este = ++pedido;
         try {
-            const response = await fetch(`<?= BASE_URL ?>/controllers/AgendamentoController.php?action=dados&subaction=horarios&id_negocio=${id_negocio}&id_funcionario=${funcId}&id_servico=${servicoId}&data=${dataSelecionada}`);
-            const horarios = await response.json();
-            horariosGrid.innerHTML = ''; 
-
-            // Se tiver erro (ex: Feriado), mostra o erro e NÃO mostra a lista de espera
+            const horarios = await buscar({ subaction: 'horarios', id_funcionario: escolha.profissional.id, id_servico: escolha.servico.id, data: escolha.dia });
+            if (este !== pedido) return;
             if (horarios.erro) {
-                horariosGrid.innerHTML = `<p style="color: red; font-weight: bold;">${escaparHtml(horarios.erro)}</p>`;
+                area.innerHTML = `<p>${escaparHtml(horarios.erro)} Escolha outro dia.</p>`;
                 return;
             }
-
-            // Se não tiver horários (array vazio), mostra aviso
-            if (horarios.length === 0) {
-                horariosGrid.innerHTML = '<p>Nenhum horário disponível para esta data.</p>';
-            } else {
-                // Se tiver horários, cria os botões
-                horarios.forEach(slot => {
-                    const btn = document.createElement('button');
-                    btn.className = 'time-slot-btn';
-                    btn.textContent = slot;
-                    btn.addEventListener('click', () => selecionarHorario(slot, dataSelecionada));
-                    horariosGrid.appendChild(btn);
+            area.innerHTML = horarios.length ? '' : `<p>Nenhum horário livre para ${escaparHtml(diaPorExtenso(escolha.dia))}.</p>`;
+            [['Manhã', '00:00', '12:00'], ['Tarde', '12:00', '18:00'], ['Noite', '18:00', '24:00']].forEach(([periodo, de, ate]) => {
+                const doPeriodo = horarios.filter((hora) => hora >= de && hora < ate);
+                if (!doPeriodo.length) return;
+                const grupo = document.createElement('div');
+                grupo.className = 'horas';
+                grupo.innerHTML = `<h3>${periodo}</h3>`;
+                doPeriodo.forEach((hora) => {
+                    const botao = document.createElement('button');
+                    botao.type = 'button';
+                    botao.textContent = hora;
+                    botao.addEventListener('click', () => { escolha.hora = hora; seguir(); });
+                    grupo.append(botao);
                 });
-            }
-
-            // [NOVO] SEMPRE mostra a opção de lista de espera se não for feriado
-            // (O cliente pode querer entrar na lista mesmo se houver horários ruins)
-            areaListaEspera.style.display = 'block';
-            
-            // Reseta o botão para o estado original
-            btnListaEspera.disabled = false;
-            btnListaEspera.innerHTML = '<i class="fas fa-bell"></i> Avise-me se vagar um horário';
-            btnListaEspera.style.backgroundColor = '';
-            btnListaEspera.style.borderColor = '';
-            document.getElementById('data-lista-espera').textContent = dataFormatada.toLocaleDateString('pt-BR');
-
-        } catch (error) {
-            console.error('Erro:', error);
-            horariosGrid.innerHTML = '<p>Erro ao carregar horários.</p>';
+                area.append(grupo);
+            });
+            el('espera').hidden = false;
+            el('espera-texto').textContent = `${horarios.length ? 'Nenhum horário serve?' : 'Quer esperar uma vaga?'} Avisamos por e-mail se alguém cancelar neste dia.`;
+            el('btn-espera').hidden = false;
+        } catch (erro) {
+            console.error(erro);
+            if (este === pedido) falhou(area, carregarHorarios);
         }
     }
-    // --- [NOVO] Lógica do Botão "Entrar na Lista" ---
-    btnListaEspera.addEventListener('click', async () => {
-        const data = inputData.value;
-        const funcId = agendamentoSelecionado.profissional.id;
-        
-        btnListaEspera.disabled = true;
-        btnListaEspera.innerHTML = 'Processando...';
 
+    el('btn-espera').addEventListener('click', async () => {
+        const botao = el('btn-espera');
+        const dia = escolha.dia;
+        botao.disabled = true;
+        let texto = 'Sem conexão. Tente de novo.';
         try {
-            const response = await fetch('<?= BASE_URL ?>/controllers/processar_lista_espera.php', {
+            const resposta = await (await fetch('<?= BASE_URL ?>/controllers/processar_lista_espera.php', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': '<?= csrf_token() ?>' },
-                body: `id_negocio=${id_negocio}&id_funcionario=${funcId}&data=${data}`
-            });
-            const res = await response.json();
-
-            if (res.sucesso) {
-                btnListaEspera.innerHTML = '<i class="fas fa-check"></i> Você está na lista!';
-                btnListaEspera.style.backgroundColor = '#28a745'; // Verde
-                btnListaEspera.style.borderColor = '#28a745';
-            } else {
-                alert('Erro: ' + res.erro);
-                btnListaEspera.disabled = false;
-                btnListaEspera.innerHTML = 'Tentar Novamente';
-            }
-        } catch (error) {
-            console.error(error);
-            alert('Erro de conexão.');
-            btnListaEspera.disabled = false;
-            btnListaEspera.innerHTML = 'Tentar Novamente';
+                headers: { 'X-CSRF-Token': TOKEN },
+                body: new URLSearchParams({ id_negocio, id_funcionario: escolha.profissional.id, data: dia })
+            })).json();
+            texto = resposta.sucesso ? `Você está na lista de espera de ${diaPorExtenso(dia)}.` : resposta.erro;
+            if (dia === escolha.dia) botao.hidden = !!resposta.sucesso;
+        } catch (erro) {
+            console.error(erro);
         }
+        if (dia === escolha.dia) el('espera-texto').textContent = texto;
+        botao.disabled = false;
     });
 
-    // --- 7. PASSO 3.5: Selecionar Horário (Transição 3 -> 4) ---
-    function selecionarHorario(slot, data) {
-        agendamentoSelecionado.data = data;
-        agendamentoSelecionado.horario = slot;
-        
-        document.querySelectorAll('.time-slot-btn').forEach(btn => btn.classList.remove('selected'));
-        event.target.classList.add('selected');
-        
-        gerarResumo();
-        irParaPasso('passo-4-confirmacao');
-    }
-
-    // --- 8. PASSO 4: Gerar Resumo ---
-    function gerarResumo() {
-        const servico = agendamentoSelecionado.servico;
-        const prof = agendamentoSelecionado.profissional;
-        const data = new Date(agendamentoSelecionado.data + 'T00:00:00');
-        const horario = agendamentoSelecionado.horario;
-
-        resumoContainer.innerHTML = `
-            <h3>Por favor, confirme os dados:</h3>
-            <ul>
-                <li>
-                    <span>Serviço:</span>
-                    <strong>${escaparHtml(servico.nome_servico)} (${escaparHtml(servico.duracao_minutos)} min)</strong>
-                </li>
-                <li>
-                    <span>Profissional:</span>
-                    <strong>${escaparHtml(prof.nome)}</strong>
-                </li>
-                <li>
-                    <span>Data:</span>
-                    <strong>${data.toLocaleDateString('pt-BR')}</strong>
-                </li>
-                <li>
-                    <span>Horário:</span>
-                    <strong>${escaparHtml(horario)}</strong>
-                </li>
-                <li>
-                    <span>Preço:</span>
-                    <strong>R$ ${parseFloat(servico.preco).toFixed(2).replace('.', ',')}</strong>
-                </li>
-            </ul>
-        `;
-    }
-
-    // --- 9. PASSO 4.5: FINALIZAR AGENDAMENTO (Botão Confirmar) ---
-    btnConfirmar.addEventListener('click', async () => {
-        btnConfirmar.disabled = true;
-        btnConfirmar.textContent = 'Agendando...';
-
-        const formData = new FormData();
-        formData.append('id_negocio', id_negocio);
-        formData.append('id_servico', agendamentoSelecionado.servico.id);
-        formData.append('id_funcionario', agendamentoSelecionado.profissional.id);
-        formData.append('data_hora_inicio', `${agendamentoSelecionado.data} ${agendamentoSelecionado.horario}`);
-
+    // --- Confirmar ---
+    el('btn-confirmar').addEventListener('click', async () => {
+        const botao = el('btn-confirmar');
+        const trocar = document.querySelectorAll('.etapa-trocar');
+        const erroNaTela = (texto) => { el('erro-reserva').textContent = texto; el('erro-reserva').hidden = false; };
+        const travar = (sim) => { [botao, ...trocar].forEach((b) => { b.disabled = sim; }); };
+        travar(true);
+        botao.textContent = 'Agendando...';
+        el('erro-reserva').hidden = true;
         try {
-            const response = await fetch('<?= BASE_URL ?>/controllers/AgendamentoController.php?action=processar', {
+            const resposta = await (await fetch(`${AGENDA}?action=processar`, {
                 method: 'POST',
-                headers: { 'X-CSRF-Token': '<?= csrf_token() ?>' },
-                body: formData
-            });
-            const resultado = await response.json();
-
-            if (resultado.sucesso) {
-                passos['passo-4-confirmacao'].innerHTML = `
-                    <h2 style="color: #4CAF50;">Agendamento Confirmado!</h2>
-                    <p>Ótimo! Seu horário foi reservado com sucesso.</p>
-                    <p>Enviamos uma confirmação para o seu e-mail e notificamos o profissional.</p>
-                    <a href="meus_agendamentos.php" class="form-button" style="margin-top: 1rem;">Ver Meus Agendamentos</a>
-                `;
-                steppers['passo-4-confirmacao'].classList.add('active');
-            } else {
-                resumoContainer.innerHTML += `<p style="color: red; font-weight: bold; margin-top: 1rem;">Erro: ${escaparHtml(resultado.erro)}</p>`;
-                btnConfirmar.disabled = false;
-                btnConfirmar.textContent = 'Tentar Novamente';
+                headers: { 'X-CSRF-Token': TOKEN },
+                body: new URLSearchParams({
+                    id_negocio, id_servico: escolha.servico.id, id_funcionario: escolha.profissional.id,
+                    data_hora_inicio: `${escolha.dia} ${escolha.hora}`
+                })
+            })).json();
+            if (resposta.sucesso) {
+                el('reservado-texto').innerHTML = resumo();
+                el('etapas').hidden = true;
+                el('reservado').hidden = false;
+                el('reservado').querySelector('h2').focus();
+                window.scrollTo(0, 0);
+                return;
             }
-
-        } catch (error) {
-            resumoContainer.innerHTML += `<p style="color: red; font-weight: bold; margin-top: 1rem;">Erro de conexão. Tente novamente.</p>`;
-            btnConfirmar.disabled = false;
-            btnConfirmar.textContent = 'Tentar Novamente';
+            erroNaTela(resposta.erro);
+        } catch (erro) {
+            console.error(erro);
+            erroNaTela('A conexão falhou. Antes de tentar de novo, veja em Meus Agendamentos se o horário já foi reservado.');
         }
+        travar(false);
+        botao.textContent = 'Confirmar agendamento';
     });
 
-    // --- 10. INICIAR O SCRIPT ---
+    carregarServicos();
+
+    // Menu do topo
     const dropdownBtn = document.querySelector('.dropdown-btn');
     const dropdownContent = document.querySelector('.dropdown-content');
-    if (dropdownBtn) {
-        dropdownBtn.addEventListener('click', (e) => { e.stopPropagation(); dropdownContent.classList.toggle('show'); });
-        window.addEventListener('click', (e) => { if (dropdownContent.classList.contains('show') && !e.target.closest('.user-dropdown')) { dropdownContent.classList.remove('show'); }});
-    }
-    
-    // Inicializa o Calendário
-    const fp = flatpickr(inputData, {
-        dateFormat: "Y-m-d",
-        minDate: "today",
-        defaultDate: "today",
-        "locale": "pt",
-        onChange: function(selectedDates, dateStr, instance) {
-            // Só recarrega os horários se o passo 3 estiver ativo
-            if (passos['passo-3-horario'].classList.contains('active-step')) {
-                carregarHorarios(dateStr);
-            }
-        }
-    });
-    
-    // Inicia o assistente
-    irParaPasso('passo-1-servico');
-    carregarServicos();
+    dropdownBtn.addEventListener('click', (e) => { e.stopPropagation(); dropdownContent.classList.toggle('show'); });
+    window.addEventListener('click', (e) => { if (!e.target.closest('.user-dropdown')) dropdownContent.classList.remove('show'); });
 </script>
 <?php require 'footer.php'; ?>
 </body>

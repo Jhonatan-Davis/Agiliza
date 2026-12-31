@@ -355,90 +355,6 @@ body {
   }
 }
 
-/* ======================================= */
-/* ---- [NOVO] ASSISTENTE DE AGENDAMENTO ---- */
-/* ======================================= */
-
-.wizard-subtitulo {
-  font-size: 1.2rem;
-  color: #555;
-  margin-top: -1.5rem;
-  margin-bottom: 2rem;
-}
-
-/* O Indicador de Passos (1, 2, 3) */
-.wizard-stepper {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 2rem;
-  position: relative;
-
-  /* Linha cinza atrás dos passos */
-}
-.wizard-stepper::before {
-  content: "";
-  position: absolute;
-  top: 15px; /* Alinha com o centro do ícone */
-  left: 0;
-  width: 100%;
-  height: 2px;
-  background-color: #ddd;
-  z-index: 1;
-}
-
-.step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: #aaa; /* Cor Padrão (Inativo) */
-  font-weight: bold;
-  z-index: 2; /* Fica na frente da linha */
-  background-color: var(--agiliza-page); /* Fundo do body (corta a linha) */
-  padding: 0 1rem;
-}
-.step-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background-color: #aaa; /* Círculo Inativo */
-  color: #fff;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 1rem;
-  margin-bottom: 0.5rem;
-  transition: all 0.3s ease;
-}
-
-/* Estilo do Passo Ativo */
-.step.active {
-  color: #7e57c2; /* Roxo */
-}
-.step.active .step-icon {
-  background-color: #7e57c2; /* Roxo */
-}
-
-/* O "Container" dos Passos (onde o conteúdo aparece) */
-.wizard-content {
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  padding: 2rem;
-}
-
-.wizard-step {
-  display: none; /* Esconde todos por padrão */
-}
-.wizard-step.active-step {
-  display: block; /* Mostra só o passo ativo */
-}
-
-.wizard-step h2 {
-  color: #1a1a2e;
-  font-size: 1.8rem;
-  margin-top: 0;
-}
-
 /* Botão de Voltar */
 .wizard-back-btn {
   /* [CORREÇÃO] Estilo de botão "vazado" (outline) */
@@ -462,244 +378,13 @@ body {
   background-color: #7e57c2; /* Fica roxo */
   color: #fff; /* Texto fica branco */
 }
-/* Grade de Cards (para Serviços e Profissionais) */
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 1.5rem;
-}
 
-.wizard-card-item {
-  border: 2px solid #ddd;
-  border-radius: 8px;
-  padding: 1.5rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-.wizard-card-item:hover {
-  border-color: #7e57c2;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  transform: translateY(-3px);
-}
-
-/* Card de Serviço (Preço na direita) */
-.servico-card {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.servico-card .card-content strong {
-  display: block;
-  font-size: 1.1rem;
-  color: #333;
-}
-.servico-card .card-content span {
-  font-size: 0.9rem;
-  color: #777;
-}
-.servico-card .card-price {
-  font-size: 1.2rem;
-  font-weight: bold;
-  color: #7e57c2;
-}
-
-/* (Estilos do Passo 2 e 3 serão adicionados aqui) */
-/* ======================================= */
-/* ---- ESTILOS DO PASSO 2 (PROFISSIONAIS) ---- */
-/* ======================================= */
-
-.professional-grid {
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 1rem;
-}
-
-.professional-card {
-  position: relative; /* Pai do pop-up de fotos */
-  padding: 1rem;
-  text-align: center;
-}
-.professional-card img {
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  object-fit: cover;
-  background-color: #f0f0f0;
-  border: 3px solid #eee;
-}
-.professional-card .card-content {
-  margin-top: 0.5rem;
-}
-.professional-card .card-content strong {
-  display: block;
-  font-size: 1.1rem;
-  color: #333;
-}
-
-/* O "Dashboard" de fotos (Sua ideia) */
-.professional-portfolio-popup {
-  display: none; /* Escondido por padrão */
-  position: absolute;
-  bottom: 105%; /* Aparece ACIMA do card */
-  left: 50%;
-  transform: translateX(-50%);
-
-  width: 280px;
-  background: #fff;
-  border: 1px solid #ccc;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  border-radius: 8px;
-  padding: 0.5rem;
-  z-index: 1010;
-}
-/* Mostra o pop-up no hover */
-.professional-card:hover .professional-portfolio-popup {
-  display: block;
-}
-.professional-portfolio-popup h5 {
-  margin: 0.5rem;
-  text-align: left;
-  color: #333;
-}
-.portfolio-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-}
-.portfolio-grid img {
-  width: 100%;
-  height: 90px;
-  object-fit: cover;
-  border-radius: 4px;
-  border: none;
-}
-/* ======================================= */
-/* ---- ESTILOS DO PASSO 3 (HORÁRIOS) ---- */
-/* ======================================= */
-
-.horarios-container {
-  margin-top: 2rem;
-  border-top: 1px solid #eee;
-  padding-top: 1.5rem;
-}
-.horarios-container h3 {
-  font-size: 1.5rem;
-  color: #333;
-}
-
-.horarios-grid {
-  display: grid;
-  /* Cria colunas responsivas para os botões de hora */
-  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-  gap: 0.75rem; /* Espaço entre os botões */
-  margin-top: 1rem;
-}
-
-.time-slot-btn {
-  background-color: #f0f0f0;
-  border: 1px solid #ddd;
-  color: #333;
-  padding: 0.8rem;
-  border-radius: 6px;
-  cursor: pointer;
-  text-align: center;
-  font-weight: bold;
-  font-size: 1rem;
-  transition: all 0.2s ease;
-}
-.time-slot-btn:hover {
-  background-color: #e0e0e0;
-  border-color: #ccc;
-}
-.time-slot-btn.selected {
-  background-color: #7e57c2; /* Roxo */
-  color: #fff;
-  border-color: #7e57c2;
-}
-.time-slot-btn:disabled {
-  background-color: #f9f9f9;
-  color: #aaa;
-  text-decoration: line-through;
-  cursor: not-allowed;
-}
-/* ======================================= */
-/* ---- TEMA ROXO (PURPLE) PARA O CALENDÁRIO ---- */
-/* ======================================= */
-
-.flatpickr-calendar {
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-  border: 1px solid #ddd;
-}
-.flatpickr-months .flatpickr-month {
-  background: #7e57c2; /* Fundo roxo */
-  color: #fff;
-}
-.flatpickr-months .flatpickr-prev-month svg,
-.flatpickr-months .flatpickr-next-month svg {
-  fill: #fff; /* Setas brancas */
-}
-.flatpickr-months .flatpickr-prev-month:hover svg,
-.flatpickr-months .flatpickr-next-month:hover svg {
-  fill: #ddd;
-}
-.flatpickr-weekday {
-  background: #7e57c2; /* Fundo roxo */
-  color: #fff;
-  font-weight: bold;
-}
-.flatpickr-day.today {
-  border-color: #7e57c2;
-}
-.flatpickr-day.selected,
-.flatpickr-day.startRange,
-.flatpickr-day.endRange {
-  background: #7e57c2; /* Dia selecionado roxo */
-  border-color: #7e57c2;
-  color: #fff;
-}
-.flatpickr-day:hover {
-  background: #e6e0f2; /* Roxo bem claro no hover */
-}
 /* Esconde o input de data feio do Firefox */
 input[type="date"]::-webkit-calendar-picker-indicator {
   display: none;
   -webkit-appearance: none;
 }
-/* ======================================= */
-/* ---- ESTILOS DO PASSO 4 (CONFIRMAÇÃO) ---- */
-/* ======================================= */
-.resumo-card {
-  background: #f9f9f9;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 1.5rem;
-}
-.resumo-card h3 {
-  margin-top: 0;
-  color: #1a1a2e;
-}
-.resumo-card ul {
-  list-style: none;
-  padding: 0;
-}
-.resumo-card li {
-  font-size: 1.1rem;
-  color: #333;
-  padding: 0.8rem 0;
-  border-bottom: 1px solid #eee;
-  display: flex;
-  justify-content: space-between;
-}
-.resumo-card li strong {
-  color: #555;
-  font-weight: normal;
-}
-.resumo-card li:last-child {
-  border-bottom: none;
-  font-weight: bold;
-  font-size: 1.2rem;
-}
+
 /* ======================================= */
 /* ---- ESTILO DO BOTÃO DE FORMULÁRIO (CORRIGIDO) ---- */
 /* ======================================= */
@@ -1694,61 +1379,7 @@ body.in-preview-mode .site-container {
   background-color: #1eae56; /* Verde mais escuro */
   transform: scale(1.05); /* Efeito de "pular" */
 }
-/* ======================================= */
-/* ---- [NOVO] CARD LISTA DE ESPERA ---- */
-/* ======================================= */
 
-.waiting-list-card {
-  /* Fundo lilás bem suave (igual ao do painel) */
-  background-color: #f8f4ff;
-  border: 1px solid #e6dcf5;
-  border-left: 4px solid #7e57c2; /* Borda roxa */
-  border-radius: 8px;
-  padding: 2rem;
-  margin-top: 2rem;
-  text-align: center;
-  box-shadow: 0 4px 12px rgba(126, 87, 194, 0.08);
-}
-
-.waiting-list-card h4 {
-  color: #7e57c2;
-  margin-top: 0;
-  margin-bottom: 0.5rem;
-  font-size: 1.2rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-}
-
-.waiting-list-card p {
-  color: #666;
-  font-size: 0.95rem;
-  margin-bottom: 1.5rem;
-}
-
-/* O Botão "Avise-me" */
-.waiting-list-card button {
-  background-color: #7e57c2;
-  color: #fff;
-  border: none;
-  padding: 0.8rem 2rem;
-  border-radius: 50px; /* Botão redondo */
-  font-weight: bold;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 10px rgba(126, 87, 194, 0.3);
-}
-
-.waiting-list-card button:hover {
-  background-color: #673ab7;
-  transform: translateY(-2px);
-}
-
-.waiting-list-card button i {
-  margin-right: 0.5rem;
-}
 /* Cores das Redes Sociais no Perfil */
 
 .whatsapp-icon:hover {
@@ -2173,7 +1804,6 @@ a {
 .perfil-section,
 .appointment-card,
 .business-card,
-.wizard-content,
 .how-it-works-section,
 .testimonial-card {
   border: 1px solid var(--agiliza-border);
@@ -2229,13 +1859,11 @@ a {
   background: var(--agiliza-brand-soft);
 }
 .business-grid,
-.card-grid,
 .equipe-grid {
   grid-template-columns: 1fr;
 }
 .business-grid,
-.appointments-list,
-.card-grid {
+.appointments-list {
   gap: 1rem;
 }
 .business-card:hover,
@@ -2244,23 +1872,14 @@ a {
   transform: translateY(-3px);
 }
 
-.waiting-list-card button {
-  background: var(--agiliza-brand);
-}
-.waiting-list-card button:hover {
-  background: var(--agiliza-brand-dark);
-}
 .appointment-card {
   border-left-color: var(--agiliza-brand);
 }
 .servico-preco,
 .agenda-item-hora,
-.step.active,
 .wizard-back-btn {
   color: var(--agiliza-brand);
 }
-.step.active .step-icon,
-.time-slot-btn.selected,
 .bubble-mine {
   background: var(--agiliza-brand);
 }
@@ -2282,31 +1901,9 @@ a {
 .preview-banner {
   background: var(--agiliza-ink);
 }
-.waiting-list-card {
-  background: var(--agiliza-brand-soft);
-  border-color: #b8d7d8;
-  border-left-color: var(--agiliza-brand);
-}
-.waiting-list-card h4 {
-  color: var(--agiliza-brand-dark);
-}
 
 @media (max-width: 600px) {
-  /* Etapas do agendamento: quatro colunas iguais, com a linha de um círculo ao outro */
-  .wizard-stepper::before {
-    left: 12.5%;
-    width: 75%;
-  }
-  .step {
-    flex: 1 1 0;
-    min-width: 0;
-    padding: 0;
-    background: none;
-    font-size: 0.8rem;
-  }
-  .step-icon {
-    box-shadow: 0 0 0 0.5rem var(--agiliza-page);
-  }
+
   .site-header {
     align-items: center;
     gap: 0.75rem;
@@ -2325,7 +1922,6 @@ a {
   .form-button {
     width: 100%;
   }
-  .wizard-content,
   .perfil-section-body {
     padding: 1rem;
   }
@@ -2389,9 +1985,7 @@ a {
   .business-grid {
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   }
-  .card-grid {
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  }
+
   .equipe-grid {
     grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   }
@@ -2530,7 +2124,6 @@ a {
 .search-button:hover,
 .form-button:hover,
 .chat-form button:hover,
-.waiting-list-card button:hover,
 .site-header nav a.form-button:hover {
   background: var(--agiliza-brand-dark);
   border-color: var(--agiliza-brand-dark);
@@ -2540,25 +2133,7 @@ a {
   background: var(--agiliza-brand);
   border-color: var(--agiliza-brand);
 }
-.wizard-card-item:hover {
-  border-color: var(--agiliza-brand);
-}
-.time-slot-btn.selected,
-.step.active .step-icon {
-  background: var(--agiliza-brand);
-  border-color: var(--agiliza-brand);
-}
-.flatpickr-months .flatpickr-month,
-.flatpickr-weekday,
-.flatpickr-day.selected,
-.flatpickr-day.startRange,
-.flatpickr-day.endRange {
-  background: var(--agiliza-brand);
-  border-color: var(--agiliza-brand);
-}
-.flatpickr-day:hover {
-  background: var(--agiliza-brand-soft);
-}
+
 .site-header nav a.form-button:hover {
   color: #fff !important;
 }
