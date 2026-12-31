@@ -1,0 +1,240 @@
+/* Meu Perfil, no site e no painel: o cartão com a foto e, ao lado, a conta */
+.perfil {
+  display: grid;
+  grid-template-columns: 20rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+.cracha,
+.conta {
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--agiliza-border);
+  border-radius: 16px;
+}
+.cracha-foto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 20rem;
+  background: #cfe6e6;
+  color: var(--agiliza-brand);
+}
+.cracha-foto > i {
+  font-size: 7rem;
+}
+.cracha-foto > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cracha-foto > img[hidden],
+.cracha-salvar[hidden] {
+  display: none;
+}
+.cracha-foto input {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.cracha-foto label {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  background: var(--agiliza-ink);
+  border-radius: 9px;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cracha-foto label:hover {
+  background: var(--agiliza-brand-dark);
+}
+.cracha-foto input:focus-visible + label,
+.conta summary:focus-visible,
+.conta-excluir:focus-visible {
+  outline: 3px solid var(--agiliza-accent);
+  outline-offset: -3px;
+}
+.cracha-texto {
+  padding: 1.25rem 1.5rem 1.5rem;
+  color: var(--agiliza-muted);
+  overflow-wrap: anywhere;
+}
+.cracha-texto > strong,
+.cracha-texto > span {
+  display: block;
+}
+.cracha-texto > strong {
+  color: var(--agiliza-ink);
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+.cracha-texto p {
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.cracha-texto .cracha-salvar {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--agiliza-brand-soft);
+  border-radius: 9px;
+  color: var(--agiliza-brand-dark);
+}
+.cracha-texto p a {
+  color: var(--agiliza-brand-dark);
+}
+.cracha-horario {
+  display: block;
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  background: var(--agiliza-brand-soft);
+  border-radius: 9px;
+  color: var(--agiliza-muted);
+  text-decoration: none;
+}
+.cracha-horario:hover {
+  background: #d6eceb;
+}
+.cracha-horario > * {
+  display: block;
+}
+.cracha-horario strong {
+  color: var(--agiliza-brand-dark);
+  font-size: 1.15rem;
+}
+.cracha-fotos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.cracha-fotos img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 9px;
+  object-fit: cover;
+}
+.conta form {
+  padding: 1.5rem;
+}
+.conta h3 {
+  margin: 0 0 1.25rem;
+  font-size: 1.1rem;
+}
+.conta .form-group {
+  max-width: 30rem;
+  margin-bottom: 1.25rem;
+}
+.conta .form-group label {
+  color: var(--agiliza-ink);
+  font-weight: 600;
+}
+.conta .form-group label span {
+  color: var(--agiliza-muted);
+  font-weight: 400;
+}
+.conta .form-button {
+  font-family: inherit;
+}
+.conta .form-group input {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+.conta small {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--agiliza-muted);
+  font-size: 0.9rem;
+}
+.conta details {
+  border-top: 1px solid var(--agiliza-border);
+}
+.conta details form {
+  padding-top: 0.25rem;
+}
+.conta summary,
+.conta-excluir {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4.5rem;
+  padding: 0.75rem 1.5rem;
+  color: var(--agiliza-muted);
+  list-style: none;
+  cursor: pointer;
+}
+.conta summary::-webkit-details-marker {
+  display: none;
+}
+.conta summary:hover,
+.conta-excluir:hover {
+  background: #f7fafa;
+}
+.conta summary strong {
+  display: block;
+  color: var(--agiliza-ink);
+  font-size: 1.1rem;
+}
+.conta details[open] summary i {
+  transform: rotate(180deg);
+}
+.conta-excluir {
+  border-top: 1px solid var(--agiliza-border);
+  color: #b3372f;
+  font-weight: 600;
+  text-decoration: none;
+}
+@media (max-width: 1000px) {
+  .perfil {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .cracha-foto {
+    height: 16rem;
+  }
+  .conta form,
+  .conta summary,
+  .conta-excluir,
+  .cracha-texto {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+}
+
+/* No site; o painel já tem estes estilos na folha dele */
+.site-container .perfil-intro {
+  margin: 0 0 1.5rem;
+  color: var(--agiliza-muted);
+}
+.site-container .aviso-painel {
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--agiliza-brand-soft);
+  border: 1px solid var(--agiliza-brand);
+  border-radius: 8px;
+  color: var(--agiliza-brand-dark);
+}
+.site-container .aviso-erro {
+  background: #fdf0ee;
+  border-color: #b3372f;
+  color: #b3372f;
+}
+.site-container:has(> .perfil) h1 {
+  margin-bottom: 0.25rem;
+}

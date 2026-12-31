@@ -1,6 +1,6 @@
 <?php
 
-// Envia os formularios do painel com os campos que a propria tela mostra, como o navegador faz.
+// Envia os formularios do painel e do perfil com os campos que a propria tela mostra, como o navegador faz.
 final class PainelTest extends CasoDeTeste
 {
     private const DONO = 'views/painel_dono/';
@@ -98,5 +98,24 @@ final class PainelTest extends CasoDeTeste
         $this->salvar($ana, $tela, ['senha_atual' => Ambiente::SENHA, 'nova_senha' => 'Outra456', 'confirmar_nova_senha' => 'Outra456']);
         $this->assertStringContainsString('Senha alterada com sucesso', $ana->corpo);
         $this->assertStringNotContainsString('Senha alterada com sucesso', $ana->abrir($tela)->corpo); // Aparece uma vez so
+    }
+
+    public function testPerfilDoCliente(): void
+    {
+        $tela = 'views/cliente/meu_perfil.php';
+        $this->agendar('10:00');
+        $cliente = $this->entrar('cliente');
+        $this->salvar($cliente, $tela, ['nome' => 'Carla Dias Prado', 'email' => 'cliente@example.com']);
+        $this->assertStringContainsString('Perfil atualizado.', $cliente->corpo);
+        $this->assertStringContainsString('value="Carla Dias Prado"', $cliente->corpo);
+        $this->assertStringContainsString(date('d/m/Y', strtotime($this->dia)) . ', 10:00', $cliente->corpo);
+        $this->assertStringContainsString('Corte em Salão Central', $cliente->corpo);
+
+        $nova = ['senha_atual' => 'errada', 'nova_senha' => 'Outra456', 'confirmar_nova_senha' => 'Outra456'];
+        $this->salvar($cliente, $tela, $nova);
+        $this->assertStringContainsString('Senha Atual está incorreta', $cliente->corpo);
+        $this->assertStringContainsString('<details open>', $cliente->corpo);
+        $this->salvar($cliente, $tela, ['senha_atual' => Ambiente::SENHA] + $nova);
+        $this->assertStringContainsString('Senha alterada com sucesso', $cliente->corpo);
     }
 }
