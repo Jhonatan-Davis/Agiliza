@@ -69,7 +69,7 @@ if (!$visitante) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agiliza - Encontre e Agende Serviços</title>
-    <link rel="stylesheet" href="<?= PUBLIC_URL ?>/css/style_site.css">
+    <link rel="stylesheet" href="<?= css_url('style_site.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="shortcut icon" href="<?= PUBLIC_URL ?>/uploads/logo_agiliza.png" type="image/png">
 </head>
@@ -81,10 +81,9 @@ if (!$visitante) {
         <nav>
             <?php if (!$visitante && $usuario): ?>
                 
-                <div style="display: flex; align-items: center;">
-                    
+                <div class="header-conta">
                     <div class="notification-container" id="notif-container">
-                        <i class="fas fa-bell notification-icon"></i>
+                        <button type="button" class="notification-icon" aria-label="Notificações"><i class="fas fa-bell"></i></button>
                         <span class="notification-badge" id="notif-badge" style="display: none;">0</span>
                         
                         <div class="notification-popup" id="notif-popup">
@@ -96,10 +95,7 @@ if (!$visitante) {
                     </div>
                     <div class="user-dropdown">
                         <button class="dropdown-btn">
-                            <?php if (!empty($usuario['foto_perfil_url'])): ?>
-                                <img src="<?php echo htmlspecialchars($usuario['foto_perfil_url']); ?>?v=<?php echo time(); ?>" alt="Perfil" class="header-perfil-foto">
-                            <?php endif; ?>
-                            Olá, <?php echo htmlspecialchars(explode(' ', $usuario['nome'])[0]); ?>!
+                            <?php require APP_ROOT . '/views/cliente/usuario_topo.php'; ?>
                             <i class="fas fa-chevron-down"></i>
                         </button>
                         <div class="dropdown-content">
@@ -221,12 +217,12 @@ if (!$visitante) {
                 <?php if (count($negocios) > 0): ?>
                     <?php foreach ($negocios as $negocio): ?>
                         <a href="<?= BASE_URL ?>/views/cliente/perfil_negocio.php?id=<?php echo $negocio['id']; ?>" class="business-card">
-                            <div class="card-capa" <?php if (!empty($negocio['capa_url'])): ?> style="background-image: url('<?php echo htmlspecialchars($negocio['capa_url']); ?>');" <?php endif; ?>>
+                            <div class="card-capa" <?php if (!empty($negocio['capa_url'])): ?> style="background-image: url('<?php echo htmlspecialchars(public_asset_url($negocio['capa_url'])); ?>');" <?php endif; ?>>
                                 <?php if ($negocio['e_favorito']): ?>
                                     <span class="card-favorite-badge" title="Favorito"><i class="fas fa-heart"></i></span>
                                 <?php endif; ?>
                                 <?php if (!empty($negocio['foto_perfil_url'])): ?>
-                                    <img src="<?php echo htmlspecialchars($negocio['foto_perfil_url']); ?>" alt="Perfil" class="card-perfil">
+                                    <img src="<?php echo htmlspecialchars(public_asset_url($negocio['foto_perfil_url'])); ?>" alt="Perfil" class="card-perfil">
                                 <?php endif; ?>
                             </div>
                             <div class="card-info">
@@ -259,6 +255,7 @@ if (!$visitante) {
                 dropdownBtn.addEventListener('click', (e) => {
                     e.stopPropagation(); 
                     dropdownContent.classList.toggle('show');
+                    document.getElementById('notif-popup')?.classList.remove('show');
                 });
                 window.addEventListener('click', (e) => {
                     if (dropdownContent && dropdownContent.classList.contains('show') && !e.target.closest('.user-dropdown')) {
@@ -307,6 +304,7 @@ if (!$visitante) {
                 notifContainer.addEventListener('click', (e) => {
                     e.stopPropagation();
                     notifPopup.classList.toggle('show');
+                    dropdownContent?.classList.remove('show');
                 });
                 window.addEventListener('click', (e) => {
                     if (!notifContainer.contains(e.target)) {

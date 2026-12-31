@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
+require_once APP_ROOT . '/config/chat.php';
 date_default_timezone_set('America/Sao_Paulo');
 
 // --- 1. Porteiro ---
@@ -10,7 +11,7 @@ if (!isset($_SESSION['usuario_id'])) {
 }
 
 // --- 2. Validar Agendamento ---
-$id_agendamento = $_GET['id'] ?? 0;
+$id_agendamento = (int)($_GET['id'] ?? 0);
 $id_usuario_logado = $_SESSION['usuario_id'];
 
 try {
@@ -37,10 +38,7 @@ try {
     }
     
     // --- 3. A REGRA DOS 3 DIAS ---
-    $data_agendamento = new DateTime($agendamento['data_hora_inicio']);
-    $data_limite = (clone $data_agendamento)->modify('+3 days');
-    $data_hoje = new DateTime();
-    $chat_expirado = ($data_hoje > $data_limite);
+    $chat_expirado = chat_expirado($agendamento['data_hora_inicio']);
     
     // Define quem é "Eu" e quem é "Outro"
     $eu_sou_cliente = ($id_usuario_logado == $agendamento['id_cliente']);
@@ -57,7 +55,7 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chat do Agendamento - Agiliza</title>
-    <link rel="stylesheet" href="<?= PUBLIC_URL ?>/css/style_site.css">
+    <link rel="stylesheet" href="<?= css_url('style_site.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
@@ -76,7 +74,7 @@ try {
         
         <div class="chat-header">
             <div class="chat-header-info">
-                <h1>Conversando com: <strong><?php echo htmlspecialchars($nome_outro); ?></strong></h1>
+                <h1>Conversando com: <strong><?php echo htmlspecialchars(nome_curto($nome_outro)); ?></strong></h1>
                 <p>Chat: <?php echo htmlspecialchars($agendamento['nome_negocio']); ?></p>
             </div>
             <div class="chat-header-actions">
@@ -87,8 +85,8 @@ try {
                     <a href="<?= BASE_URL ?>/views/painel_funcionario/index.php" class="wizard-back-btn">&larr; Voltar</a>
                 <?php endif; ?>
                 
-                <img src="<?php echo htmlspecialchars($foto_outro ? $foto_outro : 'uploads/default_perfil.png'); ?>" 
-                     alt="<?php echo htmlspecialchars($nome_outro); ?>" class="chat-header-foto">
+                <img src="<?php echo htmlspecialchars(public_asset_url($foto_outro)); ?>" 
+                     alt="<?php echo htmlspecialchars(nome_curto($nome_outro)); ?>" class="chat-header-foto">
             </div>
         </div>
 
@@ -177,13 +175,16 @@ try {
                 const bubble = document.createElement('div');
                 bubble.className = `message-bubble ${classeCSS}`;
                 bubble.innerHTML = `
-                    <strong>${msg.nome_remetente}</strong>
-                    ${msg.mensagem}
+                    <strong></strong>
+                    <span class="message-text"></span>
                     <span class="message-timestamp">
                         ${horaFormatada}
                         ${statusHtml}
                     </span>
                 `;
+                // textContent: o texto do usuário nunca é interpretado como HTML
+                bubble.querySelector('strong').textContent = msg.nome_remetente;
+                bubble.querySelector('.message-text').textContent = msg.mensagem;
                 chatWindow.appendChild(bubble);
             });
             
@@ -211,12 +212,19 @@ try {
 
             try {
                 // (O enviar_mensagem.php já salva como "sent" por padrão)
-                await fetch('<?= BASE_URL ?>/controllers/enviar_mensagem.php', {
+                const response = await fetch('<?= BASE_URL ?>/controllers/enviar_mensagem.php', {
                     method: 'POST',
                     headers: { 'X-CSRF-Token': '<?= csrf_token() ?>' },
                     body: formData
                 });
                 
+                const resultado = await response.json();
+                if (!resultado.sucesso) {
+                    mensagemInput.value = mensagem;
+                    alert(resultado.erro);
+                    return;
+                }
+
                 // Busca as mensagens imediatamente após enviar
                 buscarMensagens();
                 

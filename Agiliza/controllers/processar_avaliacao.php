@@ -7,14 +7,25 @@ if (!isset($_SESSION['usuario_id']) || $_SERVER["REQUEST_METHOD"] != "POST") {
 }
 
 $id_cliente = $_SESSION['usuario_id'];
-$id_agendamento = $_POST['id_agendamento'];
-$id_negocio = $_POST['id_negocio'];
+$id_agendamento = (int)($_POST['id_agendamento'] ?? 0);
 $nota = (int)$_POST['nota'];
 $comentario = $_POST['comentario'];
 
 if ($nota < 1 || $nota > 5) { die("Nota inválida."); }
 
 try {
+    // Só o cliente avalia, e só um agendamento concluído. O negócio vem do agendamento.
+    $stmt_ag = $pdo->prepare(
+        "SELECT id_negocio FROM agendamentos
+         WHERE id = :id_ag AND id_cliente = :id_cli AND status = 'concluido'"
+    );
+    $stmt_ag->execute(['id_ag' => $id_agendamento, 'id_cli' => $id_cliente]);
+    $id_negocio = $stmt_ag->fetchColumn();
+    if (!$id_negocio) {
+        http_response_code(403);
+        die("Agendamento não encontrado ou ainda não concluído.");
+    }
+
     $stmt = $pdo->prepare(
         "INSERT INTO avaliacoes (id_agendamento, id_negocio, id_cliente, nota, comentario)
          VALUES (:id_ag, :id_neg, :id_cli, :nota, :comentario)"
@@ -32,6 +43,9 @@ try {
     exit();
 
 } catch (PDOException $e) {
+    if ($e->getCode() == 23000) {
+        die("Você já avaliou este serviço.");
+    }
     die("Erro ao salvar avaliação: " . $e->getMessage());
 }
 ?>

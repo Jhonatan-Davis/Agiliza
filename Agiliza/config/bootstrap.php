@@ -13,13 +13,27 @@ if ($document_root !== '' && str_starts_with($app_root_real, $document_root)) {
 define('BASE_URL', rtrim('/' . trim($base_url, '/'), '/'));
 define('PUBLIC_URL', BASE_URL . '/public');
 
-function public_asset_url(string $path): string
+// Sem foto (null ou vazio), usa a imagem padrão.
+function public_asset_url(?string $path): string
 {
-	if ($path === '') {
+	if ($path === null || $path === '') {
 		return PUBLIC_URL . '/uploads/default_perfil.png';
 	}
 
 	return str_starts_with($path, '/') ? $path : PUBLIC_URL . '/' . ltrim($path, '/');
+}
+
+// Endereço do CSS com a data da última alteração, para o navegador não usar uma cópia antiga.
+function css_url(string $arquivo): string
+{
+	return PUBLIC_URL . '/css/' . $arquivo . '?v=' . filemtime(APP_ROOT . '/public/css/' . $arquivo);
+}
+
+// Primeiro nome e último sobrenome, para exibir nas telas: "Ana Souza Lima" vira "Ana Lima".
+function nome_curto(?string $nome): string
+{
+	$partes = preg_split('/\s+/u', trim((string)$nome));
+	return count($partes) > 1 ? $partes[0] . ' ' . end($partes) : $partes[0];
 }
 
 require_once APP_ROOT . '/config/env.php';

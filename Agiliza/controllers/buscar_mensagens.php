@@ -2,16 +2,23 @@
 header('Content-Type: application/json');
 session_start();
 require_once __DIR__ . '/../config/bootstrap.php';
+require_once APP_ROOT . '/config/chat.php';
 
 if (!isset($_SESSION['usuario_id'])) {
     echo json_encode(['erro' => 'Acesso negado']);
     exit();
 }
 
-$id_agendamento = $_GET['id_agendamento'] ?? 0;
+$id_agendamento = (int)($_GET['id_agendamento'] ?? 0);
 $id_usuario_logado = $_SESSION['usuario_id'];
 
 try {
+    if (!buscar_agendamento_do_chat($pdo, $id_agendamento, $id_usuario_logado)) {
+        http_response_code(403);
+        echo json_encode(['erro' => 'Você não tem permissão para ver este chat.']);
+        exit();
+    }
+
     // ===========================================
     //     [NOVA LÓGICA: MARCAR COMO "LIDO"]
     // ===========================================
@@ -41,6 +48,11 @@ try {
     );
     $stmt->execute(['id_agendamento' => $id_agendamento]);
     $mensagens = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    foreach ($mensagens as &$mensagem) {
+        $mensagem['nome_remetente'] = nome_curto($mensagem['nome_remetente']);
+    }
+    unset($mensagem);
 
     echo json_encode($mensagens);
 

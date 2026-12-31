@@ -151,10 +151,10 @@ $data_hoje_obj = new DateTime();
                                 <?php echo $data_ag->format('H:i'); ?>
                             </div>
                             <div class="agenda-item-info">
-                                <strong><?php echo htmlspecialchars($ag['cliente_nome']); ?></strong>
+                                <strong><?php echo htmlspecialchars(nome_curto($ag['cliente_nome'])); ?></strong>
                                 <span>
                                     <?php echo htmlspecialchars($ag['nome_servico']); ?> com 
-                                    <strong><?php echo htmlspecialchars(explode(' ', $ag['funcionario_nome'])[0]); ?></strong>
+                                    <strong><?php echo htmlspecialchars(nome_curto($ag['funcionario_nome'])); ?></strong>
                                 </span>
                             </div>
                             <div class="agenda-item-acao">

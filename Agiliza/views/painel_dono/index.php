@@ -114,7 +114,7 @@ try {
                 </div>
             </div>
             
-            <p>Olá, <strong><?php echo htmlspecialchars(explode(' ', $_SESSION['usuario_nome'])[0]); ?></strong>! Aqui está o resumo do seu negócio hoje.</p>
+            <p>Olá, <strong><?php echo htmlspecialchars(nome_curto($_SESSION['usuario_nome'])); ?></strong>! Aqui está o resumo do seu negócio hoje.</p>
 
             <div class="dashboard-grid">
             
@@ -127,8 +127,8 @@ try {
                                     <div class="cliente-info">
                                         <strong><?php echo date('H:i', strtotime($ag['data_hora_inicio'])); ?></strong>
                                         <div>
-                                            <span><?php echo htmlspecialchars($ag['cliente_nome']); ?></span>
-                                            <small><?php echo htmlspecialchars($ag['nome_servico']); ?> com <strong><?php echo htmlspecialchars(explode(' ', $ag['funcionario_nome'])[0]); ?></strong></small>
+                                            <span><?php echo htmlspecialchars(nome_curto($ag['cliente_nome'])); ?></span>
+                                            <small><?php echo htmlspecialchars($ag['nome_servico']); ?> com <strong><?php echo htmlspecialchars(nome_curto($ag['funcionario_nome'])); ?></strong></small>
                                         </div>
                                     </div>
                                     

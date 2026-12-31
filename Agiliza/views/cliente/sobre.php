@@ -21,7 +21,7 @@ if (isset($_SESSION['usuario_id'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sobre o Agiliza - A sua plataforma de agendamentos</title>
-    <link rel="stylesheet" href="<?= PUBLIC_URL ?>/css/style_site.css">
+    <link rel="stylesheet" href="<?= css_url('style_site.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 </head>
 <body>
@@ -34,14 +34,15 @@ if (isset($_SESSION['usuario_id'])) {
             <?php if ($usuario): ?>
                 <div class="user-dropdown">
                     <button class="dropdown-btn">
-                        <?php if (!empty($usuario['foto_perfil_url'])): ?>
-                            <img src="<?php echo htmlspecialchars($usuario['foto_perfil_url']); ?>?v=<?php echo time(); ?>" alt="Perfil" class="header-perfil-foto">
-                        <?php endif; ?>
-                        Olá, <?php echo htmlspecialchars($usuario['nome']); ?>!
+                        <?php require APP_ROOT . '/views/cliente/usuario_topo.php'; ?>
                         <i class="fas fa-chevron-down"></i>
                     </button>
                     <div class="dropdown-content">
-                        </div>
+                        <a href="meu_perfil.php">Meu Perfil</a>
+                        <a href="meus_agendamentos.php">Meus Agendamentos</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="<?= BASE_URL ?>/controllers/logout.php" class="logout-link">Sair</a>
+                    </div>
                 </div>
             <?php else: ?>
                 <a href="<?= BASE_URL ?>/views/login/login.php">Fazer Login</a>

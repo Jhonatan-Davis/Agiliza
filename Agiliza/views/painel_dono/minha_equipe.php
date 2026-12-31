@@ -105,7 +105,7 @@ try {
             <?php if (!$dono_ja_e_funcionario): // Só mostra se ele AINDA NÃO é funcionário ?>
                 <div class="form-card assistente-rapido-card" style="margin-bottom: 2rem;">
                     <h3><i class="fas fa-star" style="margin-right: 10px;"></i>Dono Visível na Agenda</h3>
-                    <p>Você também atende clientes? Adicione seu próprio perfil (<?php echo htmlspecialchars($_SESSION['usuario_nome']); ?>) à lista de funcionários para que os clientes possam agendar com você.</p>
+                    <p>Você também atende clientes? Adicione seu próprio perfil (<?php echo htmlspecialchars(nome_curto($_SESSION['usuario_nome'])); ?>) à lista de funcionários para que os clientes possam agendar com você.</p>
                     <form action="processar_dono_como_func.php" method="POST"><?= csrf_campo() ?>
                         <button type="submit" class="form-button">Sim, me adicionar à lista</button>
                     </form>

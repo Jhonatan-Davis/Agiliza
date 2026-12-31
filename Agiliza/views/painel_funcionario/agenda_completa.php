@@ -127,7 +127,7 @@ $data_hoje_obj = new DateTime(); // Para checar se o agendamento já passou
                                 <?php echo $data_ag->format('H:i'); ?>
                             </div>
                             <div class="agenda-item-info">
-                                <strong><?php echo htmlspecialchars($ag['cliente_nome']); ?></strong>
+                                <strong><?php echo htmlspecialchars(nome_curto($ag['cliente_nome'])); ?></strong>
                                 <span><?php echo htmlspecialchars($ag['nome_servico']); ?></span>
                             </div>
                             <div class="agenda-item-acao">

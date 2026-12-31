@@ -90,7 +90,7 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($negocio['nome_negocio']); ?> - Agiliza</title>
-    <link rel="stylesheet" href="<?= PUBLIC_URL ?>/css/style_site.css">
+    <link rel="stylesheet" href="<?= css_url('style_site.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="shortcut icon" href="<?= PUBLIC_URL ?>/uploads/logo_agiliza.png" type="image/png">
 </head>
@@ -102,10 +102,7 @@ try {
             <?php if (isset($_SESSION['usuario_id']) && $usuario): ?>
                 <div class="user-dropdown">
                     <button class="dropdown-btn">
-                        <?php if (!empty($usuario['foto_perfil_url'])): ?>
-                            <img src="<?php echo htmlspecialchars($usuario['foto_perfil_url']); ?>?v=<?php echo time(); ?>" alt="Perfil" class="header-perfil-foto">
-                        <?php endif; ?>
-                        Olá, <?php echo htmlspecialchars($usuario['nome']); ?>!
+                        <?php require APP_ROOT . '/views/cliente/usuario_topo.php'; ?>
                         <i class="fas fa-chevron-down"></i>
                     </button>
                     <div class="dropdown-content">
@@ -175,12 +172,12 @@ try {
                 </a>
             </div>
 
-            <div class="perfil-capa" <?php if (!empty($negocio['capa_url'])): ?> style="background-image: url('<?php echo htmlspecialchars($negocio['capa_url']); ?>');" <?php endif; ?>>
+            <div class="perfil-capa" <?php if (!empty($negocio['capa_url'])): ?> style="background-image: url('<?php echo htmlspecialchars(public_asset_url($negocio['capa_url'])); ?>');" <?php endif; ?>>
             </div>
             
             <div class="perfil-info-bar">
                 <div class="perfil-foto-wrapper">
-                    <img src="<?php echo !empty($negocio['foto_perfil_url']) ? htmlspecialchars($negocio['foto_perfil_url']) : PUBLIC_URL . '/uploads/default_qualquer.png'; ?>" alt="Logo do Negócio">
+                    <img src="<?php echo !empty($negocio['foto_perfil_url']) ? htmlspecialchars(public_asset_url($negocio['foto_perfil_url'])) : PUBLIC_URL . '/uploads/default_qualquer.png'; ?>" alt="Logo do Negócio">
                 </div>
                 <div class="perfil-details">
                     <h1><?php echo htmlspecialchars($negocio['nome_negocio']); ?></h1>
@@ -233,8 +230,8 @@ try {
                     <div class="equipe-grid">
                         <?php foreach ($equipe as $membro): ?>
                             <div class="equipe-membro">
-                                <img src="<?php echo !empty($membro['foto_perfil_url']) ? htmlspecialchars($membro['foto_perfil_url']) : 'uploads/default_perfil.png'; ?>" alt="<?php echo htmlspecialchars($membro['nome']); ?>">
-                                <strong><?php echo htmlspecialchars(explode(' ', $membro['nome'])[0]); ?></strong>
+                                <img src="<?php echo htmlspecialchars(public_asset_url($membro['foto_perfil_url'])); ?>" alt="<?php echo htmlspecialchars(nome_curto($membro['nome'])); ?>">
+                                <strong><?php echo htmlspecialchars(nome_curto($membro['nome'])); ?></strong>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -253,10 +250,10 @@ try {
                     <div class="portfolio-gallery">
                         <?php foreach ($portfolio as $item): ?>
                             <div class="portfolio-item">
-                                <img src="<?php echo htmlspecialchars($item['url_imagem']); ?>?v=<?php echo time(); ?>" 
+                                <img src="<?php echo htmlspecialchars(public_asset_url($item['url_imagem'])); ?>?v=<?php echo time(); ?>" 
                                      alt="<?php echo htmlspecialchars($item['legenda']); ?>"
                                      class="portfolio-item-img"
-                                     data-src="<?php echo htmlspecialchars($item['url_imagem']); ?>?v=<?php echo time(); ?>">
+                                     data-src="<?php echo htmlspecialchars(public_asset_url($item['url_imagem'])); ?>?v=<?php echo time(); ?>">
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -276,7 +273,7 @@ try {
                         <?php foreach ($reviews as $rev): ?>
                             <div class="review-item" style="border-bottom: 1px solid #eee; padding: 1rem 0;">
                                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                                    <strong><?php echo htmlspecialchars($rev['nome']); ?></strong>
+                                    <strong><?php echo htmlspecialchars(nome_curto($rev['nome'])); ?></strong>
                                     <span style="color: #FFC107; font-size: 0.9rem;">
                                         <?php for($i=0; $i<$rev['nota']; $i++) echo '<i class="fas fa-star"></i>'; ?>
                                     </span>

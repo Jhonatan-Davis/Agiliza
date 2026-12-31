@@ -34,7 +34,7 @@ $user_agent = $_SERVER['HTTP_USER_AGENT'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meu Perfil - Agiliza</title>
-    <link rel="stylesheet" href="<?= PUBLIC_URL ?>/css/style_site.css">
+    <link rel="stylesheet" href="<?= css_url('style_site.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="shortcut icon" href="<?= PUBLIC_URL ?>/uploads/logo_agiliza.png" type="image/png">
 </head>
@@ -46,11 +46,7 @@ $user_agent = $_SERVER['HTTP_USER_AGENT'];
         <nav>
             <div class="user-dropdown">
                 <button class="dropdown-btn">
-                    <?php if (!empty($usuario['foto_perfil_url'])): ?>
-                        <img src="<?php echo htmlspecialchars($usuario['foto_perfil_url']); ?>?v=<?php echo time(); ?>" 
-                             alt="Perfil" class="header-perfil-foto">
-                    <?php endif; ?>
-                    Olá, <?php echo htmlspecialchars($usuario['nome']); ?>!
+                    <?php require APP_ROOT . '/views/cliente/usuario_topo.php'; ?>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="dropdown-content">
@@ -96,7 +92,7 @@ $user_agent = $_SERVER['HTTP_USER_AGENT'];
                             
                             <?php if (!empty($usuario['foto_perfil_url'])): ?>
                                 <div class="preview-container">
-                                    <img src="<?php echo htmlspecialchars($usuario['foto_perfil_url']); ?>?v=<?php echo time(); ?>" 
+                                    <img src="<?php echo htmlspecialchars(public_asset_url($usuario['foto_perfil_url'])); ?>?v=<?php echo time(); ?>" 
                                          alt="Foto Atual" class="preview-perfil">
                                 </div>
                             <?php endif; ?>

@@ -49,7 +49,9 @@ function buscarDadosAgendamento(): never
                      WHERE id_funcionario = :id_func AND destaque_popup = 1 LIMIT 4'
                 );
                 $stmt_fotos->execute(['id_func' => $profissional['id']]);
-                $profissional['portfolio'] = $stmt_fotos->fetchAll(PDO::FETCH_COLUMN);
+                $profissional['portfolio'] = array_map('public_asset_url', $stmt_fotos->fetchAll(PDO::FETCH_COLUMN));
+                $profissional['foto_perfil_url'] = public_asset_url($profissional['foto_perfil_url']);
+                $profissional['nome'] = nome_curto($profissional['nome']);
                 $resultado[] = $profissional;
             }
             responderJson($resultado);

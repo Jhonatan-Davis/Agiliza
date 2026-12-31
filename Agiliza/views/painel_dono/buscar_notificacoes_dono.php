@@ -39,6 +39,10 @@ try {
         'id_dono' => $_SESSION['usuario_id']
     ]);
     $notificacoes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($notificacoes as &$notificacao) {
+        $notificacao['remetente_nome'] = nome_curto($notificacao['remetente_nome']);
+    }
+    unset($notificacao);
 
     echo json_encode([
         'sucesso' => true,

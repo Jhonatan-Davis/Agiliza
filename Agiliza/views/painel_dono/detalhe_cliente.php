@@ -101,7 +101,7 @@ try {
                                         <strong><?php echo date('d/m/Y', strtotime($ag['data_hora_inicio'])); ?></strong>
                                         <div>
                                             <span><?php echo htmlspecialchars($ag['nome_servico']); ?></span>
-                                            <small>com <?php echo htmlspecialchars($ag['nome_profissional']); ?></small>
+                                            <small>com <?php echo htmlspecialchars(nome_curto($ag['nome_profissional'])); ?></small>
                                         </div>
                                     </div>
                                     <span class="status-badge" style="font-size: 0.8rem; background-color: #eee; color: #555;">

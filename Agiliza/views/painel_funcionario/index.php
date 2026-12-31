@@ -115,7 +115,7 @@ try {
                 </div>
             </div>
             
-            <p>Olá, <strong><?php echo htmlspecialchars(explode(' ', $funcionario['nome'])[0]); ?></strong>! Aqui está um resumo rápido do seu dia.</p>
+            <p>Olá, <strong><?php echo htmlspecialchars(nome_curto($funcionario['nome'])); ?></strong>! Aqui está um resumo rápido do seu dia.</p>
 
             <div class="dashboard-grid">
             
@@ -128,7 +128,7 @@ try {
                                     <div class="cliente-info">
                                         <strong><?php echo date('H:i', strtotime($ag['data_hora_inicio'])); ?></strong>
                                         <div>
-                                            <span><?php echo htmlspecialchars($ag['cliente_nome']); ?></span>
+                                            <span><?php echo htmlspecialchars(nome_curto($ag['cliente_nome'])); ?></span>
                                             <small><?php echo htmlspecialchars($ag['nome_servico']); ?></small>
                                         </div>
                                     </div>
@@ -151,7 +151,7 @@ try {
                     <div class="perfil-info-card">
                         <div>
                             <img src="<?php echo public_asset_url($funcionario['foto_perfil_url'] ?: 'uploads/default_perfil.png'); ?>" alt="Sua Foto">
-                            <strong><?php echo htmlspecialchars($funcionario['nome']); ?></strong>
+                            <strong><?php echo htmlspecialchars(nome_curto($funcionario['nome'])); ?></strong>
                             <span><?php echo htmlspecialchars($funcionario['email']); ?></span>
                         </div>
 
@@ -175,7 +175,7 @@ try {
                                         <img src="<?php echo public_asset_url($chat['cliente_foto'] ?: 'uploads/default_perfil.png'); ?>" alt="Foto Cliente">
                                     </div>
                                     <div class="chat-item-info">
-                                        <strong><?php echo htmlspecialchars($chat['cliente_nome']); ?></strong>
+                                        <strong><?php echo htmlspecialchars(nome_curto($chat['cliente_nome'])); ?></strong>
                                         <p><?php echo htmlspecialchars($chat['ultima_mensagem']); ?></p>
                                     </div>
                                     <?php if ($chat['novas_mensagens_count'] > 0): ?>

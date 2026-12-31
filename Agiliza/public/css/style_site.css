@@ -83,91 +83,6 @@ body {
 }
 
 /* ======================================= */
-/* ---- DROPDOWN DE USUÁRIO (HEADER) ---- */
-/* ======================================= */
-.header-perfil-foto {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  object-fit: cover;
-  margin-right: 0.5rem;
-  vertical-align: middle;
-}
-
-.user-dropdown {
-  position: relative;
-  display: inline-block;
-}
-
-.dropdown-btn {
-  background-color: transparent;
-  border: none;
-  cursor: pointer;
-  font-size: 1rem;
-  font-weight: bold;
-  color: #555;
-  padding: 0.5rem 1rem;
-  transition: color 0.3s ease;
-  display: flex; /* Alinha foto e texto */
-  align-items: center; /* Alinha foto e texto */
-}
-
-.dropdown-btn:hover {
-  color: #7e57c2;
-}
-
-.dropdown-btn .fa-chevron-down {
-  font-size: 0.8rem;
-  margin-left: 0.5rem;
-}
-
-.dropdown-content {
-  display: none;
-  position: absolute;
-  right: 0;
-  top: 120%;
-  background-color: #ffffff;
-  min-width: 220px;
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-  border-radius: 8px;
-  z-index: 100;
-  padding: 0.5rem 0;
-}
-
-.dropdown-content.show {
-  display: block;
-}
-
-.dropdown-content a {
-  color: #333;
-  padding: 0.75rem 1.5rem;
-  text-decoration: none;
-  display: block;
-  margin: 0;
-  font-weight: normal;
-}
-
-.dropdown-content a:hover {
-  background-color: #f4f4f4;
-  color: #7e57c2;
-}
-
-.dropdown-divider {
-  height: 1px;
-  background-color: #eee;
-  margin: 0.5rem 0;
-}
-
-.dropdown-content .logout-link {
-  color: #ff5555;
-  font-weight: bold;
-}
-.dropdown-content .logout-link:hover {
-  background-color: #fff0f0;
-  color: #cc0000;
-}
-
-/* ======================================= */
 /* ---- CONTEÚDO PRINCIPAL (INDEX, PERFIL) ---- */
 /* ======================================= */
 .site-container {
@@ -1940,115 +1855,6 @@ body.in-preview-mode .site-container {
 .waiting-list-card button i {
   margin-right: 0.5rem;
 }
-/* ======================================= */
-/* ---- [NOVO] ÍCONE DE NOTIFICAÇÃO (CLIENTE) ---- */
-/* ======================================= */
-
-.notification-container {
-  position: relative;
-  margin-right: 1.5rem; /* Espaço do nome do usuário */
-  cursor: pointer;
-}
-
-.notification-icon {
-  font-size: 1.4rem;
-  color: #555;
-  transition: color 0.3s ease;
-}
-.notification-icon:hover {
-  color: #7e57c2;
-}
-
-/* O Ponto Vermelho */
-/* O Ponto Vermelho (Estilo Minimalista) */
-.notification-badge {
-  position: absolute;
-  top: 0; /* Ajuste fino da posição */
-  right: 0; /* Ajuste fino da posição */
-  width: 10px; /* Tamanho do pontinho */
-  height: 10px;
-  background-color: #ff5555; /* Vermelho */
-  border-radius: 50%;
-  border: 2px solid #ffffff; /* Borda branca para destacar */
-
-  /* Remove o texto/número antigo */
-  padding: 0;
-  min-width: 0;
-  font-size: 0;
-  color: transparent;
-}
-
-/* O Pop-up */
-.notification-popup {
-  display: none;
-  position: absolute;
-  top: 140%; /* Abaixo do ícone */
-  right: -10px; /* Alinhado à direita */
-  width: 320px;
-  background-color: #fff;
-  border-radius: 8px;
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
-  border: 1px solid #eee;
-  z-index: 1000;
-  overflow: hidden;
-}
-.notification-popup.show {
-  display: block;
-}
-
-.notification-header {
-  background-color: #f9f9f9;
-  padding: 0.8rem 1rem;
-  font-weight: bold;
-  color: #333;
-  border-bottom: 1px solid #eee;
-  font-size: 0.9rem;
-}
-
-.notification-list {
-  max-height: 350px;
-  overflow-y: auto;
-}
-
-.notification-item {
-  display: block;
-  padding: 1rem;
-  border-bottom: 1px solid #f0f0f0;
-  text-decoration: none;
-  transition: background-color 0.2s ease;
-}
-.notification-item:hover {
-  background-color: #fdfdfd;
-}
-.notification-item strong {
-  display: block;
-  color: #333;
-  font-size: 0.95rem;
-  margin-bottom: 0.2rem;
-}
-.notification-item p {
-  margin: 0;
-  color: #666;
-  font-size: 0.85rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.notification-item small {
-  display: block;
-  color: #999;
-  font-size: 0.75rem;
-  margin-top: 0.4rem;
-  text-align: right;
-}
-
-.notification-empty {
-  padding: 2rem;
-  text-align: center;
-  color: #888;
-  font-style: italic;
-  font-size: 0.9rem;
-}
 /* Cores das Redes Sociais no Perfil */
 
 .whatsapp-icon:hover {
@@ -2227,20 +2033,225 @@ a {
 .site-header nav > a:hover {
   color: var(--agiliza-brand);
 }
+/* ---- Conta e notificações no topo ---- */
+.header-conta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.user-dropdown,
+.notification-container {
+  position: relative;
+}
 .dropdown-btn {
-  color: var(--agiliza-ink);
-  padding: 0.35rem;
-}
-.dropdown-btn:hover {
-  color: var(--agiliza-brand);
-}
-.dropdown-content {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  max-width: 17rem;
+  height: 2.75rem;
+  padding: 0 0.875rem 0 1.125rem;
+  background: var(--agiliza-surface);
   border: 1px solid var(--agiliza-border);
+  border-radius: 999px;
+  color: var(--agiliza-ink);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.header-perfil-nome {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.header-perfil-foto {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.dropdown-btn .fa-chevron-down {
+  flex-shrink: 0;
+  color: var(--agiliza-muted);
+  font-size: 0.7rem;
+  transition: transform 0.15s ease;
+}
+.notification-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: var(--agiliza-muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.dropdown-btn:hover,
+.notification-icon:hover,
+.user-dropdown:has(.show) .dropdown-btn,
+.notification-container:has(.show) .notification-icon {
+  background: var(--agiliza-brand-soft);
+  color: var(--agiliza-brand-dark);
+}
+.user-dropdown:has(.show) .dropdown-btn {
+  border-color: var(--agiliza-brand);
+}
+.user-dropdown:has(.show) .fa-chevron-down {
+  transform: rotate(180deg);
+}
+.dropdown-btn:focus-visible,
+.notification-icon:focus-visible,
+.site-header .dropdown-content a:focus-visible,
+.site-header .notification-item:focus-visible {
+  outline: 2px solid var(--agiliza-brand);
+  outline-offset: 2px;
+}
+/* Ponto de aviso, sem número */
+.notification-badge {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.6rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--agiliza-accent);
+  border: 2px solid var(--agiliza-surface);
+  border-radius: 50%;
+  font-size: 0;
+  pointer-events: none;
+}
+.dropdown-content,
+.notification-popup {
+  display: none;
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 1000;
+  background: var(--agiliza-surface);
+  border: 1px solid var(--agiliza-border);
+  border-radius: var(--agiliza-radius);
   box-shadow: var(--agiliza-shadow);
 }
-.dropdown-content a:hover {
+.dropdown-content.show,
+.notification-popup.show {
+  display: block;
+}
+.dropdown-content {
+  min-width: 14rem;
+  padding: 0.375rem;
+}
+.site-header .dropdown-content a {
+  display: block;
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border-radius: 8px;
+  color: var(--agiliza-ink);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.site-header .dropdown-content a:hover {
   background: var(--agiliza-brand-soft);
-  color: var(--agiliza-brand);
+  color: var(--agiliza-brand-dark);
+}
+.dropdown-divider {
+  height: 1px;
+  margin: 0.375rem 0.75rem;
+  background: var(--agiliza-border);
+}
+.site-header .dropdown-content .logout-link {
+  color: #b3372f;
+}
+.site-header .dropdown-content .logout-link:hover {
+  background: #fdf0ee;
+  color: #8f2a24;
+}
+.notification-popup {
+  width: 20rem;
+  overflow: hidden;
+}
+.notification-header {
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid var(--agiliza-border);
+  font-weight: 600;
+}
+.notification-list {
+  max-height: 22rem;
+  overflow-y: auto;
+}
+.site-header .notification-item {
+  display: block;
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid var(--agiliza-border);
+  color: var(--agiliza-ink);
+  font-weight: 400;
+}
+.site-header .notification-item:last-child {
+  border-bottom: 0;
+}
+.site-header .notification-item:hover {
+  background: var(--agiliza-brand-soft);
+}
+.notification-item strong {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.notification-item p {
+  margin: 0;
+  overflow: hidden;
+  color: var(--agiliza-muted);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notification-item small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--agiliza-muted);
+  font-size: 0.8rem;
+}
+.notification-empty {
+  padding: 1.75rem 1rem;
+  color: var(--agiliza-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+@media (max-width: 600px) {
+  .header-conta {
+    gap: 0.25rem;
+  }
+  .dropdown-btn {
+    max-width: 11.5rem;
+    gap: 0.5rem;
+    padding: 0 0.375rem 0 0.875rem;
+    font-size: 0.875rem;
+  }
+  /* Sem a seta, sobra espaço para o sobrenome */
+  .dropdown-btn .fa-chevron-down {
+    display: none;
+  }
+  /* O sino fica longe da borda: o painel ocupa a largura da tela para não ser cortado */
+  .notification-popup {
+    position: fixed;
+    top: 4.75rem;
+    right: 1rem;
+    left: 1rem;
+    width: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-btn,
+  .dropdown-btn .fa-chevron-down,
+  .notification-icon {
+    transition: none;
+  }
 }
 
 .site-container {
@@ -2388,15 +2399,6 @@ a {
   }
   .site-header nav > a {
     font-size: 0.85rem;
-  }
-  .site-header .user-dropdown {
-    max-width: 10rem;
-  }
-  .dropdown-btn {
-    max-width: 10rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .search-filter-bar {
     padding: 1rem;
@@ -2604,14 +2606,11 @@ a {
 /* Os estilos antigos ainda chegam antes desta camada; estes estados mantêm a identidade atual. */
 .portfolio-item img:hover,
 .site-header nav a:hover,
-.dropdown-btn:hover,
-.dropdown-content a:hover,
 .form-group-file:hover,
 .perfil-action-icons .icon-btn:hover,
 .perfil-action-icons .icon-link:hover,
 .chat-header h1 a:hover,
-.footer-links a:hover,
-.notification-icon:hover {
+.footer-links a:hover {
   color: var(--agiliza-brand);
   border-color: var(--agiliza-brand);
 }

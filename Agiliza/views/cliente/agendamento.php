@@ -44,7 +44,7 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agendamento - Agiliza</title>
-    <link rel="stylesheet" href="<?= PUBLIC_URL ?>/css/style_site.css">
+    <link rel="stylesheet" href="<?= css_url('style_site.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -57,10 +57,7 @@ try {
         <nav>
             <div class="user-dropdown">
                 <button class="dropdown-btn">
-                    <?php if (!empty($usuario['foto_perfil_url'])): ?>
-                        <img src="<?php echo htmlspecialchars($usuario['foto_perfil_url']); ?>" alt="Perfil" class="header-perfil-foto">
-                    <?php endif; ?>
-                    Olá, <?php echo htmlspecialchars($usuario['nome']); ?>!
+                    <?php require APP_ROOT . '/views/cliente/usuario_topo.php'; ?>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="dropdown-content">
@@ -303,7 +300,7 @@ try {
                 const itemQualquer = document.createElement('div');
                 itemQualquer.className = 'wizard-card-item professional-card';
                 itemQualquer.dataset.id_prof = 0;
-                itemQualquer.innerHTML = `<img src="uploads/default_qualquer.png" alt="Qualquer"><div class="card-content"><strong>Qualquer um</strong></div>`;
+                itemQualquer.innerHTML = `<img src="<?= PUBLIC_URL ?>/uploads/default_qualquer.png" alt="Qualquer"><div class="card-content"><strong>Qualquer um</strong></div>`;
                 itemQualquer.addEventListener('click', () => {
                     agendamentoSelecionado.profissional = { id: 0, nome: 'Qualquer' };
                     irParaPasso('passo-3-horario');
@@ -314,12 +311,11 @@ try {
                 const item = document.createElement('div');
                 item.className = 'wizard-card-item professional-card';
                 item.dataset.id_prof = prof.id;
-                const imgUrl = prof.foto_perfil_url ? prof.foto_perfil_url : 'uploads/default_perfil.png';
                 let portfolioHtml = '';
                 if (prof.portfolio && prof.portfolio.length > 0) {
-                    portfolioHtml = `<div class="professional-portfolio-popup"><h5>Portfólio de ${prof.nome.split(' ')[0]}</h5><div class="portfolio-grid">${prof.portfolio.map(url => `<img src="${url}" alt="Corte">`).join('')}</div></div>`;
+                    portfolioHtml = `<div class="professional-portfolio-popup"><h5>Portfólio de ${prof.nome}</h5><div class="portfolio-grid">${prof.portfolio.map(url => `<img src="${url}" alt="Corte">`).join('')}</div></div>`;
                 }
-                item.innerHTML = `<img src="${imgUrl}" alt="${prof.nome}"><div class="card-content"><strong>${prof.nome.split(' ')[0]}</span></div>${portfolioHtml}`;
+                item.innerHTML = `<img src="${prof.foto_perfil_url}" alt="${prof.nome}"><div class="card-content"><strong>${prof.nome}</strong></div>${portfolioHtml}`;
                 item.addEventListener('click', () => {
                     agendamentoSelecionado.profissional = prof;
                     irParaPasso('passo-3-horario');

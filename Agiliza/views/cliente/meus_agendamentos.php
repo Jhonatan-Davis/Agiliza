@@ -84,7 +84,7 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meus Agendamentos - Agiliza</title>
-    <link rel="stylesheet" href="<?= PUBLIC_URL ?>/css/style_site.css">
+    <link rel="stylesheet" href="<?= css_url('style_site.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="shortcut icon" href="<?= PUBLIC_URL ?>/uploads/logo_agiliza.png" type="image/png">
 </head>
@@ -95,10 +95,7 @@ try {
         <nav>
             <div class="user-dropdown">
                 <button class="dropdown-btn">
-                    <?php if (!empty($usuario['foto_perfil_url'])): ?>
-                        <img src="<?php echo htmlspecialchars($usuario['foto_perfil_url']); ?>?v=<?php echo time(); ?>" alt="Perfil" class="header-perfil-foto">
-                    <?php endif; ?>
-                    Olá, <?php echo htmlspecialchars($usuario['nome']); ?>!
+                    <?php require APP_ROOT . '/views/cliente/usuario_topo.php'; ?>
                     <i class="fas fa-chevron-down"></i>
                 </button>
                 <div class="dropdown-content">
@@ -150,7 +147,7 @@ try {
                         </div>
                         <div class="card-body">
                             <strong><?php echo htmlspecialchars($ag['nome_negocio']); ?></strong>
-                            <p><?php echo htmlspecialchars($ag['nome_servico']); ?> com <?php echo htmlspecialchars($ag['funcionario_nome']); ?></p>
+                            <p><?php echo htmlspecialchars($ag['nome_servico']); ?> com <?php echo htmlspecialchars(nome_curto($ag['funcionario_nome'])); ?></p>
                             <p class="endereco"><?php echo htmlspecialchars($ag['endereco_texto']); ?></p>
                         </div>
                         <div class="card-actions">
@@ -194,7 +191,7 @@ try {
                         </div>
                         <div class="card-body">
                             <strong><?php echo htmlspecialchars($ag['nome_negocio']); ?></strong>
-                            <p><?php echo htmlspecialchars($ag['nome_servico']); ?> com <?php echo htmlspecialchars(explode(' ', $ag['funcionario_nome'])[0]); ?></p>
+                            <p><?php echo htmlspecialchars($ag['nome_servico']); ?> com <?php echo htmlspecialchars(nome_curto($ag['funcionario_nome'])); ?></p>
                             
                             <?php if ($ja_avaliado): ?>
                                 <p class="status-badge avaliado"><i class="fas fa-star"></i> Já Avaliado</p>

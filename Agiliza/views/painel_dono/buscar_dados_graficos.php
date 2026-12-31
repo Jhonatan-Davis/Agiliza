@@ -106,7 +106,7 @@ try {
         $labels = [];
         $valores = [];
         foreach($dados as $dado) {
-            $labels[] = $dado['nome'];
+            $labels[] = nome_curto($dado['nome']);
             $valores[] = $dado['total_faturado'];
         }
         echo json_encode(['labels' => $labels, 'valores' => $valores]);

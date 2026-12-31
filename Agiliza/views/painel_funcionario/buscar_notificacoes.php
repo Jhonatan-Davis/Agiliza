@@ -34,6 +34,10 @@ try {
     
     $stmt->execute(['id_funcionario' => $id_funcionario]);
     $notificacoes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($notificacoes as &$notificacao) {
+        $notificacao['cliente_nome'] = nome_curto($notificacao['cliente_nome']);
+    }
+    unset($notificacao);
 
     echo json_encode([
         'sucesso' => true,
