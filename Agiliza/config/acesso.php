@@ -9,7 +9,7 @@ function atualizar_acesso(PDO $pdo): void
     }
 
     $stmt = $pdo->prepare(
-        'SELECT m.funcao, m.id_negocio
+        'SELECT u.senha, m.funcao, m.id_negocio
          FROM usuarios u
          LEFT JOIN negocio_membros m
            ON m.id_usuario = u.id AND m.id_negocio = :negocio AND m.funcao = :funcao
@@ -22,9 +22,17 @@ function atualizar_acesso(PDO $pdo): void
     ]);
     $acesso = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$acesso) { // A conta nao existe mais
-        unset($_SESSION['usuario_id'], $_SESSION['usuario_nome'], $_SESSION['usuario_foto']);
+    // A sessao guarda uma marca da senha. Se a senha mudou, as sessoes antigas caem.
+    $marca = $acesso ? marca_da_senha($acesso['senha']) : '';
+    if (!$acesso || !hash_equals($_SESSION['senha_marca'] ??= $marca, $marca)) {
+        $acesso = false;
+        unset($_SESSION['senha_marca'], $_SESSION['usuario_id'], $_SESSION['usuario_nome'], $_SESSION['usuario_foto']);
     }
     $_SESSION['funcao'] = $acesso['funcao'] ?? null;
     $_SESSION['id_negocio'] = $acesso['id_negocio'] ?? null;
+}
+
+function marca_da_senha(string $hash): string
+{
+    return hash('sha256', $hash);
 }

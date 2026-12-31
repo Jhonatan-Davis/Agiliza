@@ -38,6 +38,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             session_regenerate_id(true); // Impede o uso de um ID de sessão conhecido antes do login
             $_SESSION['usuario_id'] = $usuario['id'];
             $_SESSION['usuario_nome'] = $usuario['nome'];
+            $_SESSION['senha_marca'] = marca_da_senha($usuario['senha']);
             
             // Limpa qualquer erro de login antigo que possa existir
             unset($_SESSION['erro_login']);

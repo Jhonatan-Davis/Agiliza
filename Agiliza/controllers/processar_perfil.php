@@ -2,6 +2,7 @@
 session_start();
 require_once __DIR__ . '/../config/bootstrap.php';
 require_once APP_ROOT . '/config/upload.php';
+require_once APP_ROOT . '/config/senha.php';
 
 // --- Porteiro ---
 if (!isset($_SESSION['usuario_id']) || $_SERVER["REQUEST_METHOD"] != "POST") {
@@ -34,15 +35,16 @@ try {
         }
 
         // 3. Verifica as regras da nova senha
-        if (strlen($nova_senha) < 6) { $_SESSION['erro_senha'] = "A Nova Senha deve ter pelo menos 6 caracteres."; header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php"); exit(); }
-        if (!preg_match('/[A-Z]/', $nova_senha)) { $_SESSION['erro_senha'] = "A Nova Senha deve ter pelo menos 1 letra maiúscula."; header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php"); exit(); }
-        if (!preg_match('/[0-9]/', $nova_senha)) { $_SESSION['erro_senha'] = "A Nova Senha deve ter pelo menos 1 número."; header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php"); exit(); }
-        if ($nova_senha !== $confirmar_nova_senha) { $_SESSION['erro_senha'] = "A Nova Senha e a Confirmação não coincidem."; header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php"); exit(); }
+        $erro = erro_da_senha($nova_senha, $confirmar_nova_senha);
+        if ($erro) {
+            $_SESSION['erro_senha'] = $erro;
+            header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php");
+            exit();
+        }
 
-        // 4. Salva a nova senha
-        $nova_senha_hash = password_hash($nova_senha, PASSWORD_DEFAULT);
-        $stmt_update = $pdo->prepare("UPDATE usuarios SET senha = :senha WHERE id = :id");
-        $stmt_update->execute(['senha' => $nova_senha_hash, 'id' => $id_usuario]); // [CORREÇÃO] Usando $id_usuario
+        // 4. Salva a nova senha. Esta sessão continua; as outras desta conta caem
+        trocar_senha($pdo, (int)$id_usuario, $nova_senha);
+        unset($_SESSION['senha_marca']);
 
         $_SESSION['sucesso_senha'] = "Senha alterada com sucesso!";
         header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php");
@@ -97,6 +99,9 @@ try {
         ]);
         
         // 4. Atualiza a SESSÃO
+        if ($novo_email !== $usuario_atual['email']) {
+            cancelar_links_de_senha($pdo, (int)$id_usuario); // Foram enviados para o endereço antigo
+        }
         $_SESSION['usuario_nome'] = $novo_nome;
         $_SESSION['usuario_foto'] = $nova_foto_url;
 

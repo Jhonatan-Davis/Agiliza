@@ -72,6 +72,7 @@ $novo_usuario_id = $pdo->lastInsertId();
 session_regenerate_id(true);
 $_SESSION['usuario_id'] = $novo_usuario_id;
 $_SESSION['usuario_nome'] = $nome;
+$_SESSION['senha_marca'] = marca_da_senha($senha_hash);
 
 $voltar_para = $_SESSION['voltar_para'] ?? null; // Agendamento que a pessoa estava fazendo
 unset($_SESSION['voltar_para']);

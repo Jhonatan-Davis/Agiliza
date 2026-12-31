@@ -4,6 +4,7 @@ if (session_status() == PHP_SESSION_NONE) {
 }
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 require_once APP_ROOT . '/config/upload.php';
+require_once APP_ROOT . '/config/senha.php';
 
 // --- Porteiro ---
 if (!isset($_SESSION['usuario_id'], $_SESSION['funcao'])) {
@@ -37,14 +38,16 @@ try {
             exit();
         }
 
-        if (strlen($nova_senha) < 6) { $_SESSION['erro_senha'] = "A Nova Senha deve ter pelo menos 6 caracteres."; header("Location: $pagina_retorno"); exit(); }
-        if (!preg_match('/[A-Z]/', $nova_senha)) { $_SESSION['erro_senha'] = "A Nova Senha deve ter pelo menos 1 letra maiúscula."; header("Location: $pagina_retorno"); exit(); }
-        if (!preg_match('/[0-9]/', $nova_senha)) { $_SESSION['erro_senha'] = "A Nova Senha deve ter pelo menos 1 número."; header("Location: $pagina_retorno"); exit(); }
-        if ($nova_senha !== $confirmar_nova_senha) { $_SESSION['erro_senha'] = "A Nova Senha e a Confirmação não coincidem."; header("Location: $pagina_retorno"); exit(); }
+        $erro = erro_da_senha($nova_senha, $confirmar_nova_senha);
+        if ($erro) {
+            $_SESSION['erro_senha'] = $erro;
+            header("Location: " . $pagina_retorno);
+            exit();
+        }
 
-        $nova_senha_hash = password_hash($nova_senha, PASSWORD_DEFAULT);
-        $stmt_update = $pdo->prepare("UPDATE usuarios SET senha = :senha WHERE id = :id");
-        $stmt_update->execute(['senha' => $nova_senha_hash, 'id' => $id_funcionario]);
+        // 4. Salva a nova senha. Esta sessão continua; as outras desta conta caem
+        trocar_senha($pdo, (int)$id_funcionario, $nova_senha);
+        unset($_SESSION['senha_marca']);
 
         $_SESSION['sucesso_senha'] = "Senha alterada com sucesso!";
         header("Location: $pagina_retorno");
@@ -91,6 +94,9 @@ try {
             'id' => $id_funcionario
         ]);
         
+        if ($novo_email !== $usuario_atual['email']) {
+            cancelar_links_de_senha($pdo, (int)$id_funcionario); // Foram enviados para o endereço antigo
+        }
         $_SESSION['usuario_nome'] = $novo_nome;
         $_SESSION['usuario_foto'] = $nova_foto_url;
         
