@@ -1,151 +1,131 @@
-# 🚀 Agiliza
+# Agiliza
 
-**Agiliza** é um sistema SaaS de gestão e agendamento inteligente desenvolvido para profissionais e empresas que trabalham com atendimento por horário marcado.
+Sistema web de agendamento para negócios que atendem com hora marcada, como barbearias, salões e clínicas. O cliente marca o horário sozinho, e o dono acompanha a agenda, a equipe e o faturamento em um só lugar.
 
-Muito mais do que uma agenda online, o Agiliza oferece uma plataforma completa para organização de atendimentos, gestão financeira, acompanhamento de desempenho da equipe e análise dos resultados da empresa.
+![Painel do dono, com os próximos clientes e o rendimento dos últimos 6 meses](docs/painel.png)
 
----
+## O que o sistema faz
 
-## 📌 Principais Funcionalidades
+**Cliente**
 
-### 📅 Agenda Inteligente
+- Encontra negócios por nome ou tipo e vê serviços, preços, fotos e avaliações
+- Marca o horário em 4 passos, escolhendo o profissional ou qualquer um que esteja livre
+- Cancela, conversa com o profissional pelo chat e avalia o atendimento
+- Entra na lista de espera quando o dia está cheio
 
-* Agendamento de clientes de forma rápida e organizada.
-* Controle de horários disponíveis.
-* Evita conflitos de agendamento.
-* Visualização completa da agenda diária, semanal e mensal.
+**Dono**
 
-### 👥 Gestão de Funcionários
+- Vê a agenda semanal da equipe e remarca, cancela ou passa um horário para outro profissional
+- Cadastra serviços, horários de funcionamento, feriados e equipe
+- Acompanha faturamento, despesas, lucro e os dias mais movimentados
+- Guarda anotações sobre cada cliente
 
-Ideal para empresas que possuem mais de um profissional atendendo.
+**Profissional**
 
-* Cadastro de funcionários.
-* Organização dos agendamentos por profissional.
-* Controle individual de atendimentos.
-* Acompanhamento do desempenho de cada colaborador.
+- Vê a própria agenda, bloqueia horários e monta um portfólio de fotos
 
-### 💰 Controle Financeiro
+## Telas
 
-O sistema permite acompanhar a saúde financeira do negócio em tempo real.
+| Agendamento pelo cliente | Agenda da equipe |
+| --- | --- |
+| ![Escolha do horário pelo cliente](docs/agendamento.png) | ![Agenda semanal da equipe](docs/agenda.png) |
 
-* Registro de receitas.
-* Controle do faturamento.
-* Histórico financeiro.
-* Relatórios de desempenho.
+![Gráficos de lucro e faturamento](docs/historico.png)
 
-### 📊 Dashboard Gerencial
+Os nomes e valores das imagens são fictícios.
 
-Acompanhe os principais indicadores da empresa.
+## Tecnologias
 
-* Lucro da empresa.
-* Funcionário com maior faturamento.
-* Evolução do rendimento nos últimos meses.
-* Métricas de desempenho.
-* Relatórios para tomada de decisão.
+- PHP 8.2, sem framework, com PDO
+- MySQL ou MariaDB
+- HTML, CSS e JavaScript
+- PHPMailer (incluído no projeto), Chart.js, flatpickr e Font Awesome (via CDN)
 
----
+## Decisões técnicas
 
-## 🏢 Desenvolvido para diversos segmentos
+- **Sem horário duplicado:** a reserva trava a agenda do negócio no banco (`SELECT ... FOR UPDATE`) antes de conferir se o horário está livre. Dois pedidos simultâneos são verificados um de cada vez.
+- **Regras no servidor:** expediente, feriados, bloqueios e permissões são conferidos no PHP, não só na tela.
+- **Proteção dos formulários:** todo envio exige um token CSRF, verificado em um único ponto do sistema.
+- **Login:** senhas com `password_hash`, limite de tentativas e recuperação por link de uso único. O banco guarda apenas o hash do link.
+- **Uploads:** só imagens são aceitas, e a pasta não executa scripts.
 
-Embora tenha sido inicialmente pensado para barbearias, o Agiliza atende praticamente qualquer profissão que trabalhe com agendamentos.
+## Como rodar no seu computador
 
-Exemplos:
+Você precisa do [XAMPP](https://www.apachefriends.org/) com PHP 8.2 e do Git. Os comandos abaixo são para o Prompt de Comando do Windows.
 
-* 💈 Barbearias
-* 💇 Salões de beleza
-* 🦷 Clínicas odontológicas
-* 💅 Manicures
-* 💆 Esteticistas
-* 💆 Fisioterapeutas
-* 🩺 Clínicas médicas
-* 🔧 Encanadores
-* ⚡ Eletricistas
-* 🏠 Prestadores de serviços
-* 🧹 Empresas de limpeza
-* 🐶 Pet Shops
-* 📚 Professores particulares
-* 🎓 Consultores
-* 📸 Fotógrafos
-* E qualquer outro profissional que trabalhe com hora marcada.
+1. No painel do XAMPP, inicie o **Apache** e o **MySQL**.
 
----
+2. Baixe o projeto na pasta do XAMPP:
 
-## 🎯 Objetivo
+   ```bat
+   cd C:\xampp\htdocs
+   git clone https://github.com/Jhonatan-Davis/Agiliza.git
+   cd Agiliza
+   ```
 
-O Agiliza foi criado para simplificar a rotina de profissionais autônomos e empresas, centralizando em uma única plataforma:
+3. Crie o banco de dados:
 
-* Agendamentos
-* Gestão da equipe
-* Controle financeiro
-* Indicadores de desempenho
-* Crescimento do negócio
+   ```bat
+   C:\xampp\mysql\bin\mysql.exe -u root < Agiliza\database.sql
+   ```
 
-Tudo isso com uma interface intuitiva, moderna e focada na produtividade.
+   Se preferir, importe o arquivo `Agiliza/database.sql` pelo phpMyAdmin.
 
----
+4. Crie o arquivo de configuração:
 
-## 🛠 Tecnologias Utilizadas
+   ```bat
+   copy .env.example .env
+   ```
 
-* PHP
-* MySQL
-* HTML5
-* CSS3
-* JavaScript
-* Bootstrap
+   Os valores padrão já servem para o XAMPP. Se o seu Apache usa outra porta, ajuste o `APP_URL` (por exemplo, `http://localhost:8080/Agiliza/Agiliza`).
 
----
+5. Abra <http://localhost/Agiliza/Agiliza/public/index.php>.
 
-## 📈 Benefícios
+### Primeiro uso
 
-✔ Organização completa da agenda.
+1. Cadastre-se como dono e crie o negócio.
+2. Em **Meus Serviços**, cadastre pelo menos um serviço.
+3. Em **Meus Horários**, informe os dias e as horas de atendimento.
+4. Em **Minha Equipe**, adicione um profissional ou você mesmo.
+5. Em outro navegador, cadastre-se como cliente e marque um horário.
 
-✔ Gestão de múltiplos funcionários.
+### E-mails
 
-✔ Controle financeiro integrado.
+Para enviar e-mails pelo Gmail, preencha `MAIL_USERNAME` e `MAIL_PASSWORD` no `.env` com uma [senha de app](https://support.google.com/accounts/answer/185833).
 
-✔ Relatórios de faturamento.
+Para testar sem uma conta, use `APP_DEBUG=1` e deixe `MAIL_PASSWORD` vazio. O último e-mail fica salvo em `agiliza_ultimo_email.html`, na pasta temporária do sistema. Não use `APP_DEBUG=1` em um site publicado.
 
-✔ Dashboard com indicadores em tempo real.
+### Tarefas agendadas (opcional)
 
-✔ Plataforma escalável para diferentes tipos de negócios.
+Os scripts de `Agiliza/jobs` rodam pela linha de comando, uma vez por dia:
 
-✔ Interface simples e intuitiva.
+- `cron_lembrete_retorno.php` convida para voltar os clientes que já estão na época de um novo atendimento
+- `cron_concluir_agendamentos.php` marca como concluídos os horários que já passaram (o site também faz isso enquanto alguém está usando)
 
----
-
-## 📷 Demonstração
-
-Adicione aqui capturas de tela do sistema.
+## Organização das pastas
 
 ```text
-📸 Login
-📸 Dashboard
-📸 Agenda
-📸 Financeiro
-📸 Gestão de Funcionários
-📸 Relatórios
+Agiliza/
+├── cadastro/      Criação de conta
+├── config/        Conexão, sessão, segurança, e-mail e regras de horário
+├── controllers/   Ações: agendar, cancelar, remarcar, avaliar, conversar
+├── jobs/          Tarefas agendadas
+├── public/        Página inicial, CSS, JavaScript e imagens enviadas
+├── src/           PHPMailer
+├── views/         Telas do cliente, do dono e do profissional
+└── database.sql   Estrutura do banco e tipos de negócio
 ```
 
----
+## Próximos passos
 
-## 💡 Futuras Implementações
+- Testes automatizados no repositório
+- Política de privacidade e termos de uso
+- Lembretes por WhatsApp
+- Pagamento online
+- Integração com o Google Agenda
 
-* Notificações automáticas.
-* Lembretes por WhatsApp.
-* Aplicativo mobile.
-* Integração com pagamentos.
-* Relatórios avançados.
-* Integração com Google Agenda.
-* API pública para integrações.
+## Licença
 
----
+O código está público apenas para consulta. O uso é restrito ao autor e a pessoas autorizadas.
 
-## 📄 Licença
-
-Este projeto é privado e seu uso é restrito aos proprietários e clientes autorizados.
-
----
-
-### Desenvolvido por
-
-**Jhonatan** 🚀
+Desenvolvido por [Jhonatan](https://github.com/Jhonatan-Davis).

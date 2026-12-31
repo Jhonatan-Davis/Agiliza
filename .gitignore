@@ -4,9 +4,9 @@
 !.env.example
 Agiliza/config/conexao.local.php
 
-# Bancos locais, dumps e backups
-Agiliza/database.sql
+# Bancos locais, dumps e backups (database.sql tem so a estrutura)
 Agiliza/*.sql
+!Agiliza/database.sql
 Agiliza/*.dump
 Agiliza/*.bak
 *.sqlite
