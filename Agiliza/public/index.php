@@ -1,6 +1,8 @@
 <?php
 session_start();
 require_once __DIR__ . '/../config/bootstrap.php';
+require_once APP_ROOT . '/config/negocio.php';
+require_once APP_ROOT . '/config/confirmacao.php';
 
 // --- 1. Verifica se o usuário é um visitante (sem login) ---
 $visitante = !isset($_SESSION['usuario_id']);
@@ -44,10 +46,10 @@ if (!$visitante) {
         $busca_atual = is_string($_GET['busca'] ?? null) ? trim($_GET['busca']) : '';
         $tipo_atual = isset($_GET['id_tipo']) ? (int)$_GET['id_tipo'] : 0; 
         
-        $sql = "SELECT n.id, n.nome_negocio, n.foto_perfil_url, n.capa_url, n.endereco_texto,
+        $sql = "SELECT n.id, n.nome_negocio, n.foto_perfil_url, n.capa_url, n.endereco_texto, n.verificacao,
                        (SELECT COUNT(*) FROM favoritos f WHERE f.id_negocio = n.id AND f.id_cliente = :id_usuario) as e_favorito
                 FROM negocios n 
-                WHERE n.encerrado_em IS NULL";
+                WHERE " . sql_negocio_na_busca();
         
         $params = [':id_usuario' => $_SESSION['usuario_id']];
 
@@ -109,6 +111,7 @@ if (!$visitante) {
                         <div class="dropdown-content">
                             <a href="<?= BASE_URL ?>/views/cliente/meu_perfil.php">Meu Perfil</a>
                             <a href="<?= BASE_URL ?>/views/cliente/meus_agendamentos.php">Meus Agendamentos</a>
+                            <?php if (usuario_e_admin($pdo)): ?><a href="<?= BASE_URL ?>/views/admin/index.php">Administração</a><?php endif; ?>
                             <div class="dropdown-divider"></div>
                             <a href="<?= BASE_URL ?>/controllers/logout.php" class="logout-link">Sair</a>
                         </div>
@@ -193,6 +196,7 @@ if (!$visitante) {
     <?php else: ?>
 
         <main class="site-container">
+            <?php mostrar_aviso_do_email($pdo); ?>
             <?php foreach ($convites as $convite): ?>
                 <div class="convite-equipe">
                     <p><strong><?= htmlspecialchars($convite['nome_negocio']) ?></strong> convidou você para a equipe. Se aceitar, clientes poderão agendar com você.</p>
@@ -245,6 +249,7 @@ if (!$visitante) {
                             </div>
                             <div class="card-info">
                                 <h3><?php echo htmlspecialchars($negocio['nome_negocio']); ?></h3>
+                                <?= selo_verificado($negocio) ?>
                                 <p style="font-size: 0.9rem; color: #777;"><?php echo htmlspecialchars($negocio['endereco_texto']); ?></p>
                             </div>
                         </a>

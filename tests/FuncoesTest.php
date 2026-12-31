@@ -32,6 +32,45 @@ final class FuncoesTest extends TestCase
         $this->assertSame('', url_externa(null));
     }
 
+    public function testCpfECnpj(): void
+    {
+        foreach (['52998224725', '11144477735'] as $cpf) {
+            $this->assertTrue(cpf_valido($cpf), $cpf);
+        }
+        foreach (['52998224724', '11111111111', '123', "52998224725\n"] as $cpf) {
+            $this->assertFalse(cpf_valido($cpf), $cpf);
+        }
+        // O com letras e o exemplo oficial da Receita Federal
+        foreach (['11222333000181', '19131243000197', '12ABC34501DE35'] as $cnpj) {
+            $this->assertTrue(cnpj_valido($cnpj), $cnpj);
+        }
+        foreach (['11222333000180', '12ABC34501DE34', '00000000000000', '12ABC34501DEAB', ''] as $cnpj) {
+            $this->assertFalse(cnpj_valido($cnpj), $cnpj);
+        }
+        $this->assertSame('12ABC34501DE35', limpar_documento(' 12.abc.345/01de-35 '));
+        $this->assertSame('12.ABC.345/01DE-35', formatar_cnpj('12ABC34501DE35'));
+    }
+
+    public function testTelefone(): void
+    {
+        $this->assertSame('(64) 99999-8888', formatar_telefone('64999998888'));
+        $this->assertSame('(11) 2345-6789', formatar_telefone('(11) 23456-789'));
+        $this->assertSame('(55) 99123-4567', formatar_telefone('+55 55 99123-4567'));
+        foreach (['', '999998888', '(11) 89999-9999', '(20) 99999-8888', '(11) 99999-99999'] as $invalido) {
+            $this->assertNull(formatar_telefone($invalido), $invalido);
+        }
+    }
+
+    public function testNomeCompleto(): void
+    {
+        foreach (["Ana D'Ávila", 'João da Silva', 'Maria-Clara Souza', 'J. Pedro Lima'] as $nome) {
+            $this->assertNull(erro_do_nome($nome), $nome);
+        }
+        foreach (['Ana', '', 'Ana 123', 'Ana <script>', str_repeat('Ana ', 50) . 'Lima'] as $nome) {
+            $this->assertNotNull(erro_do_nome($nome), $nome);
+        }
+    }
+
     #[DataProvider('senhas')]
     public function testRegrasDaSenha(mixed $senha, mixed $confirmacao, bool $aceita): void
     {

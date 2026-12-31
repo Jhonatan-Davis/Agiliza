@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
+require_once APP_ROOT . '/config/negocio.php';
 
 $id_negocio_da_pagina = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
@@ -26,7 +27,8 @@ try {
     $stmt_negocio->execute(['id_negocio' => $id_negocio_da_pagina]);
     $negocio = $stmt_negocio->fetch(PDO::FETCH_ASSOC);
 
-    if (!$negocio) {
+    // Suspenso: so a equipe e a administracao ainda abrem
+    if (!$negocio || ($negocio['suspenso_em'] && !$e_proprietario && !usuario_e_admin($pdo))) {
         die("Negócio não encontrado.");
     }
 
@@ -179,6 +181,7 @@ try {
                 </div>
                 <div class="perfil-details">
                     <h1><?php echo htmlspecialchars($negocio['nome_negocio']); ?></h1>
+                    <?= selo_verificado($negocio) ?>
                     <p><?php echo htmlspecialchars($negocio['endereco_texto']); ?></p>
                     
                     <div class="rating" style="color: #FFC107; margin-top: 0.5rem;">
@@ -288,6 +291,10 @@ try {
                 <?php endif; ?>
             </div>
         </section>
+
+        <?php if (!$e_proprietario): ?>
+            <p class="link-denunciar"><a href="denunciar.php?id=<?= $id_negocio_da_pagina ?>">Denunciar negócio</a></p>
+        <?php endif; ?>
         
     </main>
 

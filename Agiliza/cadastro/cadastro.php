@@ -105,7 +105,9 @@ if (isset($_SESSION['usuario_id'])) {
             <!-- Mensagens de Erro -->
             <?php
                 $erro_cadastro = $_SESSION['erro_cadastro'] ?? null;
-                unset($_SESSION['erro_cadastro']);
+                $dados = $_SESSION['dados_cadastro'] ?? [];
+                unset($_SESSION['erro_cadastro'], $_SESSION['dados_cadastro']);
+                $valor = fn($campo) => htmlspecialchars($dados[$campo] ?? '');
                 
                 if ($erro_cadastro) {
                     echo '<div class="error-message">' . htmlspecialchars($erro_cadastro) . '</div>';
@@ -122,17 +124,17 @@ if (isset($_SESSION['usuario_id'])) {
             
             <div class="form-group">
                 <label for="nome">Nome Completo</label>
-                <input type="text" id="nome" name="nome" placeholder="Seu nome completo" required autocomplete="off">
+                <input type="text" id="nome" name="nome" value="<?= $valor('nome') ?>" maxlength="150" placeholder="Nome e sobrenome" required autocomplete="off">
             </div>
             
             <div class="form-group">
                 <label for="email">E-mail</label>
-                <input type="email" id="email" name="email" placeholder="seu@email.com" required autocomplete="off">
+                <input type="email" id="email" name="email" value="<?= $valor('email') ?>" maxlength="190" placeholder="seu@email.com" required autocomplete="off">
             </div>
             
             <div class="form-group">
                 <label for="telefone">Telefone (com DDD)</label>
-                <input type="text" id="telefone" name="telefone" placeholder="(11) 99999-9999" required autocomplete="off">
+                <input type="tel" id="telefone" name="telefone" value="<?= $valor('telefone') ?>" pattern="\(\d{2}\) \d{4,5}-?\d{3,4}" title="Telefone com DDD" placeholder="(11) 99999-9999" required autocomplete="off">
             </div>
             
             <div class="setup-actions">

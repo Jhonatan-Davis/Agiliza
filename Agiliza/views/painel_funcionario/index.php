@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
+require_once APP_ROOT . '/config/confirmacao.php';
 
 // --- Porteiro ---
 if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'funcionario') {
@@ -99,6 +100,8 @@ try {
             </div>
             
             <p>Olá, <strong><?php echo htmlspecialchars(nome_curto($funcionario['nome'])); ?></strong>! Aqui está um resumo rápido do seu dia.</p>
+
+            <?php mostrar_aviso_do_email($pdo); ?>
 
             <div class="dashboard-grid">
             

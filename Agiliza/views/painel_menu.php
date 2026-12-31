@@ -55,6 +55,9 @@ $menu_base = BASE_URL . ($menu_dono ? '/views/painel_dono/' : '/views/painel_fun
         <?php foreach ($menu + $menu_pessoal as $pagina => [$rotulo, $icone]): ?>
             <a href="<?= $menu_base . $pagina ?>.php" class="<?= $pagina === $menu_atual ? 'active' : '' ?>"><i class="fas <?= $icone ?>"></i> <?= $rotulo ?></a>
         <?php endforeach; ?>
+        <?php if (usuario_e_admin($pdo)): ?>
+            <a href="<?= BASE_URL ?>/views/admin/index.php"><i class="fas fa-shield-alt"></i> Administração</a>
+        <?php endif; ?>
     </div>
     <div class="sidebar-logout">
         <a href="<?= BASE_URL ?>/controllers/logout.php">Sair</a>

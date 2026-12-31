@@ -1,6 +1,8 @@
 <?php
 session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
+require_once APP_ROOT . '/config/negocio.php';
+require_once APP_ROOT . '/config/confirmacao.php';
 
 // --- Porteiro ---
 if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'dono') {
@@ -13,9 +15,10 @@ $id_negocio = $_SESSION['id_negocio'];
 
 try {
     // --- 1. Busca os dados do NEGÓCIO ---
-    $stmt_negocio = $pdo->prepare("SELECT nome_negocio, foto_perfil_url FROM negocios WHERE id = :id_negocio");
+    $stmt_negocio = $pdo->prepare("SELECT nome_negocio, foto_perfil_url, suspenso_em FROM negocios WHERE id = :id_negocio");
     $stmt_negocio->execute(['id_negocio' => $id_negocio]);
     $negocio = $stmt_negocio->fetch(PDO::FETCH_ASSOC);
+    $pendencias = pendencias_do_negocio($pdo, (int)$id_negocio);
 
     
     // --- 3. Busca os "Próximos Clientes" de HOJE ---
@@ -87,6 +90,33 @@ try {
             </div>
             
             <p>Olá, <strong><?php echo htmlspecialchars(nome_curto($_SESSION['usuario_nome'])); ?></strong>! Aqui está o resumo do seu negócio hoje.</p>
+
+            <?php mostrar_aviso_do_email($pdo); ?>
+
+            <?php if ($negocio['suspenso_em']): ?>
+                <div class="aviso-painel aviso-erro">
+                    Seu negócio está suspenso por causa de denúncias: saiu da busca e não recebe novos agendamentos.
+                    <a href="<?= BASE_URL ?>/views/institucional/contato.php">Falar com o Agiliza</a>
+                </div>
+            <?php elseif ($pendencias): ?>
+                <div class="aviso-painel pendencias">
+                    <strong>Seu negócio ainda não aparece na busca. Falta:</strong>
+                    <ul>
+                        <?php foreach ([
+                            'email' => ['Confirmar seu e-mail', null],
+                            'documento' => ['Informar seu CPF ou o CNPJ', 'meu_negocio.php#documento'],
+                            'endereco' => ['Informar o endereço', 'meu_negocio.php'],
+                            'servico' => ['Cadastrar um serviço', 'meus_servicos.php'],
+                            'horario' => ['Definir os horários de atendimento', 'meus_horarios.php'],
+                            'equipe' => ['Adicionar um profissional, ou você mesmo', 'minha_equipe.php'],
+                        ] as $chave => [$texto, $destino]): ?>
+                            <?php if (in_array($chave, $pendencias, true)): ?>
+                                <li><?= $destino ? '<a href="' . $destino . '">' . $texto . '</a>' : $texto ?></li>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </ul>
+                </div>
+            <?php endif; ?>
 
             <?php if ($sem_profissional['total'] > 0): ?>
                 <div class="aviso-painel aviso-erro">

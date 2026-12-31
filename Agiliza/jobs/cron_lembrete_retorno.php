@@ -38,7 +38,7 @@ try {
         JOIN negocios n ON a.id_negocio = n.id
         WHERE 
             a.status = 'concluido' 
-            AND c.excluido_em IS NULL AND n.encerrado_em IS NULL
+            AND c.excluido_em IS NULL AND n.encerrado_em IS NULL AND n.suspenso_em IS NULL
             AND s.frequencia_retorno_dias IS NOT NULL
             AND DATE_ADD(DATE(a.data_hora_inicio), INTERVAL s.frequencia_retorno_dias DAY) = :hoje
             -- Garante que é o ÚLTIMO agendamento desse serviço para esse cliente

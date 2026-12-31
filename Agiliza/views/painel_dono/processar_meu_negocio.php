@@ -2,6 +2,8 @@
 session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 require_once APP_ROOT . '/config/upload.php';
+require_once APP_ROOT . '/config/cadastro.php';
+require_once APP_ROOT . '/config/negocio.php';
 
 // --- Porteiro ---
 if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'dono') {
@@ -12,9 +14,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $id_negocio = $_SESSION['id_negocio'];
     
     // 1. Captura os dados do formulário
-    $nome_negocio = $_POST['nome_negocio'];
-    $endereco_texto = $_POST['endereco_texto'];
-    $ponto_referencia = $_POST['ponto_referencia'];
+    $nome_negocio = texto_enviado('nome_negocio');
+    $endereco_texto = texto_enviado('endereco_texto');
+    $ponto_referencia = texto_enviado('ponto_referencia');
+    if ($erro = erro_do_negocio($nome_negocio, $endereco_texto, $ponto_referencia)) {
+        $_SESSION['erro_negocio'] = $erro;
+        header("Location: meu_negocio.php");
+        exit();
+    }
     
     // [A CORREÇÃO] Captura os novos campos que estavam faltando
     $link_maps = $_POST['link_maps'] ?? null;
@@ -66,7 +73,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // 4. Atualiza o banco de dados com TODOS os campos
     try {
         $stmt = $pdo->prepare(
+            // Com nome novo, o selo volta para a conferencia: senao daria para verificar um nome e usar outro
             "UPDATE negocios SET 
+                verificacao = IF(verificacao = 'verificado' AND nome_negocio <> :nome_atual, 'pendente', verificacao),
                 nome_negocio = :nome,
                 endereco_texto = :endereco,
                 ponto_referencia = :ponto,
@@ -81,6 +90,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         
         $stmt->execute([
             'nome' => $nome_negocio,
+            'nome_atual' => $nome_negocio,
             'endereco' => $endereco_texto,
             'ponto' => $ponto_referencia,
             'link_maps' => $link_maps,    // Passando a variável capturada

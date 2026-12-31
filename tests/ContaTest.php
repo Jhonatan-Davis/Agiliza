@@ -30,9 +30,9 @@ final class ContaTest extends CasoDeTeste
         $this->assertSame('views/negocio/criar_negocio.php', $navegador->pagina);
         $navegador->enviar('controllers/NegocioController.php?action=criar', [
             'nome_negocio' => 'Barbearia Nova', 'id_tipo_negocio' => $this->valor('SELECT MIN(id) FROM tipos_negocio'),
-            'endereco_texto' => 'Rua B, 2'
+            'endereco_texto' => 'Rua B, 2', 'documento' => '529.982.247-25'
         ]);
-        $this->assertSame(200, $navegador->status);
+        $this->assertSame('views/painel_dono/index.php', $navegador->pagina);
         $this->assertSame('dono', $this->valor(
             "SELECT m.funcao FROM negocio_membros m JOIN negocios n ON n.id = m.id_negocio
              JOIN usuarios u ON u.id = m.id_usuario AND u.id = n.id_dono
@@ -43,10 +43,45 @@ final class ContaTest extends CasoDeTeste
     public function testCadastroRecusado(): void
     {
         $antes = $this->valor('SELECT COUNT(*) FROM usuarios');
-        $this->cadastrar(['email' => 'cliente@example.com']);
-        $this->cadastrar(['confirma_senha' => 'Outra123']);
-        $this->cadastrar(['senha' => 'Ab1', 'confirma_senha' => 'Ab1']);
+        foreach ([
+            ['email' => 'CLIENTE@example.com'], ['email' => 'sem-arroba'], ['email' => ['lista']],
+            ['confirma_senha' => 'Outra123'], ['senha' => 'fraca1', 'confirma_senha' => 'fraca1'],
+            ['nome' => 'Sozinho'], ['nome' => '<b>Ana</b> Lima'], ['telefone' => '123'], ['telefone' => '(00) 99999-9999'],
+        ] as $dados) {
+            $resposta = $this->cadastrar($dados);
+            $this->assertStringStartsWith('cadastro/cadastro.php', $resposta->pagina, json_encode($dados));
+            $this->assertStringContainsString('error-message', $resposta->corpo);
+        }
+        $this->assertStringContainsString('value="Ana Só"', $this->cadastrar(['nome' => 'Ana Só', 'telefone' => '1'])->corpo, 'O que foi digitado volta');
         $this->assertSame($antes, $this->valor('SELECT COUNT(*) FROM usuarios'));
+    }
+
+    public function testConfirmacaoDoEmail(): void
+    {
+        $navegador = $this->cadastrar();
+        $this->assertStringContainsString('Confirme seu e-mail', $navegador->corpo);
+        preg_match('/href="([^"]+token=[^"]+)"/', Ambiente::emailPara('nova@example.com'), $link);
+        $confirmado = fn() => $this->valor("SELECT email_confirmado_em FROM usuarios WHERE telefone = '(11) 98888-7777'");
+
+        $visitante = (new Navegador())->abrir($link[1]);
+        $this->assertNull($confirmado(), 'Só abrir o link não confirma');
+        $visitante->enviarFormulario([]);
+        $this->assertNotNull($confirmado());
+        $this->assertStringNotContainsString('Confirme seu e-mail', $navegador->abrir('public/index.php')->corpo);
+        $this->assertStringContainsString('venceu ou já foi usado', (new Navegador())->abrir($link[1])->corpo);
+
+        // Trocar o e-mail exige confirmar de novo
+        $navegador->enviar('controllers/processar_perfil.php', ['nome' => 'Nova Pessoa', 'email' => 'outra@example.com']);
+        $this->assertSame('outra@example.com', $this->valor("SELECT email FROM usuarios WHERE telefone = '(11) 98888-7777'"));
+        $this->assertNull($confirmado());
+    }
+
+    public function testTrocaDeEmailCancelaOLinkAnterior(): void
+    {
+        $navegador = $this->cadastrar();
+        preg_match('/href="([^"]+token=[^"]+)"/', Ambiente::emailPara('nova@example.com'), $link);
+        $navegador->enviar('controllers/processar_perfil.php', ['nome' => 'Nova Pessoa', 'email' => 'vitima@example.com']);
+        $this->assertStringContainsString('venceu ou já foi usado', (new Navegador())->abrir($link[1])->corpo);
     }
 
     public function testCadaPessoaEntraNaSuaTela(): void

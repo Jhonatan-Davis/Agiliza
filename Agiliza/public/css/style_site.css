@@ -3383,3 +3383,111 @@ body.modal-open {
 .botao-excluir:hover {
   background: #8f2a24;
 }
+
+/* ---- Confirmação de e-mail ---- */
+.aviso-email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.5rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--agiliza-brand-soft);
+  border: 1px solid var(--agiliza-brand);
+  border-radius: 8px;
+  color: var(--agiliza-brand-dark);
+}
+.aviso-email > div {
+  flex: 1 1 18rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.aviso-email p {
+  margin: 0;
+}
+.aviso-email button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  background: var(--agiliza-brand);
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.aviso-email button:hover {
+  background: var(--agiliza-brand-dark);
+}
+
+/* ---- Selo e denúncia ---- */
+.selo-verificado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--agiliza-brand);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.link-denunciar {
+  margin: 1.5rem 0;
+  text-align: center;
+  font-size: 0.9rem;
+}
+.link-denunciar a {
+  color: var(--agiliza-muted);
+  text-decoration: underline;
+}
+.motivos {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+.motivos legend {
+  font-weight: 600;
+}
+.form-exclusao .motivos .confirmo {
+  margin: 0.6rem 0;
+}
+.form-exclusao textarea.search-input {
+  height: auto;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  resize: vertical;
+}
+
+/* ---- Administração ---- */
+.admin-item {
+  margin: 1rem 0;
+  padding: 1rem 1.25rem;
+  background: var(--agiliza-surface);
+  border: 1px solid var(--agiliza-border);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.admin-item h3,
+.admin-item h4 {
+  margin: 0 0 0.4rem;
+}
+.admin-comparar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.5rem 1.5rem;
+}
+.admin-botao,
+.admin-recusar {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--agiliza-brand);
+  border-radius: 8px;
+  font-weight: 600;
+}
+.admin-botao {
+  background: var(--agiliza-brand);
+  color: #fff;
+}
+.admin-recusar {
+  border-color: #b3372f;
+  color: #b3372f;
+}

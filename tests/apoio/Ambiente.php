@@ -9,8 +9,8 @@ final class Ambiente
     public static PDO $pdo;
     public static string $url;
     private static string $pasta;
-    /** @var resource */
-    private static $servidor;
+    /** @var resource[] */
+    private static array $servidores = [];
 
     public static function iniciar(): void
     {
@@ -20,6 +20,7 @@ final class Ambiente
         mkdir(self::$pasta);
 
         $porta = self::portaLivre();
+        $porta_cnpj = self::portaLivre();
         self::$url = "http://127.0.0.1:$porta/Agiliza";
         file_put_contents(self::$pasta . '/env', implode("\n", [
             'DB_HOST=' . self::opcao('TESTE_DB_HOST', '127.0.0.1'),
@@ -28,18 +29,27 @@ final class Ambiente
             'DB_PASS=' . self::opcao('TESTE_DB_PASS', ''),
             'APP_URL=' . self::$url,
             'APP_DEBUG=1',    // Avisos do PHP aparecem na pagina, e o teste das paginas falha
+            'APP_KEY=' . str_repeat('chave-de-teste-', 3),
+            'ADMIN_EMAIL=admin@example.com',
+            "CNPJ_API_URL=http://127.0.0.1:$porta_cnpj/",
             'MAIL_PASSWORD=', // Sem senha, nenhum e-mail sai: a mensagem vai para um arquivo
         ]));
 
         putenv('AGILIZA_ENV=' . self::$pasta . '/env');
         $ambiente = ['TMP' => self::$pasta, 'TEMP' => self::$pasta,
             'TMPDIR' => self::$pasta, 'PHP_CLI_SERVER_WORKERS' => '6'] + getenv();
-        self::$servidor = proc_open(
+        self::abrirServidor($porta, ['-t', dirname(__DIR__, 2)], $ambiente);
+        self::abrirServidor($porta_cnpj, [__DIR__ . '/cnpj_falso.php'], $ambiente);
+    }
+
+    private static function abrirServidor(int $porta, array $opcoes, array $ambiente): void
+    {
+        $registro = self::$pasta . "/servidor_$porta.log";
+        self::$servidores[] = proc_open(
             // Entre aspas: o caminho pode ter espacos
             [PHP_BINARY, '-d', 'session.save_path="' . self::$pasta . '"', '-d', 'sys_temp_dir="' . self::$pasta . '"',
-                '-S', "127.0.0.1:$porta", '-t', dirname(__DIR__, 2)],
-            [['file', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null', 'r'],
-                ['file', self::$pasta . '/servidor.log', 'a'], ['file', self::$pasta . '/servidor.log', 'a']],
+                '-S', "127.0.0.1:$porta", ...$opcoes],
+            [['file', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null', 'r'], ['file', $registro, 'a'], ['file', $registro, 'a']],
             $canos, null, $ambiente, ['bypass_shell' => true]
         );
         for ($i = 0; $i < 50; $i++) {
@@ -49,13 +59,15 @@ final class Ambiente
             }
             usleep(100_000);
         }
-        throw new RuntimeException('O servidor de teste não abriu: ' . file_get_contents(self::$pasta . '/servidor.log'));
+        throw new RuntimeException('O servidor de teste não abriu: ' . file_get_contents($registro));
     }
 
     public static function encerrar(): void
     {
-        proc_terminate(self::$servidor, 2); // SIGINT: encerra tambem os processos auxiliares
-        proc_close(self::$servidor);
+        foreach (self::$servidores as $servidor) {
+            proc_terminate($servidor, 2); // SIGINT: encerra tambem os processos auxiliares
+            proc_close($servidor);
+        }
         foreach (glob(self::$pasta . '/*') as $arquivo) {
             @unlink($arquivo);
         }

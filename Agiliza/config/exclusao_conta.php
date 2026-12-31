@@ -95,7 +95,8 @@ function excluir_conta(PDO $pdo, int $id): array
             $rodar(
                 'UPDATE negocios SET encerrado_em = NOW(), endereco_texto = NULL, ponto_referencia = NULL, latitude = NULL,
                         longitude = NULL, foto_perfil_url = NULL, capa_url = NULL, link_maps = NULL,
-                        whatsapp = NULL, instagram = NULL, facebook = NULL
+                        whatsapp = NULL, instagram = NULL, facebook = NULL,
+                        cnpj = NULL, cnpj_dados = NULL, verificacao = NULL, verificacao_em = NULL
                  WHERE id = :negocio',
                 $neg
             );
@@ -145,7 +146,7 @@ function excluir_conta(PDO $pdo, int $id): array
         foreach (['chat_mensagens' => 'id_remetente', 'avaliacoes' => 'id_cliente', 'favoritos' => 'id_cliente',
             'anotacoes_clientes' => 'id_cliente', 'convites_equipe' => 'id_usuario', 'negocio_membros' => 'id_usuario',
             'horarios_bloqueados' => 'id_funcionario', 'portfolio_fotos' => 'id_funcionario',
-            'recuperacoes_senha' => 'id_usuario'] as $tabela => $coluna) {
+            'denuncias' => 'id_usuario', 'recuperacoes_senha' => 'id_usuario'] as $tabela => $coluna) {
             $rodar("DELETE FROM $tabela WHERE $coluna = :id", $eu);
         }
         $rodar('DELETE FROM lista_espera WHERE id_cliente = :id OR id_funcionario = :id2', ['id' => $id, 'id2' => $id]);
@@ -155,7 +156,8 @@ function excluir_conta(PDO $pdo, int $id): array
         // A senha aleatoria impede o login e derruba as outras sessoes (ver acesso.php)
         $rodar(
             "UPDATE usuarios SET nome = 'Conta excluída', email = :email, senha = :senha, telefone = '',
-                    foto_perfil_url = NULL, excluido_em = NOW()
+                    foto_perfil_url = NULL, excluido_em = NOW(),
+                    email_confirmado_em = NULL, email_token_hash = NULL, cpf_hash = NULL, cpf_mascara = NULL
              WHERE id = :id",
             ['email' => "conta-excluida-$id@invalid", 'senha' => password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT), 'id' => $id]
         );

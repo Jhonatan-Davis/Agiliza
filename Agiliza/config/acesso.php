@@ -32,6 +32,22 @@ function atualizar_acesso(PDO $pdo): void
     $_SESSION['id_negocio'] = $acesso['id_negocio'] ?? null;
 }
 
+// Administrador do site: a conta com o ADMIN_EMAIL do .env. So vale depois de confirmar o e-mail,
+// senao bastaria se cadastrar com o endereco de outra pessoa.
+function usuario_e_admin(PDO $pdo): bool
+{
+    static $resposta = null;
+    if (!isset($_SESSION['usuario_id']) || env('ADMIN_EMAIL') === '') {
+        return false;
+    }
+    if ($resposta === null) {
+        $stmt = $pdo->prepare('SELECT 1 FROM usuarios WHERE id = :id AND email = :email AND email_confirmado_em IS NOT NULL');
+        $stmt->execute(['id' => $_SESSION['usuario_id'], 'email' => env('ADMIN_EMAIL')]);
+        $resposta = (bool)$stmt->fetchColumn();
+    }
+    return $resposta;
+}
+
 function marca_da_senha(string $hash): string
 {
     return hash('sha256', $hash);

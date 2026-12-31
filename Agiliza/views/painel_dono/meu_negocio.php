@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
+require_once APP_ROOT . '/config/documento.php';
 
 // --- Porteiro ---
 if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'dono') {
@@ -19,7 +20,7 @@ $id_dono = $_SESSION['usuario_id'];
 
 // --- Busca os dados ATUAIS do negócio ---
 try {
-    $stmt = $pdo->prepare("SELECT * FROM negocios WHERE id = :id_negocio");
+    $stmt = $pdo->prepare("SELECT n.*, u.cpf_mascara FROM negocios n JOIN usuarios u ON u.id = n.id_dono WHERE n.id = :id_negocio");
     $stmt->execute(['id_negocio' => $id_negocio]);
     $negocio = $stmt->fetch(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
@@ -143,6 +144,34 @@ try {
                     </div>
 
                 </form>
+            </div>
+
+            <div class="form-card" id="documento">
+                <h3>CPF ou CNPJ</h3>
+                <p>Um dos dois é necessário para o negócio aparecer na busca. Os clientes não veem o número.</p>
+                <?php if ($negocio['cpf_mascara']): ?>
+                    <p><strong>CPF:</strong> <?= htmlspecialchars($negocio['cpf_mascara']) ?></p>
+                <?php endif; ?>
+                <?php if ($negocio['cnpj']): ?>
+                    <p><strong>CNPJ:</strong> <?= htmlspecialchars(formatar_cnpj($negocio['cnpj'])) ?>.
+                        <?= [
+                            'pendente' => 'Estamos conferindo. Se tudo estiver certo, o selo de negócio verificado aparece no seu perfil.',
+                            'verificado' => 'Conferido: o selo aparece no seu perfil e na busca. Se você mudar o nome do negócio, conferimos de novo.',
+                            'recusado' => 'Não conseguimos confirmar este CNPJ. Confira o número ou informe seu CPF.'
+                        ][$negocio['verificacao']] ?? '' ?></p>
+                <?php else: ?>
+                    <p>Com CNPJ, seu negócio pode ganhar o selo de <strong>negócio verificado</strong>. Quem é MEI já tem um.</p>
+                <?php endif; ?>
+                <form action="processar_verificacao.php" method="POST"><?= csrf_campo() ?>
+                    <div class="form-group">
+                        <label for="campo_documento"><?= $negocio['cnpj'] || $negocio['cpf_mascara'] ? 'Informar outro número' : 'Número do CPF ou CNPJ' ?></label>
+                        <input type="text" id="campo_documento" name="documento" maxlength="18" autocomplete="off" required>
+                    </div>
+                    <button type="submit" class="form-button">Salvar documento</button>
+                </form>
+                <?php if ($negocio['cnpj']): ?>
+                    <p class="link-excluir-conta"><?= botao_post('processar_verificacao.php', ['action' => 'remover'], 'link-remover', 'Apagar o CNPJ', 'Apagar o CNPJ? O negócio perde o selo.', 'Apagar o CNPJ') ?></p>
+                <?php endif; ?>
             </div>
         </main>
     </div>

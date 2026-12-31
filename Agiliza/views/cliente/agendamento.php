@@ -21,7 +21,7 @@ $data_hoje_formatada = date('Y-m-d');
 
 try {
     // Busca dados do negócio (para o título)
-    $stmt_negocio = $pdo->prepare("SELECT nome_negocio FROM negocios WHERE id = :id AND encerrado_em IS NULL");
+    $stmt_negocio = $pdo->prepare("SELECT nome_negocio FROM negocios WHERE id = :id AND encerrado_em IS NULL AND suspenso_em IS NULL");
     $stmt_negocio->execute(['id' => $id_negocio]);
     $negocio = $stmt_negocio->fetch(PDO::FETCH_ASSOC);
 

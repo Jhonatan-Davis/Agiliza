@@ -32,23 +32,44 @@ if ($action === 'criar') {
 		exit('Acesso negado.');
 	}
 
-	if (empty($_POST['id_tipo_negocio'])) {
-		exit("Erro: o tipo de negócio é obrigatório.");
-	}
+	require_once APP_ROOT . '/config/cadastro.php';
+	require_once APP_ROOT . '/config/negocio.php';
+	require_once APP_ROOT . '/config/documento.php';
+	$recusar = function (string $erro): never {
+		$_SESSION['erro_criar_negocio'] = $erro;
+		header('Location: ' . BASE_URL . '/views/negocio/criar_negocio.php');
+		exit();
+	};
 
-	$endereco = trim($_POST['endereco_texto'] ?? '');
+	$nome = texto_enviado('nome_negocio');
+	$referencia = texto_enviado('ponto_referencia');
+	$endereco = texto_enviado('endereco_texto');
 	if ($endereco === '') {
 		$partes_endereco = [
-			trim($_POST['logradouro'] ?? ''),
-			trim($_POST['numero_endereco'] ?? ''),
-			trim($_POST['bairro'] ?? ''),
-			trim($_POST['cidade'] ?? ''),
-			trim($_POST['cep'] ?? '')
+			texto_enviado('logradouro'),
+			texto_enviado('numero_endereco'),
+			texto_enviado('bairro'),
+			texto_enviado('cidade'),
+			texto_enviado('cep')
 		];
 		$endereco = implode(', ', array_filter($partes_endereco));
 	}
 
+	if ($erro = erro_do_negocio($nome, $endereco, $referencia)) {
+		$recusar($erro);
+	}
+
 	try {
+		$stmt = $pdo->prepare('SELECT 1 FROM tipos_negocio WHERE id = :id');
+		$stmt->execute(['id' => (int)($_POST['id_tipo_negocio'] ?? 0)]);
+		if (!$stmt->fetchColumn()) {
+			$recusar('Escolha o tipo do seu negócio.');
+		}
+		$documento = conferir_documento($pdo, (int)$_SESSION['usuario_id'], texto_enviado('documento'));
+		if (isset($documento['erro'])) {
+			$recusar($documento['erro']);
+		}
+
 		$pdo->beginTransaction();
 		$stmt_negocio = $pdo->prepare(
 			'INSERT INTO negocios
@@ -57,10 +78,10 @@ if ($action === 'criar') {
 		);
 		$stmt_negocio->execute([
 			'id_dono' => $_SESSION['usuario_id'],
-			'nome' => $_POST['nome_negocio'] ?? '',
+			'nome' => $nome,
 			'id_tipo' => (int)$_POST['id_tipo_negocio'],
 			'endereco' => $endereco,
-			'ponto' => $_POST['ponto_referencia'] ?? ''
+			'ponto' => $referencia
 		]);
 
 		$stmt_membro = $pdo->prepare(
@@ -72,6 +93,7 @@ if ($action === 'criar') {
 			'id_usuario' => $_SESSION['usuario_id'],
 			'id_negocio' => $novo_negocio_id
 		]);
+		salvar_documento($pdo, (int)$_SESSION['usuario_id'], $novo_negocio_id, $documento);
 		$pdo->commit();
 
 		$_SESSION['funcao'] = 'dono';
@@ -83,8 +105,7 @@ if ($action === 'criar') {
 		if ($pdo->inTransaction()) {
 			$pdo->rollBack();
 		}
-		http_response_code(500);
-		exit('Erro ao criar seu negócio. Tente novamente.');
+		$recusar(erro_ao_salvar_documento($e));
 	}
 }
 

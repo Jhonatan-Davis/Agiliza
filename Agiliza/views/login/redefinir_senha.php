@@ -23,6 +23,9 @@ try {
             if ($usuario) {
                 trocar_senha($pdo, (int)$usuario['id'], $_POST['nova_senha']);
                 // Quem errou a senha varias vezes antes de recuperar ja pode entrar
+                // O link so chega a quem abre este e-mail, entao ele tambem fica confirmado
+                $pdo->prepare('UPDATE usuarios SET email_confirmado_em = COALESCE(email_confirmado_em, NOW()), email_token_hash = NULL WHERE id = :id')
+                    ->execute(['id' => $usuario['id']]);
                 $pdo->prepare('DELETE FROM tentativas_login WHERE email = :email')->execute(['email' => $usuario['email']]);
             }
             $pdo->commit();

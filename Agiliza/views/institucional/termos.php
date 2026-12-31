@@ -25,7 +25,9 @@ require __DIR__ . '/topo.php';
 
         <h2>Regras para negócios</h2>
         <ul>
+            <li>Informe o seu CPF ou o CNPJ do negócio. Usar o documento de outra pessoa não é permitido.</li>
             <li>Mantenha serviços, preços e horários corretos.</li>
+            <li>O selo de negócio verificado mostra que conferimos o CNPJ com o responsável. Ele não é uma garantia sobre a qualidade do serviço.</li>
             <li>Use os dados dos clientes apenas para o atendimento, conforme a <a href="privacidade.php">Política de Privacidade</a>.</li>
             <li>Publique somente fotos que você tem o direito de usar e com a autorização de quem aparece nelas.</li>
         </ul>
@@ -36,7 +38,7 @@ require __DIR__ . '/topo.php';
             <li>Criar agendamentos ou avaliações falsas.</li>
             <li>Tentar acessar contas ou dados de outras pessoas, ou prejudicar o funcionamento do site.</li>
         </ul>
-        <p>Contas que descumprirem estas regras podem ser suspensas ou excluídas.</p>
+        <p>Negócios denunciados podem ser suspensos depois de uma conferência. Contas que descumprirem estas regras podem ser suspensas ou excluídas.</p>
 
         <h2>Disponibilidade</h2>
         <p>Trabalhamos para manter o site no ar, mas ele pode ficar indisponível por manutenção ou falhas. Nada nestes termos reduz os direitos que a lei garante a você.</p>

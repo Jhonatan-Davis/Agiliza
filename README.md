@@ -96,6 +96,18 @@ Para enviar e-mails pelo Gmail, preencha `MAIL_USERNAME` e `MAIL_PASSWORD` no `.
 
 Para testar sem uma conta, use `APP_DEBUG=1` e deixe `MAIL_PASSWORD` vazio. O último e-mail fica salvo em `agiliza_ultimo_email.html`, na pasta temporária do sistema. Não use `APP_DEBUG=1` em um site publicado.
 
+### CPF, CNPJ e administração
+
+Quem cria um negócio informa CPF ou CNPJ. Para aceitar CPF, gere um código e coloque em `APP_KEY` no `.env`:
+
+```bat
+C:\xampp\php\php.exe -r "echo bin2hex(random_bytes(32));"
+```
+
+O CPF não é guardado, só um código feito com essa chave. Por isso, não mude a `APP_KEY` depois.
+
+Em `ADMIN_EMAIL`, coloque o e-mail da conta que administra o site. Depois de confirmar o e-mail, ela ganha a página **Administração**, para conferir CNPJs e denúncias. A consulta do CNPJ usa a [BrasilAPI](https://brasilapi.com.br/).
+
 ### Tarefas agendadas (opcional)
 
 Os scripts de `Agiliza/jobs` rodam pela linha de comando, uma vez por dia:
@@ -105,7 +117,7 @@ Os scripts de `Agiliza/jobs` rodam pela linha de comando, uma vez por dia:
 
 ## Testes
 
-Os testes abrem o site em um servidor temporário e conferem cadastro, login, recuperação de senha, agendamento, permissões, exclusão de conta e todas as telas. Você precisa do [Composer](https://getcomposer.org/) e do MySQL ligado.
+Os testes abrem o site em um servidor temporário e conferem cadastro, confirmação de e-mail, login, recuperação de senha, agendamento, permissões, exclusão de conta, documentos, denúncias e todas as telas. Você precisa do [Composer](https://getcomposer.org/) e do MySQL ligado.
 
 ```bat
 composer install

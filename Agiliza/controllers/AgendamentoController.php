@@ -179,8 +179,8 @@ function processarAgendamento(): never
         $stmt->execute(['id' => $_SESSION['usuario_id']]);
         $cliente = $stmt->fetch(PDO::FETCH_ASSOC);
         $stmt = $pdo->prepare(
-            'SELECT nome_servico, duracao_minutos, preco FROM servicos
-             WHERE id = :id AND id_negocio = :negocio AND ativo = 1'
+            'SELECT s.nome_servico, s.duracao_minutos, s.preco FROM servicos s JOIN negocios n ON n.id = s.id_negocio
+             WHERE s.id = :id AND s.id_negocio = :negocio AND s.ativo = 1 AND n.suspenso_em IS NULL'
         );
         $stmt->execute(['id' => $id_servico, 'negocio' => $id_negocio]);
         $servico = $stmt->fetch(PDO::FETCH_ASSOC);

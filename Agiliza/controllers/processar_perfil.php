@@ -3,6 +3,8 @@ session_start();
 require_once __DIR__ . '/../config/bootstrap.php';
 require_once APP_ROOT . '/config/upload.php';
 require_once APP_ROOT . '/config/senha.php';
+require_once APP_ROOT . '/config/cadastro.php';
+require_once APP_ROOT . '/config/confirmacao.php';
 
 // --- Porteiro ---
 if (!isset($_SESSION['usuario_id']) || $_SERVER["REQUEST_METHOD"] != "POST") {
@@ -58,24 +60,15 @@ try {
         $stmt_current->execute(['id' => $id_usuario]); // [CORREÇÃO] Usando $id_usuario
         $usuario_atual = $stmt_current->fetch(PDO::FETCH_ASSOC);
 
-        $novo_nome = $_POST['nome'];
         $nova_foto_url = $usuario_atual['foto_perfil_url'];
 
-        // 1. [NOVO] Checar se o E-mail já existe (e não é o dele mesmo)
-        // (Esta lógica não estava no script do funcionário)
-        if (isset($_POST['email']) && $_POST['email'] != $usuario_atual['email']) {
-            $novo_email = $_POST['email'];
-            $stmt_email = $pdo->prepare("SELECT COUNT(*) FROM usuarios WHERE email = :email");
-            $stmt_email->execute(['email' => $novo_email]);
-            if ($stmt_email->fetchColumn() > 0) {
-                $_SESSION['erro_perfil'] = "Erro: Este e-mail já está em uso por outra conta.";
-                header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php");
-                exit();
-            }
-        } else {
-            $novo_email = $usuario_atual['email']; // Mantém o email antigo
+        // 1. Confere o nome e o e-mail
+        [$novo_nome, $novo_email, $erro] = conferir_perfil($pdo, $usuario_atual);
+        if ($erro) {
+            $_SESSION['erro_perfil'] = $erro;
+            header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php");
+            exit();
         }
-
 
         // 2. Processa a FOTO DE PERFIL
         $arquivo = salvarImagem('foto_perfil', 'user_' . $id_usuario . '_');
@@ -87,6 +80,8 @@ try {
         $stmt_update = $pdo->prepare(
             "UPDATE usuarios SET 
                 nome = :nome, 
+                email_confirmado_em = IF(email = :email_atual, email_confirmado_em, NULL),
+                email_token_hash = IF(email = :email_atual2, email_token_hash, NULL),
                 email = :email,
                 foto_perfil_url = :foto 
             WHERE id = :id"
@@ -94,19 +89,26 @@ try {
         $stmt_update->execute([
             'nome' => $novo_nome,
             'email' => $novo_email,
+            'email_atual' => $novo_email,
+            'email_atual2' => $novo_email,
             'foto' => $nova_foto_url,
             'id' => $id_usuario // [CORREÇÃO] Usando $id_usuario
         ]);
         
         // 4. Atualiza a SESSÃO
-        if ($novo_email !== $usuario_atual['email']) {
+        $link = null;
+        if ($novo_email !== mb_strtolower($usuario_atual['email'])) {
+            $link = criar_link_de_confirmacao($pdo, (int)$id_usuario);
             cancelar_links_de_senha($pdo, (int)$id_usuario); // Foram enviados para o endereço antigo
         }
         $_SESSION['usuario_nome'] = $novo_nome;
         $_SESSION['usuario_foto'] = $nova_foto_url;
 
         // Sucesso!
-        header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php?sucesso=1");
+        redirecionar_e_continuar(BASE_URL . "/views/cliente/meu_perfil.php?sucesso=1");
+        if ($link) {
+            enviar_link_de_confirmacao($novo_nome, $novo_email, $link);
+        }
         exit();
     }
 

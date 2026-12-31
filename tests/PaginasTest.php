@@ -14,7 +14,7 @@ final class PaginasTest extends CasoDeTeste
         $futuro = $this->agendar('10:00');
         $parametros = [
             'agendamento' => "id_negocio=$this->negocio", 'perfil_negocio' => "id=$this->negocio",
-            'avaliar' => "id=$passado", 'chat' => "id=$futuro", 'alterar_agendamento' => "id=$futuro",
+            'avaliar' => "id=$passado", 'chat' => "id=$futuro", 'alterar_agendamento' => "id=$futuro", 'denunciar' => "id=$this->negocio",
             'detalhe_cliente' => "id=$this->cliente", 'editar_servico' => "id=$this->servico",
         ];
         $navegador = $apelido === null ? new Navegador() : $this->entrar($apelido);

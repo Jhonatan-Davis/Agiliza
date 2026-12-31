@@ -8,15 +8,15 @@ const RECUPERACAO_MAX_IP = 10;   // Pedidos por IP dentro do prazo
 function erro_da_senha(mixed $senha, mixed $confirmacao): ?string
 {
     if (!is_string($senha) || strlen($senha) < 6) {
-        return 'A nova senha deve ter pelo menos 6 caracteres.';
+        return 'A senha deve ter pelo menos 6 caracteres.';
     }
     if (!preg_match('/[A-Z]/', $senha)) {
-        return 'A nova senha deve ter pelo menos 1 letra maiúscula.';
+        return 'A senha deve ter pelo menos 1 letra maiúscula.';
     }
     if (!preg_match('/[0-9]/', $senha)) {
-        return 'A nova senha deve ter pelo menos 1 número.';
+        return 'A senha deve ter pelo menos 1 número.';
     }
-    return $senha === $confirmacao ? null : 'A nova senha e a confirmação não coincidem.';
+    return $senha === $confirmacao ? null : 'A senha e a confirmação não coincidem.';
 }
 
 // Salva a senha nova e cancela os links de recuperacao que ainda valiam.

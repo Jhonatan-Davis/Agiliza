@@ -43,6 +43,11 @@ try {
             <div class="setup-progress-step" data-progress="3"><span class="setup-progress-dot">3</span><small>Localização</small></div>
         </div>
 
+        <?php if (isset($_SESSION['erro_criar_negocio'])): ?>
+            <div class="error-message" role="alert"><?= htmlspecialchars($_SESSION['erro_criar_negocio']) ?></div>
+            <?php unset($_SESSION['erro_criar_negocio']); ?>
+        <?php endif; ?>
+
         <form class="business-setup-form" action="<?= BASE_URL ?>/controllers/NegocioController.php?action=criar" method="POST"><?= csrf_campo() ?>
             <section class="setup-panel active" data-step="1">
                 <span class="setup-panel-kicker">Etapa 1 de 3</span>
@@ -50,7 +55,12 @@ try {
                 <p class="setup-panel-description">Como seus clientes vão encontrar o seu negócio?</p>
                 <div class="form-group">
                     <label for="nome_negocio">Nome do seu negócio</label>
-                    <input type="text" id="nome_negocio" name="nome_negocio" placeholder="Ex: Barbearia do Zé" required>
+                    <input type="text" id="nome_negocio" name="nome_negocio" placeholder="Ex: Barbearia do Zé" maxlength="180" required>
+                </div>
+                <div class="form-group">
+                    <label for="documento">Seu CPF ou o CNPJ do negócio</label>
+                    <input type="text" id="documento" name="documento" maxlength="18" autocomplete="off" placeholder="Se ainda não tem CNPJ, use o CPF" required>
+                    <small class="field-hint">Ajuda a evitar negócios falsos. Os clientes não veem este número.</small>
                 </div>
                 <div class="form-group">
                     <label for="id_categoria">Qual é o nicho do seu negócio?</label>
@@ -222,6 +232,12 @@ try {
             cepInput.value.trim()
         ].filter(Boolean);
         document.getElementById('endereco_texto').value = parts.join(', ');
+    });
+
+    const documentoInput = document.getElementById('documento');
+    documentoInput.addEventListener('input', () => {
+        const tamanho = documentoInput.value.replace(/[^0-9a-z]/gi, '').length;
+        documentoInput.setCustomValidity(tamanho === 11 || tamanho === 14 ? '' : 'Digite os 11 números do CPF ou os 14 caracteres do CNPJ.');
     });
 
     selectCategoria.addEventListener('change', async () => {

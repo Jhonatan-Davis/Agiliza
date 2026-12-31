@@ -37,6 +37,7 @@ if (isset($_SESSION['usuario_id'])) {
                     <div class="dropdown-content">
                         <a href="<?= BASE_URL ?>/views/cliente/meu_perfil.php">Meu Perfil</a>
                         <a href="<?= BASE_URL ?>/views/cliente/meus_agendamentos.php">Meus Agendamentos</a>
+                        <?php if (usuario_e_admin($pdo)): ?><a href="<?= BASE_URL ?>/views/admin/index.php">Administração</a><?php endif; ?>
                         <div class="dropdown-divider"></div>
                         <a href="<?= BASE_URL ?>/controllers/logout.php" class="logout-link">Sair</a>
                     </div>

@@ -39,6 +39,7 @@ abstract class CasoDeTeste extends TestCase
         $this->servico = $this->inserir('servicos', [
             'id_negocio' => $this->negocio, 'nome_servico' => 'Corte', 'preco' => 50, 'duracao_minutos' => 60
         ]);
+        // O negocio comeca completo, entao aparece na busca
         for ($dia = 0; $dia < 7; $dia++) {
             $this->inserir('horarios_funcionamento', [
                 'id_negocio' => $this->negocio, 'dia_semana' => $dia, 'aberto' => (int)($dia > 0),
@@ -69,7 +70,8 @@ abstract class CasoDeTeste extends TestCase
         static $senha = null;
         $senha ??= password_hash(Ambiente::SENHA, PASSWORD_BCRYPT, ['cost' => 4]);
         return $this->inserir('usuarios', [
-            'nome' => $nome, 'email' => "$apelido@example.com", 'senha' => $senha, 'telefone' => '11999990000'
+            'nome' => $nome, 'email' => "$apelido@example.com", 'senha' => $senha, 'telefone' => '(11) 99999-0000',
+            'email_confirmado_em' => date('Y-m-d H:i:s'), 'cpf_hash' => hash('sha256', $apelido), 'cpf_mascara' => '***.000.000-**'
         ]);
     }
 

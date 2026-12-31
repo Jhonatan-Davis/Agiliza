@@ -16,7 +16,12 @@ CREATE TABLE usuarios (
     telefone VARCHAR(30) NULL,
     foto_perfil_url VARCHAR(500) NULL,
     criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    excluido_em DATETIME NULL
+    excluido_em DATETIME NULL,
+    email_confirmado_em DATETIME NULL,
+    email_token_hash CHAR(64) NULL UNIQUE,
+    email_token_em DATETIME NULL,
+    cpf_hash CHAR(64) NULL UNIQUE,
+    cpf_mascara CHAR(14) NULL
 ) ENGINE=InnoDB;
 
 CREATE TABLE categorias_negocio (
@@ -51,6 +56,11 @@ CREATE TABLE negocios (
     facebook VARCHAR(150) NULL,
     criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     encerrado_em DATETIME NULL,
+    suspenso_em DATETIME NULL,
+    cnpj CHAR(14) NULL,
+    cnpj_dados TEXT NULL,
+    verificacao ENUM('pendente', 'verificado', 'recusado') NULL,
+    verificacao_em DATETIME NULL,
     KEY idx_negocio_dono (id_dono),
     KEY idx_negocio_tipo (id_tipo_negocio),
     CONSTRAINT fk_negocio_dono FOREIGN KEY (id_dono)
@@ -228,6 +238,22 @@ CREATE TABLE avaliacoes (
     CONSTRAINT fk_avaliacao_negocio FOREIGN KEY (id_negocio)
         REFERENCES negocios(id) ON DELETE CASCADE,
     CONSTRAINT fk_avaliacao_cliente FOREIGN KEY (id_cliente)
+        REFERENCES usuarios(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE denuncias (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    id_negocio INT UNSIGNED NOT NULL,
+    id_usuario INT UNSIGNED NOT NULL,
+    motivo VARCHAR(20) NOT NULL,
+    detalhes VARCHAR(500) NOT NULL DEFAULT '',
+    criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    resolvida_em DATETIME NULL,
+    UNIQUE KEY uq_denuncia (id_negocio, id_usuario),
+    KEY idx_denuncia_usuario (id_usuario, criado_em),
+    CONSTRAINT fk_denuncia_negocio FOREIGN KEY (id_negocio)
+        REFERENCES negocios(id) ON DELETE CASCADE,
+    CONSTRAINT fk_denuncia_usuario FOREIGN KEY (id_usuario)
         REFERENCES usuarios(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
