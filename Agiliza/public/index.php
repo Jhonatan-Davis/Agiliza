@@ -276,7 +276,7 @@ if (!$visitante) {
             if (notifContainer) {
                 async function checarNotificacoes() {
                     try {
-                        const response = await fetch('buscar_notificacoes_cliente.php');
+                        const response = await fetch('<?= BASE_URL ?>/controllers/buscar_notificacoes_cliente.php');
                         const data = await response.json();
                         if (data.sucesso) {
                             if (data.count > 0) {

@@ -3,29 +3,11 @@
 require_once __DIR__ . '/../config/bootstrap.php';
 
 use PHPMailer\PHPMailer\Exception;
-use PHPMailer\PHPMailer\PHPMailer;
 
-require_once APP_ROOT . '/src/Exception.php';
-require_once APP_ROOT . '/src/PHPMailer.php';
-require_once APP_ROOT . '/src/SMTP.php';
+require_once APP_ROOT . '/config/mail.php';
 
 session_start();
 date_default_timezone_set('America/Sao_Paulo');
-
-function criarMailer(): PHPMailer
-{
-    $mail = new PHPMailer(true);
-    $mail->isSMTP();
-    $mail->Host = 'smtp.gmail.com';
-    $mail->SMTPAuth = true;
-    $mail->Username = 'agilizaagendas@gmail.com';
-    $mail->Password = 'REMOVIDO';
-    $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
-    $mail->Port = 465;
-    $mail->CharSet = 'UTF-8';
-    $mail->setFrom('agilizaagendas@gmail.com', 'Agiliza - Notificações');
-    return $mail;
-}
 
 function responderJson(array $dados): never
 {
@@ -195,6 +177,30 @@ function buscarDadosAgendamento(): never
     }
 }
 
+// Retorna o profissional pedido, ou qualquer funcionário se $id_funcionario for 0,
+// desde que esteja livre no período. Retorna 0 se ninguém estiver.
+function buscarProfissionalLivre(int $id_negocio, int $id_funcionario, DateTime $inicio, DateTime $fim): int
+{
+    global $pdo;
+    $filtro = $id_funcionario ? 'm.id_usuario = ?' : "m.funcao = 'funcionario'";
+    $stmt = $pdo->prepare(
+        "SELECT m.id_usuario FROM negocio_membros m
+         WHERE m.id_negocio = ? AND $filtro
+           AND NOT EXISTS (
+               SELECT 1 FROM agendamentos a
+               WHERE a.id_funcionario = m.id_usuario AND a.status = 'confirmado'
+                 AND a.data_hora_inicio < ? AND a.data_hora_fim > ?)
+           AND NOT EXISTS (
+               SELECT 1 FROM horarios_bloqueados b
+               WHERE b.id_funcionario = m.id_usuario
+                 AND b.data_hora_inicio < ? AND b.data_hora_fim > ?)
+         ORDER BY m.id_usuario LIMIT 1"
+    );
+    $periodo = [$fim->format('Y-m-d H:i:s'), $inicio->format('Y-m-d H:i:s')];
+    $stmt->execute([$id_negocio, ...($id_funcionario ? [$id_funcionario] : []), ...$periodo, ...$periodo]);
+    return (int)$stmt->fetchColumn();
+}
+
 function processarAgendamento(): never
 {
     global $pdo;
@@ -214,23 +220,35 @@ function processarAgendamento(): never
         $stmt = $pdo->prepare('SELECT nome, email FROM usuarios WHERE id = :id');
         $stmt->execute(['id' => $_SESSION['usuario_id']]);
         $cliente = $stmt->fetch(PDO::FETCH_ASSOC);
-        $stmt = $pdo->prepare('SELECT nome_servico, duracao_minutos FROM servicos WHERE id = :id');
-        $stmt->execute(['id' => $id_servico]);
+        $stmt = $pdo->prepare(
+            'SELECT nome_servico, duracao_minutos FROM servicos
+             WHERE id = :id AND id_negocio = :negocio AND ativo = 1'
+        );
+        $stmt->execute(['id' => $id_servico, 'negocio' => $id_negocio]);
         $servico = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$cliente || !$servico) {
             responderJson(['sucesso' => false, 'erro' => 'Cliente ou serviço não encontrado.']);
         }
 
+        $inicioObj = DateTime::createFromFormat('!Y-m-d H:i', $inicio);
+        if (!$inicioObj || $inicioObj->format('Y-m-d H:i') !== $inicio || $inicioObj < new DateTime()) {
+            responderJson(['sucesso' => false, 'erro' => 'Data ou horário inválido.']);
+        }
+        $fimObj = (clone $inicioObj)->modify('+' . (int)$servico['duracao_minutos'] . ' minutes');
+
+        // Trava o negócio para que duas reservas simultâneas sejam verificadas uma de cada vez.
+        $pdo->beginTransaction();
+        $stmt = $pdo->prepare('SELECT id FROM negocios WHERE id = :id FOR UPDATE');
+        $stmt->execute(['id' => $id_negocio]);
+
+        $id_funcionario = buscarProfissionalLivre($id_negocio, $id_funcionario, $inicioObj, $fimObj);
         if (!$id_funcionario) {
-            $stmt = $pdo->prepare('SELECT id_dono FROM negocios WHERE id = :id');
-            $stmt->execute(['id' => $id_negocio]);
-            $id_funcionario = (int)$stmt->fetchColumn();
+            $pdo->rollBack();
+            responderJson(['sucesso' => false, 'erro' => 'Este horário não está mais disponível. Escolha outro.']);
         }
         $stmt = $pdo->prepare('SELECT nome, email FROM usuarios WHERE id = :id');
         $stmt->execute(['id' => $id_funcionario]);
         $funcionario = $stmt->fetch(PDO::FETCH_ASSOC);
-        $inicioObj = new DateTime($inicio);
-        $fimObj = (clone $inicioObj)->modify('+' . (int)$servico['duracao_minutos'] . ' minutes');
 
         $stmt = $pdo->prepare(
             "INSERT INTO agendamentos
@@ -245,9 +263,10 @@ function processarAgendamento(): never
             'inicio' => $inicioObj->format('Y-m-d H:i:s'),
             'fim' => $fimObj->format('Y-m-d H:i:s')
         ]);
+        $pdo->commit();
 
         try {
-            $mail = criarMailer();
+            $mail = criarMailer('Agiliza - Notificações');
             $mail->addAddress($funcionario['email'], $funcionario['nome']);
             $mail->addReplyTo($cliente['email'], $cliente['nome']);
             $mail->isHTML(true);
@@ -264,9 +283,13 @@ function processarAgendamento(): never
                 $inicioObj->format('d/m/Y H:i') . '.</p>';
             $mail->send();
         } catch (Exception $e) {
+            error_log('Agiliza e-mail: ' . $e->getMessage());
         }
         responderJson(['sucesso' => true]);
     } catch (PDOException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         responderJson(['sucesso' => false, 'erro' => 'Erro no banco.']);
     }
 }
@@ -303,7 +326,7 @@ function cancelarAgendamento(): never
         $stmt->execute(['id' => $id]);
 
         try {
-            $mail = criarMailer();
+            $mail = criarMailer('Agiliza - Notificações');
             $mail->addAddress($agendamento['funcionario_email']);
             $mail->isHTML(true);
             $mail->Subject = 'Cancelamento de agendamento';
@@ -315,6 +338,7 @@ function cancelarAgendamento(): never
             $mail->Body = '<p>Seu agendamento de ' . htmlspecialchars($agendamento['nome_servico']) . ' foi cancelado.</p>';
             $mail->send();
         } catch (Exception $e) {
+            error_log('Agiliza e-mail: ' . $e->getMessage());
         }
 
         $stmt = $pdo->prepare(
@@ -332,7 +356,7 @@ function cancelarAgendamento(): never
         $esperando = $stmt->fetchAll(PDO::FETCH_COLUMN);
         if ($esperando) {
             try {
-                $mail = criarMailer();
+                $mail = criarMailer('Agiliza - Notificações');
                 $mail->isHTML(true);
                 $mail->Subject = 'Vaga aberta no Agiliza';
                 $mail->Body = '<p>Uma vaga foi liberada para ' .
@@ -342,6 +366,7 @@ function cancelarAgendamento(): never
                 }
                 $mail->send();
             } catch (Exception $e) {
+                error_log('Agiliza e-mail: ' . $e->getMessage());
             }
         }
 

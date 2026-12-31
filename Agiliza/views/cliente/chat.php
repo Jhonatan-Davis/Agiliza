@@ -144,7 +144,7 @@ try {
     // --- 2. Função para BUSCAR Novas Mensagens (Atualizada) ---
     async function buscarMensagens() {
         try {
-            const response = await fetch(`buscar_mensagens.php?id_agendamento=${idAgendamento}`);
+            const response = await fetch(`<?= BASE_URL ?>/controllers/buscar_mensagens.php?id_agendamento=${idAgendamento}`);
             const mensagens = await response.json();
             
             chatWindow.innerHTML = ''; 

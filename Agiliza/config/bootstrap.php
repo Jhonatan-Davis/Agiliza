@@ -22,4 +22,5 @@ function public_asset_url(string $path): string
 	return str_starts_with($path, '/') ? $path : PUBLIC_URL . '/' . ltrim($path, '/');
 }
 
+require_once APP_ROOT . '/config/env.php';
 require_once APP_ROOT . '/config/conexao.php';

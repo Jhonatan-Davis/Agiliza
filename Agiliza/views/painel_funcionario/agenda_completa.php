@@ -150,6 +150,6 @@ $data_hoje_obj = new DateTime(); // Para checar se o agendamento já passou
             
         </main>
     </div>
-    <?php require '../footer.php'; ?>
+    <?php require APP_ROOT . '/views/cliente/footer.php'; ?>
 </body>
 </html>

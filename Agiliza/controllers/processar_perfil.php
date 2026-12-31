@@ -28,15 +28,15 @@ try {
         // 2. Verifica se a senha atual está correta
         if (!$usuario || !password_verify($senha_atual, $usuario['senha'])) {
             $_SESSION['erro_senha'] = "A sua Senha Atual está incorreta.";
-            header("Location: meu_perfil.php");
+            header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php");
             exit();
         }
 
         // 3. Verifica as regras da nova senha
-        if (strlen($nova_senha) < 6) { $_SESSION['erro_senha'] = "A Nova Senha deve ter pelo menos 6 caracteres."; header("Location: meu_perfil.php"); exit(); }
-        if (!preg_match('/[A-Z]/', $nova_senha)) { $_SESSION['erro_senha'] = "A Nova Senha deve ter pelo menos 1 letra maiúscula."; header("Location: meu_perfil.php"); exit(); }
-        if (!preg_match('/[0-9]/', $nova_senha)) { $_SESSION['erro_senha'] = "A Nova Senha deve ter pelo menos 1 número."; header("Location: meu_perfil.php"); exit(); }
-        if ($nova_senha !== $confirmar_nova_senha) { $_SESSION['erro_senha'] = "A Nova Senha e a Confirmação não coincidem."; header("Location: meu_perfil.php"); exit(); }
+        if (strlen($nova_senha) < 6) { $_SESSION['erro_senha'] = "A Nova Senha deve ter pelo menos 6 caracteres."; header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php"); exit(); }
+        if (!preg_match('/[A-Z]/', $nova_senha)) { $_SESSION['erro_senha'] = "A Nova Senha deve ter pelo menos 1 letra maiúscula."; header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php"); exit(); }
+        if (!preg_match('/[0-9]/', $nova_senha)) { $_SESSION['erro_senha'] = "A Nova Senha deve ter pelo menos 1 número."; header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php"); exit(); }
+        if ($nova_senha !== $confirmar_nova_senha) { $_SESSION['erro_senha'] = "A Nova Senha e a Confirmação não coincidem."; header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php"); exit(); }
 
         // 4. Salva a nova senha
         $nova_senha_hash = password_hash($nova_senha, PASSWORD_DEFAULT);
@@ -44,7 +44,7 @@ try {
         $stmt_update->execute(['senha' => $nova_senha_hash, 'id' => $id_usuario]); // [CORREÇÃO] Usando $id_usuario
 
         $_SESSION['sucesso_senha'] = "Senha alterada com sucesso!";
-        header("Location: meu_perfil.php");
+        header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php");
         exit();
     }
 
@@ -66,7 +66,7 @@ try {
             $stmt_email->execute(['email' => $novo_email]);
             if ($stmt_email->fetchColumn() > 0) {
                 $_SESSION['erro_perfil'] = "Erro: Este e-mail já está em uso por outra conta.";
-                header("Location: meu_perfil.php");
+                header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php");
                 exit();
             }
         } else {
@@ -90,7 +90,7 @@ try {
                 $nova_foto_url = 'uploads/' . $file_name;
             } else {
                 $_SESSION['erro_perfil'] = "Erro ao fazer upload da foto.";
-                header("Location: meu_perfil.php");
+                header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php");
                 exit();
             }
         }
@@ -115,13 +115,13 @@ try {
         $_SESSION['usuario_foto'] = $nova_foto_url;
 
         // Sucesso!
-        header("Location: meu_perfil.php?sucesso=1");
+        header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php?sucesso=1");
         exit();
     }
 
 } catch (PDOException $e) {
     $_SESSION['erro_perfil'] = "Erro no banco de dados: " . $e->getMessage();
-    header("Location: meu_perfil.php");
+    header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php");
     exit();
 }
 ?>

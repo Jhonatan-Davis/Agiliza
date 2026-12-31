@@ -1,9 +1,9 @@
 <?php
 // --- conexao.php ---
-$host = 'localhost'; // ou o host do seu servidor
-$dbname = 'agiliza';
-$user = 'root'; // seu usuário do MySQL
-$pass = ''; // sua senha do MySQL
+$host = env('DB_HOST', 'localhost');
+$dbname = env('DB_NAME', 'agiliza');
+$user = env('DB_USER', 'root');
+$pass = env('DB_PASS', '');
 
 try {
     // A conexão usa PDO - é mais seguro contra SQL Injection

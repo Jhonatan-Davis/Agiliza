@@ -1,0 +1,5 @@
+# Impede acesso pelo navegador ao .env, ao .git e aos dumps do banco
+RedirectMatch 404 "/\.(git|env)"
+<FilesMatch "\.(sql|dump|bak)$">
+    Require all denied
+</FilesMatch>

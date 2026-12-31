@@ -4,12 +4,8 @@ require_once __DIR__ . '/../config/bootstrap.php';
 date_default_timezone_set('America/Sao_Paulo');
 
 // Inclui PHPMailer (para enviar o convite)
-use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
-use PHPMailer\PHPMailer\SMTP;
-require_once APP_ROOT . '/src/Exception.php';
-require_once APP_ROOT . '/src/PHPMailer.php';
-require_once APP_ROOT . '/src/SMTP.php';
+require_once APP_ROOT . '/config/mail.php';
 
 echo "Iniciando análise de retenção...\n";
 
@@ -62,16 +58,7 @@ try {
     echo "Encontrados " . count($clientes_para_avisar) . " clientes para convidar de volta.\n";
 
     // 2. Configura o PHPMailer (apenas uma vez)
-    $mail = new PHPMailer(true);
-    $mail->isSMTP();
-    $mail->Host = 'smtp.gmail.com';
-    $mail->SMTPAuth = true;
-    $mail->Username = 'agilizaagendas@gmail.com'; // SEU EMAIL
-    $mail->Password = 'REMOVIDO';      // SUA SENHA
-    $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
-    $mail->Port = 465;
-    $mail->CharSet = 'UTF-8';
-    $mail->setFrom('agilizaagendas@gmail.com', 'Agiliza - Seu Visual');
+    $mail = criarMailer('Agiliza - Seu Visual');
 
     // 3. Envia os e-mails
     foreach ($clientes_para_avisar as $aviso) {
@@ -80,7 +67,7 @@ try {
             $mail->addAddress($aviso['email_cliente'], $aviso['nome_cliente']);
             
             $primeiro_nome = explode(' ', $aviso['nome_cliente'])[0];
-            $link_agendar = "http://localhost/Agiliza/agendamento.php?id_negocio=" . $aviso['id_negocio'];
+            $link_agendar = env('APP_URL') . '/views/cliente/agendamento.php?id_negocio=' . $aviso['id_negocio'];
             $btn_style = "background-color: #7E57C2; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block; margin-top: 15px;";
 
             $mail->Subject = "Ei $primeiro_nome, hora de renovar o visual?";
@@ -109,5 +96,7 @@ try {
 
 } catch (PDOException $e) {
     echo "ERRO DE BANCO: " . $e->getMessage();
+} catch (Exception $e) {
+    echo "ERRO DE E-MAIL: " . $e->getMessage();
 }
 ?>

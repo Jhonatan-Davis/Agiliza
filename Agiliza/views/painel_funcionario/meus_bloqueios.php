@@ -168,6 +168,6 @@ try {
         "locale": "pt" // Traduz
     });
 </script>
-<?php require '../footer.php'; ?>
+<?php require APP_ROOT . '/views/cliente/footer.php'; ?>
 </body>
 </html>

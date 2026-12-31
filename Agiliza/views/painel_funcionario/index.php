@@ -223,7 +223,7 @@ try {
                     data.mensagens.forEach(msg => {
                         const item = document.createElement('a');
                         item.className = 'notification-item';
-                        item.href = `../chat.php?id=${msg.id_agendamento}`; 
+                        item.href = `<?= BASE_URL ?>/views/cliente/chat.php?id=${msg.id_agendamento}`; 
                         const dataMsg = new Date(msg.data_envio);
                         const hoje = new Date();
                         let dataFormatada = dataMsg.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -268,6 +268,6 @@ try {
         setInterval(verificarNovasNotificacoes, 30000); 
     });
 </script>
-<?php require '../footer.php'; ?>
+<?php require APP_ROOT . '/views/cliente/footer.php'; ?>
 </body>
 </html>

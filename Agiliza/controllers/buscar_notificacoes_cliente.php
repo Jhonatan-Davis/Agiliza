@@ -59,7 +59,7 @@ try {
             'titulo' => 'Nova mensagem de ' . $c['titulo'],
             'texto' => $c['mensagem'],
             'data' => $c['data_envio'],
-            'link' => 'chat.php?id=' . $c['id_agendamento'],
+            'link' => BASE_URL . '/views/cliente/chat.php?id=' . $c['id_agendamento'],
             'tipo' => 'chat'
         ];
     }

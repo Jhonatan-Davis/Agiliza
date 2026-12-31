@@ -36,17 +36,17 @@ try {
 
         // Como 'dono' sempre vem primeiro, esta lógica agora é 100% segura.
         if ($membro['funcao'] == 'dono') {
-            header("Location: painel_dono/index.php");
+            header("Location: " . BASE_URL . "/views/painel_dono/index.php");
             exit();
             
         } else if ($membro['funcao'] == 'funcionario') {
-            header("Location: painel_funcionario/index.php");
+            header("Location: " . BASE_URL . "/views/painel_funcionario/index.php");
             exit();
         }
 
     } else {
         // --- O USUÁRIO É UM CLIENTE ---
-        header("Location: index.php");
+        header("Location: " . PUBLIC_URL . "/index.php");
         exit();
     }
 
