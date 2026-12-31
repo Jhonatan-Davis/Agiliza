@@ -45,3 +45,5 @@ body{min-height:100svh;padding:1rem;background:linear-gradient(145deg,#e5f4f3 0%
 .error-message{background:#c84b4b;color:#fff;padding:.75rem;border-radius:9px;text-align:center;margin-bottom:1rem}
 @keyframes setup-panel-in{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
 @media(max-width:520px){.business-setup{border-radius:16px}.setup-progress-step small{font-size:.62rem}.setup-actions{grid-template-columns:1fr}.setup-back{order:2}.setup-review{padding:1rem}}
+.cadastro-termos{margin:1rem 0 0;color:var(--agiliza-muted);font-size:.85rem;line-height:1.5}
+.cadastro-termos a{color:var(--agiliza-brand)}

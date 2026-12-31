@@ -3298,3 +3298,33 @@ body.modal-open {
   border-radius: 8px;
   color: var(--agiliza-ink);
 }
+
+/* ---- Privacidade, termos e contato ---- */
+.site-container.pagina-texto {
+  max-width: 44rem;
+  color: var(--agiliza-ink);
+  line-height: 1.65;
+}
+.pagina-texto h1 {
+  margin-bottom: 0.5rem;
+  font-size: 2rem;
+}
+.pagina-texto h2 {
+  margin: 2rem 0 0.5rem;
+  color: var(--agiliza-ink);
+  font-size: 1.25rem;
+}
+.pagina-texto ul {
+  padding-left: 1.25rem;
+}
+.pagina-texto li {
+  margin-bottom: 0.4rem;
+}
+.pagina-texto a {
+  color: var(--agiliza-brand);
+  text-decoration: underline;
+}
+.pagina-data {
+  color: var(--agiliza-muted);
+  font-size: 0.9rem;
+}

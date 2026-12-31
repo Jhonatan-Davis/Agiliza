@@ -16,14 +16,14 @@ if (isset($_SESSION['usuario_id'])) {
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <link rel="icon" type="image/png" sizes="64x64" href="<?= PUBLIC_URL ?>/img/agiliza-icon.png">
+    <link rel="icon" type="image/svg+xml" sizes="any" href="<?= PUBLIC_URL ?>/img/agiliza-icon.svg">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Criar Conta - Agiliza</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     
     <!-- NOVO: CSS específico do wizard de cadastro -->
-    <link rel="stylesheet" href="<?= BASE_URL ?>/views/login/style_cadastro.css">
+    <link rel="stylesheet" href="<?= arquivo_url('views/login/style_cadastro.css') ?>">
     
     <style>
         /* Estilo extra para os requisitos de senha - MANTIDO COMPATÍVEL */
@@ -180,6 +180,7 @@ if (isset($_SESSION['usuario_id'])) {
                     <i class="fas fa-check"></i> Finalizar Cadastro
                 </button>
             </div>
+            <p class="cadastro-termos">Ao finalizar, você concorda com os <a href="<?= BASE_URL ?>/views/institucional/termos.php" target="_blank" rel="noopener">Termos de Uso</a> e confirma que leu a <a href="<?= BASE_URL ?>/views/institucional/privacidade.php" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
         </section>
         
     </form>

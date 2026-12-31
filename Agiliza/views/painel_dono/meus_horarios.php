@@ -10,7 +10,7 @@ $erros_horario=[];if($modo_edicao&&isset($_SESSION['horarios_form'])){['horarios
 unset($_SESSION['horarios_form']);
 ?>
 <!DOCTYPE html><html lang="pt-br"><head>
-    <link rel="icon" type="image/png" sizes="64x64" href="<?= PUBLIC_URL ?>/img/agiliza-icon.png"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Meus Horários - Agiliza</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="<?= PUBLIC_URL ?>/img/agiliza-icon.svg"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Meus Horários - Agiliza</title>
 <link rel="stylesheet" href="<?= arquivo_url('views/painel_dono/style_painel.css') ?>">
 <link rel="stylesheet" href="<?= BASE_URL ?>/views/login/style_cadastro.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">

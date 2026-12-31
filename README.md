@@ -119,7 +119,7 @@ Agiliza/
 ## Próximos passos
 
 - Testes automatizados no repositório
-- Política de privacidade e termos de uso
+- Exclusão da conta pelo próprio usuário
 - Lembretes por WhatsApp
 - Pagamento online
 - Integração com o Google Agenda
