@@ -1,0 +1,5 @@
+# Esta pasta serve apenas imagens: nenhum outro arquivo pode ser aberto ou executado
+Require all denied
+<FilesMatch "(?i)^[^.]+\.(jpe?g|png|webp|gif)$">
+    Require all granted
+</FilesMatch>

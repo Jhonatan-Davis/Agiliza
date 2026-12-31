@@ -15,6 +15,12 @@ Agiliza/*.bak
 # Uploads e arquivos gerados
 Agiliza/public/uploads/*
 !Agiliza/public/uploads/.gitkeep
+!Agiliza/public/uploads/.htaccess
+!Agiliza/public/uploads/logo_agiliza.png
+!Agiliza/public/uploads/default_perfil.png
+!Agiliza/public/uploads/default_qualquer.png
+!Agiliza/public/uploads/cliente-selecao.png
+!Agiliza/public/uploads/dono-selecao.png
 
 # Logs e temporarios
 *.log

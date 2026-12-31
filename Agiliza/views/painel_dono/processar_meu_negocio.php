@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
+require_once APP_ROOT . '/config/upload.php';
 
 // --- Porteiro ---
 if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'dono') {
@@ -37,29 +38,24 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $foto_perfil_url = $current_images['foto_perfil_url'];
     $capa_url = $current_images['capa_url'];
 
-    // 3. Processa Foto de Perfil
-    if (isset($_FILES['foto_perfil']) && $_FILES['foto_perfil']['error'] == UPLOAD_ERR_OK) {
-        $upload_dir = APP_ROOT . '/public/uploads/';
-        $file_name = uniqid('perfil_' . $id_negocio . '_') . '.' . strtolower(pathinfo($_FILES['foto_perfil']['name'], PATHINFO_EXTENSION));
-        $target_file = $upload_dir . $file_name;
-
-        if (move_uploaded_file($_FILES['foto_perfil']['tmp_name'], $target_file)) {
-            $foto_perfil_url = PUBLIC_URL . '/uploads/' . $file_name;
+    // 3. Processa Foto de Perfil e Capa
+    try {
+        $arquivo = salvarImagem('foto_perfil', 'perfil_' . $id_negocio . '_');
+        if ($arquivo !== null) {
+            $foto_perfil_url = PUBLIC_URL . '/uploads/' . $arquivo;
         }
+        $arquivo = salvarImagem('capa', 'capa_' . $id_negocio . '_');
+        if ($arquivo !== null) {
+            $capa_url = PUBLIC_URL . '/uploads/' . $arquivo;
+        }
+    } catch (RuntimeException $e) {
+        $_SESSION['erro_negocio'] = $e->getMessage();
+        header("Location: meu_negocio.php");
+        exit();
     }
 
-    // 4. Processa Capa
-    if (isset($_FILES['capa']) && $_FILES['capa']['error'] == UPLOAD_ERR_OK) {
-        $upload_dir = APP_ROOT . '/public/uploads/';
-        $file_name = uniqid('capa_' . $id_negocio . '_') . '.' . strtolower(pathinfo($_FILES['capa']['name'], PATHINFO_EXTENSION));
-        $target_file = $upload_dir . $file_name;
-
-        if (move_uploaded_file($_FILES['capa']['tmp_name'], $target_file)) {
-            $capa_url = PUBLIC_URL . '/uploads/' . $file_name;
-        }
-    }
     
-    // 5. Atualiza o banco de dados com TODOS os campos
+    // 4. Atualiza o banco de dados com TODOS os campos
     try {
         $stmt = $pdo->prepare(
             "UPDATE negocios SET 

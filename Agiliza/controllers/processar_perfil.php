@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/../config/bootstrap.php';
+require_once APP_ROOT . '/config/upload.php';
 
 // --- Porteiro ---
 if (!isset($_SESSION['usuario_id']) || $_SERVER["REQUEST_METHOD"] != "POST") {
@@ -75,24 +76,9 @@ try {
 
 
         // 2. Processa a FOTO DE PERFIL
-        if (isset($_FILES['foto_perfil']) && $_FILES['foto_perfil']['error'] == UPLOAD_ERR_OK) {
-            $upload_dir = APP_ROOT . '/public/uploads/';
-
-            if (!is_dir($upload_dir)) {
-                mkdir($upload_dir, 0755, true);
-            }
-            
-            // [CORREÇÃO] Usando $id_usuario para o nome do arquivo
-            $file_name = uniqid('user_' . $id_usuario . '_') . '.' . strtolower(pathinfo($_FILES['foto_perfil']['name'], PATHINFO_EXTENSION));
-            $target_file = $upload_dir . $file_name;
-
-            if (move_uploaded_file($_FILES['foto_perfil']['tmp_name'], $target_file)) {
-                $nova_foto_url = 'uploads/' . $file_name;
-            } else {
-                $_SESSION['erro_perfil'] = "Erro ao fazer upload da foto.";
-                header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php");
-                exit();
-            }
+        $arquivo = salvarImagem('foto_perfil', 'user_' . $id_usuario . '_');
+        if ($arquivo !== null) {
+            $nova_foto_url = 'uploads/' . $arquivo;
         }
 
         // 3. Atualiza o banco
@@ -119,8 +105,9 @@ try {
         exit();
     }
 
-} catch (PDOException $e) {
-    $_SESSION['erro_perfil'] = "Erro no banco de dados: " . $e->getMessage();
+} catch (RuntimeException $e) {
+    // PDOException também é RuntimeException, então separa o erro de banco do erro de imagem.
+    $_SESSION['erro_perfil'] = ($e instanceof PDOException ? "Erro no banco de dados: " : "") . $e->getMessage();
     header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php");
     exit();
 }

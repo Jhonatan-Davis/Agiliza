@@ -3,6 +3,7 @@ if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
+require_once APP_ROOT . '/config/upload.php';
 
 // --- Porteiro ---
 if (!isset($_SESSION['usuario_id'])) {
@@ -20,23 +21,16 @@ $action = $_REQUEST['action'] ?? null;
 // --- AÇÃO 1: ADICIONAR FOTO ---
 if ($action == 'add' && $_SERVER["REQUEST_METHOD"] == "POST") {
     
-    if (!isset($_FILES['foto_portfolio']) || $_FILES['foto_portfolio']['error'] != UPLOAD_ERR_OK) {
-        header("Location: $pagina_retorno?erro=Nenhuma foto foi enviada.");
-        exit();
-    }
-    
     $legenda = $_POST['legenda'] ?? 'Trabalho';
     $destaque = isset($_POST['destaque_popup']) ? 1 : 0;
 
     try {
-        $upload_dir = APP_ROOT . '/public/uploads/';
-        $file_name = uniqid('func_' . $id_funcionario . '_') . '.' . strtolower(pathinfo($_FILES['foto_portfolio']['name'], PATHINFO_EXTENSION));
-        $target_file = $upload_dir . $file_name;
-        $url_relativa = PUBLIC_URL . '/uploads/' . $file_name;
-
-        if (!move_uploaded_file($_FILES['foto_portfolio']['tmp_name'], $target_file)) {
-            throw new Exception("Erro ao mover o arquivo. Verifique as permissões da pasta 'uploads'.");
+        $arquivo = salvarImagem('foto_portfolio', 'func_' . $id_funcionario . '_');
+        if ($arquivo === null) {
+            throw new RuntimeException('Nenhuma foto foi enviada.');
         }
+        $url_relativa = PUBLIC_URL . '/uploads/' . $arquivo;
+
         
         $stmt = $pdo->prepare(
             "INSERT INTO portfolio_fotos (id_funcionario, id_negocio, url_imagem, legenda, destaque_popup)
