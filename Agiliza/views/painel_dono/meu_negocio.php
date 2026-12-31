@@ -29,7 +29,7 @@ try {
     $stmt->execute(['id_negocio' => $id_negocio]);
     $negocio = $stmt->fetch(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    die("Erro ao buscar negócio: " . $e->getMessage());
+    die("Erro ao buscar negócio: " . mensagem_erro($e));
 }
 ?>
 <!DOCTYPE html>

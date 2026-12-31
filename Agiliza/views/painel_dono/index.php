@@ -50,7 +50,7 @@ try {
     $proximos_clientes = $stmt_ag->fetchAll(PDO::FETCH_ASSOC);
 
 } catch (PDOException $e) {
-    die("Erro ao carregar dashboard: " . $e->getMessage());
+    die("Erro ao carregar dashboard: " . mensagem_erro($e));
 }
 ?>
 <!DOCTYPE html>
@@ -176,6 +176,7 @@ try {
         </main>
     </div>
 
+<script src="<?= PUBLIC_URL ?>/js/texto.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         // --- Gráfico ---
@@ -232,16 +233,12 @@ try {
                     data.mensagens.forEach(msg => {
                         const item = document.createElement('a');
                         item.className = 'notification-item';
-                        // Dono não clica para ir ao chat (regra geral), a menos que queira ver detalhes
-                        // Aqui mantemos sem link, ou você pode redirecionar se quiser.
-                        item.href = "#"; 
-                        item.onclick = (e) => e.preventDefault();
-                        item.style.cursor = 'default';
+                        item.href = `<?= BASE_URL ?>/views/cliente/chat.php?id=${msg.id_agendamento}`;
 
                         const dataMsg = new Date(msg.data_envio);
                         let dataFormatada = dataMsg.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
-                        item.innerHTML = `<div><strong>${msg.remetente_nome}</strong><small style="float: right;">${dataFormatada}</small></div><p>Serviço: ${msg.nome_servico}</p><p>"${msg.mensagem}"</p>`;
+                        item.innerHTML = `<div><strong>${escaparHtml(msg.remetente_nome)}</strong><small style="float: right;">${dataFormatada}</small></div><p>Serviço: ${escaparHtml(msg.nome_servico)}</p><p>"${escaparHtml(msg.mensagem)}"</p>`;
                         notificationList.appendChild(item);
                     });
                 } else if (data.sucesso && data.count === 0) {

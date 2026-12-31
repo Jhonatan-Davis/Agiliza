@@ -22,6 +22,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $instagram = $_POST['instagram'] ?? null;
     $facebook = $_POST['facebook'] ?? null;
 
+    foreach (['Google Maps' => $link_maps, 'Instagram' => $instagram, 'Facebook' => $facebook] as $campo => $link) {
+        if (trim((string)$link) !== '' && url_externa($link) === '') {
+            $_SESSION['erro_negocio'] = "O link do $campo não é válido. Cole o endereço completo, começando com https://";
+            header("Location: meu_negocio.php");
+            exit();
+        }
+    }
+
     // --- LÓGICA DE UPLOAD (Mantida) ---
 
     // 2. Puxa os dados atuais para manter as imagens se não forem trocadas
@@ -30,7 +38,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $stmt_current->execute(['id_negocio' => $id_negocio]);
         $current_images = $stmt_current->fetch(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
-        $_SESSION['erro_negocio'] = "Erro ao ler dados: " . $e->getMessage();
+        $_SESSION['erro_negocio'] = "Erro ao ler dados: " . mensagem_erro($e);
         header("Location: meu_negocio.php");
         exit();
     }
@@ -49,7 +57,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $capa_url = PUBLIC_URL . '/uploads/' . $arquivo;
         }
     } catch (RuntimeException $e) {
-        $_SESSION['erro_negocio'] = $e->getMessage();
+        $_SESSION['erro_negocio'] = mensagem_erro($e);
         header("Location: meu_negocio.php");
         exit();
     }
@@ -89,7 +97,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         exit();
 
     } catch (PDOException $e) {
-        $_SESSION['erro_negocio'] = "Erro ao salvar: " . $e->getMessage();
+        $_SESSION['erro_negocio'] = "Erro ao salvar: " . mensagem_erro($e);
         header("Location: meu_negocio.php");
         exit();
     }

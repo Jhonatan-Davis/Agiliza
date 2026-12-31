@@ -38,7 +38,7 @@ try {
         die("Serviço não encontrado ou acesso negado.");
     }
 } catch (PDOException $e) {
-    die("Erro ao buscar serviço: " . $e->getMessage());
+    die("Erro ao buscar serviço: " . mensagem_erro($e));
 }
 ?>
 <!DOCTYPE html>

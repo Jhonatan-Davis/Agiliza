@@ -74,6 +74,6 @@ try {
          die("Erro: Você já cadastrou um feriado para esta data. <br>
               <a href='meus_horarios.php'>Voltar</a>");
     }
-    die("Ocorreu um erro: " . $e->getMessage());
+    die("Ocorreu um erro: " . mensagem_erro($e));
 }
 ?>

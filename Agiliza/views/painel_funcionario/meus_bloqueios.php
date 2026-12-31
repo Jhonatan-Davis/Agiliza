@@ -23,7 +23,7 @@ try {
     $bloqueios = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 } catch (PDOException $e) {
-    die("Erro ao buscar bloqueios: " . $e->getMessage());
+    die("Erro ao buscar bloqueios: " . mensagem_erro($e));
 }
 ?>
 <!DOCTYPE html>

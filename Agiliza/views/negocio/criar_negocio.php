@@ -13,7 +13,7 @@ try {
     $stmt_cat = $pdo->query("SELECT * FROM categorias_negocio ORDER BY nome_categoria ASC");
     $categorias = $stmt_cat->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    die("Erro ao carregar categorias: " . $e->getMessage());
+    die("Erro ao carregar categorias: " . mensagem_erro($e));
 }
 ?>
 

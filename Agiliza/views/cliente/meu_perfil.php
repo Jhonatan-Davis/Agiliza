@@ -21,7 +21,7 @@ try {
     $_SESSION['usuario_foto'] = $usuario['foto_perfil_url'];
 
 } catch (PDOException $e) {
-    die("Erro ao buscar dados do usuário: " . $e->getMessage());
+    die("Erro ao buscar dados do usuário: " . mensagem_erro($e));
 }
 
 // Pega informações do "Dispositivo Conectado"

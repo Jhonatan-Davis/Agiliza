@@ -1,4 +1,9 @@
 <?php
+if (PHP_SAPI !== 'cli') { // Só o agendador do servidor pode rodar
+    http_response_code(404);
+    exit;
+}
+
 // Este script é o nosso "robô"
 // Ele deve ser chamado automaticamente pelo servidor (Cron Job)
 

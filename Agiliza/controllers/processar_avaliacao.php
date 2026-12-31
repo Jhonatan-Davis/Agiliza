@@ -46,6 +46,6 @@ try {
     if ($e->getCode() == 23000) {
         die("Você já avaliou este serviço.");
     }
-    die("Erro ao salvar avaliação: " . $e->getMessage());
+    die("Erro ao salvar avaliação: " . mensagem_erro($e));
 }
 ?>

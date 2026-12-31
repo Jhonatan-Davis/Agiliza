@@ -46,7 +46,7 @@ try {
     $foto_outro = $eu_sou_cliente ? $agendamento['func_foto'] : $agendamento['cliente_foto'];
 
 } catch (PDOException $e) {
-    die("Erro ao carregar chat: " . $e->getMessage());
+    die("Erro ao carregar chat: " . mensagem_erro($e));
 }
 ?>
 <!DOCTYPE html>
@@ -148,7 +148,7 @@ try {
             chatWindow.innerHTML = ''; 
 
             if (mensagens.erro) {
-                chatWindow.innerHTML = `<p style="color:red;">${mensagens.erro}</p>`;
+                chatWindow.textContent = mensagens.erro;
                 return;
             }
 

@@ -29,6 +29,14 @@ try {
     $stmt_equipe->execute(['id_negocio' => $id_negocio]);
     $equipe = $stmt_equipe->fetchAll(PDO::FETCH_ASSOC);
 
+    // Convites que ainda não foram aceitos. Mostra só o e-mail que o próprio dono digitou.
+    $stmt_convites = $pdo->prepare(
+        "SELECT u.id, u.email FROM convites_equipe c JOIN usuarios u ON u.id = c.id_usuario
+         WHERE c.id_negocio = :id_negocio ORDER BY c.criado_em"
+    );
+    $stmt_convites->execute(['id_negocio' => $id_negocio]);
+    $convites = $stmt_convites->fetchAll(PDO::FETCH_ASSOC);
+
     // 2. Verifica se o Dono JÁ ESTÁ na lista de funcionários
     $dono_ja_e_funcionario = false;
     foreach ($equipe as $membro) {
@@ -39,7 +47,7 @@ try {
     }
 
 } catch (PDOException $e) {
-    die("Erro ao buscar equipe: " . $e->getMessage());
+    die("Erro ao buscar equipe: " . mensagem_erro($e));
 }
 ?>
 <!DOCTYPE html>
@@ -91,6 +99,13 @@ try {
             <h2>Gerenciar Equipe</h2>
             
             <?php
+                $avisos = ['1' => 'Funcionário adicionado à equipe.', 'convite' => 'Esta pessoa já tem conta no Agiliza. Enviamos um convite, que aparece na tela inicial do site quando ela entrar.'];
+                if (is_string($_GET['sucesso'] ?? null) && isset($avisos[$_GET['sucesso']])) {
+                    echo '<div class="error-message" style="background-color: #4CAF50;">' . $avisos[$_GET['sucesso']] . '</div>';
+                }
+                if (isset($_GET['removido'])) {
+                    echo '<div class="error-message auto-dismiss-message" style="background-color: #4CAF50;">Removido da equipe.</div>';
+                }
                 if (isset($_GET['sucesso']) && $_GET['sucesso'] == 'dono_adicionado') {
                     echo '<div class="error-message auto-dismiss-message" style="background-color: #4CAF50;">Você foi adicionado à lista de funcionários com sucesso!</div>';
                 }
@@ -156,6 +171,15 @@ try {
                                     <?= botao_post('processar_remover_funcionario.php', ['id' => $membro['id']], 'icon-delete', '<i class="fas fa-trash-alt"></i>', 'Tem certeza?', 'Remover Funcionário') ?>
                                 <?php endif; ?>
                                 
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    <?php foreach ($convites as $convite): ?>
+                        <tr>
+                            <td><em>Convite aguardando resposta</em></td>
+                            <td><?php echo htmlspecialchars($convite['email']); ?></td>
+                            <td class="actions-cell">
+                                <?= botao_post('processar_remover_funcionario.php', ['id' => $convite['id']], 'icon-delete', '<i class="fas fa-trash-alt"></i>', 'Cancelar este convite?', 'Cancelar convite') ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>

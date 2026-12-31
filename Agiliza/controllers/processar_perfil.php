@@ -107,7 +107,7 @@ try {
 
 } catch (RuntimeException $e) {
     // PDOException também é RuntimeException, então separa o erro de banco do erro de imagem.
-    $_SESSION['erro_perfil'] = ($e instanceof PDOException ? "Erro no banco de dados: " : "") . $e->getMessage();
+    $_SESSION['erro_perfil'] = mensagem_erro($e);
     header("Location: " . BASE_URL . "/views/cliente/meu_perfil.php");
     exit();
 }

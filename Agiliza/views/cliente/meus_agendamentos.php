@@ -75,7 +75,7 @@ try {
     }
 
 } catch (PDOException $e) {
-    die("Erro ao buscar dados: " . $e->getMessage());
+    die("Erro ao buscar dados: " . mensagem_erro($e));
 }
 ?>
 <!DOCTYPE html>

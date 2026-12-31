@@ -25,6 +25,6 @@ try {
     header("Location: financeiro.php?sucesso=1");
 
 } catch (Exception $e) {
-    die("Erro: " . $e->getMessage());
+    die("Erro: " . mensagem_erro($e));
 }
 ?>

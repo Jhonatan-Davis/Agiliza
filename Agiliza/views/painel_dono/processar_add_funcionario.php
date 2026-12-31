@@ -7,72 +7,70 @@ if (!isset($_SESSION['usuario_id']) || $_SESSION['funcao'] != 'dono') {
     die("Acesso negado.");
 }
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    
-    $id_negocio = $_SESSION['id_negocio'];
-    $nome = $_POST['nome'];
-    $email = $_POST['email'];
-    $senha = $_POST['senha'];
-
-    // 1. Validar senha (mínimo 6 chars)
-    if (strlen($senha) < 6) {
-        die("Erro: A senha deve ter pelo menos 6 caracteres.");
-    }
-
-    // 2. Criptografar a senha
-    $senha_hash = password_hash($senha, PASSWORD_DEFAULT);
-
-    // 3. Iniciar Transação (Vamos inserir em 2 tabelas)
-    try {
-        $pdo->beginTransaction();
-
-        // 3a. Verificar se o e-mail JÁ EXISTE
-        $stmt_check = $pdo->prepare("SELECT id FROM usuarios WHERE email = :email");
-        $stmt_check->execute(['email' => $email]);
-        $usuario_existente = $stmt_check->fetch();
-
-        $id_novo_usuario = null;
-
-        if ($usuario_existente) {
-            // O usuário já existe (ex: ele era cliente).
-            // Vamos apenas "promovê-lo" a funcionário DESTE negócio.
-            $id_novo_usuario = $usuario_existente['id'];
-        } else {
-            // O usuário não existe. Vamos criar.
-            $stmt_user = $pdo->prepare(
-                "INSERT INTO usuarios (nome, email, senha, telefone) 
-                 VALUES (:nome, :email, :senha, NULL)"
-            );
-            $stmt_user->execute([
-                'nome' => $nome,
-                'email' => $email,
-                'senha' => $senha_hash
-            ]);
-            $id_novo_usuario = $pdo->lastInsertId();
-        }
-
-        // 3b. Ligar este usuário ao negócio como "funcionário"
-        $stmt_membro = $pdo->prepare(
-            "INSERT INTO negocio_membros (id_usuario, id_negocio, funcao)
-             VALUES (:id_usuario, :id_negocio, 'funcionario')"
-        );
-        $stmt_membro->execute([
-            'id_usuario' => $id_novo_usuario,
-            'id_negocio' => $id_negocio
-        ]);
-
-        // 4. Sucesso!
-        $pdo->commit();
-        header("Location: minha_equipe.php?sucesso=1");
-        exit();
-
-    } catch (PDOException $e) {
-        $pdo->rollBack();
-        // Erro 23000 (Integrity constraint) = usuário já é membro
-        if ($e->getCode() == 23000) {
-            die("Erro: Este usuário já faz parte da sua equipe ou de outra.");
-        }
-        die("Erro ao adicionar funcionário: " . $e->getMessage());
-    }
+if ($_SERVER["REQUEST_METHOD"] != "POST") {
+    header("Location: minha_equipe.php");
+    exit();
 }
-?>
+
+function voltar(string $parametro): never
+{
+    header("Location: minha_equipe.php?" . $parametro);
+    exit();
+}
+
+$id_negocio = $_SESSION['id_negocio'];
+$nome = trim($_POST['nome'] ?? '');
+$email = trim($_POST['email'] ?? '');
+$senha = $_POST['senha'] ?? '';
+
+if ($nome === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    voltar('erro=' . urlencode('Preencha o nome e um e-mail válido.'));
+}
+
+try {
+    $stmt = $pdo->prepare("SELECT id FROM usuarios WHERE email = :email");
+    $stmt->execute(['email' => $email]);
+    $id_existente = $stmt->fetchColumn();
+
+    if ($id_existente) {
+        if ($id_existente == $_SESSION['usuario_id']) {
+            voltar('erro=' . urlencode('Para atender clientes, use o botão "Sim, me adicionar à lista".'));
+        }
+
+        $stmt = $pdo->prepare(
+            "SELECT 1 FROM negocio_membros
+             WHERE id_usuario = :id_usuario AND id_negocio = :id_negocio AND funcao = 'funcionario'"
+        );
+        $stmt->execute(['id_usuario' => $id_existente, 'id_negocio' => $id_negocio]);
+        if ($stmt->fetchColumn()) {
+            voltar('erro=' . urlencode('Esta pessoa já faz parte da sua equipe.'));
+        }
+
+        // A conta é de outra pessoa: ela só entra na equipe se aceitar o convite.
+        $stmt = $pdo->prepare(
+            "INSERT IGNORE INTO convites_equipe (id_usuario, id_negocio) VALUES (:id_usuario, :id_negocio)"
+        );
+        $stmt->execute(['id_usuario' => $id_existente, 'id_negocio' => $id_negocio]);
+        voltar('sucesso=convite');
+    }
+
+    if (strlen($senha) < 6) {
+        voltar('erro=' . urlencode('A senha deve ter pelo menos 6 caracteres.'));
+    }
+
+    // Conta nova: criada pelo dono, já ligada ao negócio.
+    $pdo->beginTransaction();
+    $stmt = $pdo->prepare("INSERT INTO usuarios (nome, email, senha) VALUES (:nome, :email, :senha)");
+    $stmt->execute(['nome' => $nome, 'email' => $email, 'senha' => password_hash($senha, PASSWORD_DEFAULT)]);
+    $stmt = $pdo->prepare(
+        "INSERT INTO negocio_membros (id_usuario, id_negocio, funcao) VALUES (:id_usuario, :id_negocio, 'funcionario')"
+    );
+    $stmt->execute(['id_usuario' => $pdo->lastInsertId(), 'id_negocio' => $id_negocio]);
+    $pdo->commit();
+    voltar('sucesso=1');
+} catch (PDOException $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    voltar('erro=' . urlencode(mensagem_erro($e)));
+}

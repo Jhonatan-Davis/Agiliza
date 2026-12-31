@@ -26,7 +26,7 @@ try {
          JOIN negocios n ON a.id_negocio = n.id
          WHERE a.id_cliente = :id_cliente
            AND cm.id_remetente != :id_cliente -- Mensagem que não fui eu que mandei
-           AND cm.status = 'sent' -- Não lida
+           AND cm.status = 'unread' -- Não lida
          ORDER BY cm.data_envio DESC"
     );
     $stmt_chat->execute(['id_cliente' => $id_cliente]);
@@ -99,6 +99,6 @@ try {
     ]);
 
 } catch (PDOException $e) {
-    echo json_encode(['sucesso' => false, 'erro' => $e->getMessage()]);
+    echo json_encode(['sucesso' => false, 'erro' => mensagem_erro($e)]);
 }
 ?>

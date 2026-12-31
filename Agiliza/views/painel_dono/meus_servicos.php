@@ -28,7 +28,7 @@ try {
     $servicos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 } catch (PDOException $e) {
-    die("Erro ao buscar serviços: " . $e->getMessage());
+    die("Erro ao buscar serviços: " . mensagem_erro($e));
 }
 ?>
 <!DOCTYPE html>

@@ -71,7 +71,7 @@ try {
     exit();
 
 } catch (Exception $e) {
-    header("Location: meus_bloqueios.php?erro=" . urlencode($e->getMessage()));
+    header("Location: meus_bloqueios.php?erro=" . urlencode(mensagem_erro($e)));
     exit();
 }
 ?>

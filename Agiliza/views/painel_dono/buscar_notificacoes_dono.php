@@ -13,9 +13,8 @@ $id_negocio = $_SESSION['id_negocio'];
 
 try {
     // A consulta SQL do DONO:
-    // Pega todas as mensagens não lidas ('sent')
-    // Onde o remetente NÃO é o dono (ou seja, msgs de clientes OU funcionários)
-    // E que sejam deste negócio.
+    // Mensagens não lidas dos agendamentos que o próprio dono atende.
+    // As conversas dos funcionários com os clientes são privadas.
     $stmt = $pdo->prepare(
         "SELECT 
             cm.id_agendamento,
@@ -28,8 +27,9 @@ try {
          JOIN usuarios u_remetente ON cm.id_remetente = u_remetente.id
          JOIN servicos s ON a.id_servico = s.id
          WHERE a.id_negocio = :id_negocio
-           AND cm.status = 'sent' 
-           AND cm.id_remetente != :id_dono -- Mensagens que o Dono não enviou
+           AND cm.status = 'unread'
+           AND a.id_funcionario = :id_dono
+           AND cm.id_remetente != :id_dono
          ORDER BY cm.data_envio DESC
          LIMIT 10"
     );
@@ -51,7 +51,7 @@ try {
     ]);
 
 } catch (PDOException $e) {
-    echo json_encode(['sucesso' => false, 'erro' => $e->getMessage()]);
+    echo json_encode(['sucesso' => false, 'erro' => mensagem_erro($e)]);
     exit();
 }
 ?>

@@ -42,6 +42,6 @@ try {
     echo json_encode(['sucesso' => true]);
 
 } catch (PDOException $e) {
-    echo json_encode(['sucesso' => false, 'erro' => $e->getMessage()]);
+    echo json_encode(['sucesso' => false, 'erro' => mensagem_erro($e)]);
 }
 ?>

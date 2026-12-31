@@ -98,6 +98,6 @@ try {
               <a href='meus_servicos.php'>Voltar</a>");
     }
     
-    die("Ocorreu um erro: " . $e->getMessage());
+    die("Ocorreu um erro: " . mensagem_erro($e));
 }
 ?>

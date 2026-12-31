@@ -41,6 +41,6 @@ try {
     echo json_encode(['sucesso' => true, 'mensagem' => 'Pronto! Avisaremos você.']);
 
 } catch (Exception $e) {
-    echo json_encode(['sucesso' => false, 'erro' => $e->getMessage()]);
+    echo json_encode(['sucesso' => false, 'erro' => mensagem_erro($e)]);
 }
 ?>

@@ -42,6 +42,6 @@ try {
     // TODO: Enviar notificação por e-mail para o "outro" usuário
     
 } catch (PDOException $e) {
-    echo json_encode(['sucesso' => false, 'erro' => $e->getMessage()]);
+    echo json_encode(['sucesso' => false, 'erro' => mensagem_erro($e)]);
 }
 ?>

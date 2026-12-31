@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 require_once APP_ROOT . '/config/upload.php';
 
 // --- Porteiro ---
-if (!isset($_SESSION['usuario_id'])) {
+if (!isset($_SESSION['usuario_id'], $_SESSION['funcao'])) {
     die("Acesso negado.");
 }
 // [CORREÇÃO] Verifica se é o dono ou o funcionário
@@ -48,7 +48,7 @@ if ($action == 'add' && $_SERVER["REQUEST_METHOD"] == "POST") {
         exit();
 
     } catch (Exception $e) {
-        header("Location: $pagina_retorno?erro=" . urlencode($e->getMessage()));
+        header("Location: $pagina_retorno?erro=" . urlencode(mensagem_erro($e)));
         exit();
     }
 }
@@ -83,7 +83,7 @@ else if ($action == 'delete' && $_SERVER['REQUEST_METHOD'] == 'POST' && isset($_
         exit();
         
     } catch (PDOException $e) {
-        header("Location: $pagina_retorno?erro=" . urlencode($e->getMessage()));
+        header("Location: $pagina_retorno?erro=" . urlencode(mensagem_erro($e)));
         exit();
     }
 }

@@ -34,7 +34,7 @@ try {
     exit();
 
 } catch (PDOException $e) {
-    header("Location: minha_equipe.php?erro=" . urlencode($e->getMessage()));
+    header("Location: minha_equipe.php?erro=" . urlencode(mensagem_erro($e)));
     exit();
 }
 ?>

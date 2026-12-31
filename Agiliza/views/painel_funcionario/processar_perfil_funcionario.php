@@ -6,7 +6,7 @@ require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 require_once APP_ROOT . '/config/upload.php';
 
 // --- Porteiro ---
-if (!isset($_SESSION['usuario_id'])) {
+if (!isset($_SESSION['usuario_id'], $_SESSION['funcao'])) {
     die("Acesso negado.");
 }
 
@@ -100,7 +100,7 @@ try {
 
 } catch (RuntimeException $e) {
     // PDOException também é RuntimeException, então separa o erro de banco do erro de imagem.
-    $_SESSION['erro_perfil'] = ($e instanceof PDOException ? "Erro no banco de dados: " : "") . $e->getMessage();
+    $_SESSION['erro_perfil'] = mensagem_erro($e);
     header("Location: $pagina_retorno");
     exit();
 }

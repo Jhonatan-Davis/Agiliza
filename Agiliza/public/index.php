@@ -10,6 +10,7 @@ $visitante = !isset($_SESSION['usuario_id']);
 $usuario = null;
 $tipos_de_negocio = [];
 $negocios = [];
+$convites = [];
 $busca_atual = '';
 $tipo_atual = 0;
 
@@ -27,6 +28,14 @@ if (!$visitante) {
             $_SESSION['usuario_nome'] = $usuario['nome'];
             $_SESSION['usuario_foto'] = $usuario['foto_perfil_url'];
         }
+
+        // Convites para entrar na equipe de um negócio
+        $stmt_convites = $pdo->prepare(
+            "SELECT n.id, n.nome_negocio FROM convites_equipe c JOIN negocios n ON n.id = c.id_negocio
+             WHERE c.id_usuario = :id ORDER BY c.criado_em"
+        );
+        $stmt_convites->execute(['id' => $_SESSION['usuario_id']]);
+        $convites = $stmt_convites->fetchAll(PDO::FETCH_ASSOC);
 
         // 2. Busca os Tipos de Negócio
         $stmt_tipos = $pdo->query("SELECT id, nome_tipo FROM tipos_negocio ORDER BY nome_tipo ASC");
@@ -59,7 +68,7 @@ if (!$visitante) {
         $negocios = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     } catch (PDOException $e) {
-        die("Erro ao buscar dados: " . $e->getMessage());
+        die("Erro ao buscar dados: " . mensagem_erro($e));
     }
 }
 ?>
@@ -185,6 +194,16 @@ if (!$visitante) {
     <?php else: ?>
 
         <main class="site-container">
+            <?php foreach ($convites as $convite): ?>
+                <div class="convite-equipe">
+                    <p><strong><?= htmlspecialchars($convite['nome_negocio']) ?></strong> convidou você para a equipe. Se aceitar, clientes poderão agendar com você.</p>
+                    <form action="<?= BASE_URL ?>/controllers/processar_convite.php" method="POST"><?= csrf_campo() ?>
+                        <input type="hidden" name="id_negocio" value="<?= (int)$convite['id'] ?>">
+                        <button type="submit" name="resposta" value="recusar" class="convite-recusar">Recusar</button>
+                        <button type="submit" name="resposta" value="aceitar" class="convite-aceitar">Aceitar convite</button>
+                    </form>
+                </div>
+            <?php endforeach; ?>
             <div class="directory-heading">
                 <div>
                     <span class="eyebrow">Diretório Agiliza</span>
@@ -246,6 +265,7 @@ if (!$visitante) {
 
     <?php require APP_ROOT . '/views/cliente/footer.php'; ?>
     
+    <script src="<?= PUBLIC_URL ?>/js/texto.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             // 1. Dropdown do Usuário
@@ -291,7 +311,7 @@ if (!$visitante) {
                                     const item = document.createElement('a');
                                     item.className = 'notification-item';
                                     item.href = notif.link;
-                                    item.innerHTML = `<strong>${notif.titulo}</strong><p>${notif.texto}</p><small>${dataFormatada}</small>`;
+                                    item.innerHTML = `<strong>${escaparHtml(notif.titulo)}</strong><p>${escaparHtml(notif.texto)}</p><small>${dataFormatada}</small>`;
                                     notifList.appendChild(item);
                                 });
                             } else {

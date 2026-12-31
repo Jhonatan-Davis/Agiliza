@@ -6,7 +6,7 @@ if (session_status() == PHP_SESSION_NONE) {
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 // --- Porteiro (Flexível) ---
-if (!isset($_SESSION['usuario_id'])) {
+if (!isset($_SESSION['usuario_id'], $_SESSION['funcao'])) {
     header("Location: " . BASE_URL . "/views/login/login.php");
     exit();
 }
@@ -22,7 +22,7 @@ try {
     $stmt->execute(['id' => $id_funcionario]);
     $funcionario = $stmt->fetch(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    die("Erro ao buscar dados: " . $e->getMessage());
+    die("Erro ao buscar dados: " . mensagem_erro($e));
 }
 ?>
 <!DOCTYPE html>

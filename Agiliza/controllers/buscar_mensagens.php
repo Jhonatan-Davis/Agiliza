@@ -23,12 +23,12 @@ try {
     //     [NOVA LÓGICA: MARCAR COMO "LIDO"]
     // ===========================================
     // 1. Marca como 'read' todas as mensagens QUE NÃO SÃO MINHAS
-    //    e que ainda estão como 'sent'.
+    //    e que ainda estão como 'unread'.
     $stmt_update = $pdo->prepare(
         "UPDATE chat_mensagens SET status = 'read' 
          WHERE id_agendamento = :id_agendamento 
            AND id_remetente != :id_usuario_logado 
-           AND status = 'sent'"
+           AND status = 'unread'"
     );
     $stmt_update->execute([
         'id_agendamento' => $id_agendamento,
@@ -57,6 +57,6 @@ try {
     echo json_encode($mensagens);
 
 } catch (PDOException $e) {
-    echo json_encode(['erro' => $e->getMessage()]);
+    echo json_encode(['erro' => mensagem_erro($e)]);
 }
 ?>

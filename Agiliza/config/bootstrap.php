@@ -29,6 +29,17 @@ function css_url(string $arquivo): string
 	return PUBLIC_URL . '/css/' . $arquivo . '?v=' . filemtime(APP_ROOT . '/public/css/' . $arquivo);
 }
 
+// Link de site digitado pelo usuário. Só aceita http e https; retorna '' para o resto (ex.: javascript:).
+function url_externa(?string $url): string
+{
+	$url = trim((string)$url);
+	if (preg_match('~^https?://[^\s/]~i', $url)) {
+		return $url;
+	}
+
+	return preg_match('~^[a-z0-9-]+(\.[a-z0-9-]+)+([/?].*)?$~i', $url) ? 'https://' . $url : '';
+}
+
 // Primeiro nome e último sobrenome, para exibir nas telas: "Ana Souza Lima" vira "Ana Lima".
 function nome_curto(?string $nome): string
 {
@@ -37,6 +48,7 @@ function nome_curto(?string $nome): string
 }
 
 require_once APP_ROOT . '/config/env.php';
+require_once APP_ROOT . '/config/erros.php';
 require_once APP_ROOT . '/config/csrf.php';
 
 if (PHP_SAPI !== 'cli') {
@@ -47,3 +59,8 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require_once APP_ROOT . '/config/conexao.php';
+require_once APP_ROOT . '/config/acesso.php';
+
+if (PHP_SAPI !== 'cli') {
+	atualizar_acesso($pdo);
+}

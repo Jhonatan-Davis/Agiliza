@@ -81,7 +81,7 @@ try {
     }
 
 } catch (PDOException $e) {
-    die("Erro: " . $e->getMessage());
+    die("Erro: " . mensagem_erro($e));
 }
 ?>
 <!DOCTYPE html>
@@ -151,23 +151,22 @@ try {
                     <a href="<?php echo $wpp_link; ?>" target="_blank" class="icon-link whatsapp-icon"><i class="fab fa-whatsapp"></i></a>
                 <?php endif; ?>
 
-                <?php if (!empty($negocio['instagram'])): ?>
-                    <a href="<?php echo htmlspecialchars($negocio['instagram']); ?>" target="_blank" class="icon-link instagram-icon"><i class="fab fa-instagram"></i></a>
+                <?php if ($instagram = url_externa($negocio['instagram'])): ?>
+                    <a href="<?php echo htmlspecialchars($instagram); ?>" target="_blank" class="icon-link instagram-icon"><i class="fab fa-instagram"></i></a>
                 <?php endif; ?>
 
-                <?php if (!empty($negocio['facebook'])): ?>
-                    <a href="<?php echo htmlspecialchars($negocio['facebook']); ?>" target="_blank" class="icon-link facebook-icon"><i class="fab fa-facebook-f"></i></a>
+                <?php if ($facebook = url_externa($negocio['facebook'])): ?>
+                    <a href="<?php echo htmlspecialchars($facebook); ?>" target="_blank" class="icon-link facebook-icon"><i class="fab fa-facebook-f"></i></a>
                 <?php endif; ?>
                 
                 <?php 
-                    if (!empty($negocio['link_maps'])) {
-                        $google_maps_url = $negocio['link_maps'];
-                    } else {
-                        $endereco_maps = urlencode($negocio['endereco_texto']);
+                    $google_maps_url = url_externa($negocio['link_maps']);
+                    if ($google_maps_url === '') {
+                        $endereco_maps = urlencode((string)$negocio['endereco_texto']);
                         $google_maps_url = "https://www.google.com/maps/search/?api=1&query=" . $endereco_maps;
                     }
                 ?>
-                <a href="<?php echo $google_maps_url; ?>" target="_blank" class="icon-link" title="Ver no Google Maps">
+                <a href="<?php echo htmlspecialchars($google_maps_url); ?>" target="_blank" class="icon-link" title="Ver no Google Maps">
                     <i class="fas fa-map-marker-alt"></i>
                 </a>
             </div>

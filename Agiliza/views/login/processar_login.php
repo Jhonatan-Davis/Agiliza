@@ -4,14 +4,22 @@ session_start();
 
 // 2. Incluir o arquivo de conexão
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
+require_once APP_ROOT . '/config/tentativas_login.php';
 
 // 3. Verificar se o formulário foi enviado (método POST)
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     
-    $email = $_POST['email'];
-    $senha_digitada = $_POST['senha'];
+    $email = is_string($_POST['email'] ?? null) ? mb_substr(mb_strtolower(trim($_POST['email'])), 0, 190) : '';
+    $senha_digitada = is_string($_POST['senha'] ?? null) ? $_POST['senha'] : '';
+    $ip = $_SERVER['REMOTE_ADDR'];
 
     try {
+        if (!registrar_tentativa_login($pdo, $email, $ip)) {
+            $_SESSION['erro_login'] = "Muitas tentativas. Aguarde " . LOGIN_MINUTOS . " minutos e tente de novo.";
+            header("Location: " . BASE_URL . "/views/login/login.php");
+            exit();
+        }
+
         // 4. Buscar o usuário pelo E-MAIL
         // Usamos Prepared Statements para segurança MÁXIMA contra SQL Injection
         $stmt = $pdo->prepare("SELECT * FROM usuarios WHERE email = :email");
@@ -26,6 +34,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             
             // 6. SUCESSO! Senha correta!
             // Guardamos os dados importantes do usuário na sessão
+            limpar_tentativas_login($pdo, $email, $ip);
             session_regenerate_id(true); // Impede o uso de um ID de sessão conhecido antes do login
             $_SESSION['usuario_id'] = $usuario['id'];
             $_SESSION['usuario_nome'] = $usuario['nome'];
@@ -46,7 +55,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
     } catch (PDOException $e) {
-        // Erro de banco de dados
+        mensagem_erro($e); // Registra no log
         $_SESSION['erro_login'] = "Erro no sistema. Tente novamente mais tarde.";
         header("Location: " . BASE_URL . "/views/login/login.php");
         exit();

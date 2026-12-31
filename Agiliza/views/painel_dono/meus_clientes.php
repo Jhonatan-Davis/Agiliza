@@ -40,7 +40,7 @@ try {
     $clientes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 } catch (PDOException $e) {
-    die("Erro: " . $e->getMessage());
+    die("Erro: " . mensagem_erro($e));
 }
 ?>
 <!DOCTYPE html>

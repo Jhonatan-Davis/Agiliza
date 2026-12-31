@@ -52,6 +52,6 @@ try {
     exit();
 
 } catch (PDOException $e) {
-    die("Erro ao salvar horários: " . $e->getMessage());
+    die("Erro ao salvar horários: " . mensagem_erro($e));
 }
 ?>

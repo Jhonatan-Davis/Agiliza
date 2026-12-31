@@ -49,7 +49,7 @@ try {
     $agendamentos = $stmt_ag->fetchAll(PDO::FETCH_ASSOC);
 
 } catch (PDOException $e) {
-    die("Erro ao buscar dados do calendário: ". $e->getMessage());
+    die("Erro ao buscar dados do calendário: ". mensagem_erro($e));
 }
 
 $dia_atual_loop = ""; // Variável para agrupar os dias

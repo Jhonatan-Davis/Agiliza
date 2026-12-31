@@ -35,7 +35,7 @@ try {
     foreach($despesas as $d) { $total_despesas += $d['valor']; }
 
 } catch (PDOException $e) {
-    die("Erro: " . $e->getMessage());
+    die("Erro: " . mensagem_erro($e));
 }
 ?>
 <!DOCTYPE html>

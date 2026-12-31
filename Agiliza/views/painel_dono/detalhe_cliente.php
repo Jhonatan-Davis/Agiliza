@@ -33,12 +33,18 @@ try {
     $stmt_hist->execute(['cli' => $id_cliente, 'neg' => $id_negocio]);
     $historico = $stmt_hist->fetchAll(PDO::FETCH_ASSOC);
 
+    // Só é cliente deste negócio quem já agendou aqui
+    if (!$cliente || !$historico) {
+        http_response_code(404);
+        die("Cliente não encontrado.");
+    }
+
     // 3. Anotação Existente
     $stmt_nota = $pdo->prepare("SELECT anotacao FROM anotacoes_clientes WHERE id_cliente = :cli AND id_negocio = :neg");
     $stmt_nota->execute(['cli' => $id_cliente, 'neg' => $id_negocio]);
     $nota_atual = $stmt_nota->fetchColumn();
 
-} catch (PDOException $e) { die("Erro: " . $e->getMessage()); }
+} catch (PDOException $e) { die("Erro: " . mensagem_erro($e)); }
 ?>
 <!DOCTYPE html>
 <html lang="pt-br">

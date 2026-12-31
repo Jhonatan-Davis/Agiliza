@@ -21,7 +21,7 @@ if ($action === 'tipos') {
 		$stmt->execute(['id_categoria' => $id_categoria]);
 		echo json_encode(['sucesso' => true, 'dados' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
 	} catch (PDOException $e) {
-		echo json_encode(['sucesso' => false, 'erro' => $e->getMessage()]);
+		echo json_encode(['sucesso' => false, 'erro' => mensagem_erro($e)]);
 	}
 	exit();
 }

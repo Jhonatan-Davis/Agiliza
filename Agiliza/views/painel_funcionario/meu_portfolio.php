@@ -6,7 +6,7 @@ if (session_status() == PHP_SESSION_NONE) {
 require_once dirname(__DIR__, 2) . '/config/bootstrap.php';
 
 // --- Porteiro (Flexível) ---
-if (!isset($_SESSION['usuario_id'])) {
+if (!isset($_SESSION['usuario_id'], $_SESSION['funcao'])) {
     header("Location: " . BASE_URL . "/views/login/login.php");
     exit();
 }
@@ -31,7 +31,7 @@ try {
     $dono_e_funcionario = $e_dono; 
 
 } catch (PDOException $e) {
-    die("Erro ao buscar portfólio: " . $e->getMessage());
+    die("Erro ao buscar portfólio: " . mensagem_erro($e));
 }
 ?>
 <!DOCTYPE html>

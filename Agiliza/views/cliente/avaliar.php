@@ -38,7 +38,7 @@ try {
     }
 
 } catch (PDOException $e) {
-    die("Erro: " . $e->getMessage());
+    die("Erro: " . mensagem_erro($e));
 }
 ?>
 <!DOCTYPE html>

@@ -85,7 +85,7 @@ if ($tipo_usuario == 'dono') {
 
     } catch (PDOException $e) {
         // Erro de banco de dados
-        $_SESSION['erro_cadastro'] = "Erro no sistema. Tente novamente. (" . $e->getMessage() . ")";
+        $_SESSION['erro_cadastro'] = mensagem_erro($e);
         header("Location: " . BASE_URL . "/cadastro/cadastro.php?tipo=" . urlencode($tipo_usuario));
         exit();
     }

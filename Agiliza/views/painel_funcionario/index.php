@@ -53,7 +53,7 @@ try {
              ORDER BY cm.data_envio DESC LIMIT 1) as data_ultima_mensagem,
             (SELECT COUNT(*) FROM chat_mensagens cm 
              WHERE cm.id_agendamento = a.id 
-             AND cm.status = 'sent' 
+             AND cm.status = 'unread' 
              AND cm.id_remetente != :id_funcionario) as novas_mensagens_count
         FROM agendamentos a
         JOIN usuarios u ON a.id_cliente = u.id
@@ -66,7 +66,7 @@ try {
     $ultimos_chats = $stmt_chats->fetchAll(PDO::FETCH_ASSOC);
 
 } catch (PDOException $e) {
-    die("Erro ao carregar dashboard: " . $e->getMessage());
+    die("Erro ao carregar dashboard: " . mensagem_erro($e));
 }
 ?>
 <!DOCTYPE html>
@@ -196,6 +196,7 @@ try {
         </main>
     </div>
 
+<script src="<?= PUBLIC_URL ?>/js/texto.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const bellContainer = document.getElementById('notification-bell-container');
@@ -232,18 +233,18 @@ try {
                         }
                         item.innerHTML = `
                             <div>
-                                <strong>${msg.cliente_nome}</strong>
+                                <strong>${escaparHtml(msg.cliente_nome)}</strong>
                                 <small style="float: right;">${dataFormatada}</small>
                             </div>
-                            <p>Serviço: ${msg.nome_servico}</p>
-                            <p>"${msg.mensagem}"</p>
+                            <p>Serviço: ${escaparHtml(msg.nome_servico)}</p>
+                            <p>"${escaparHtml(msg.mensagem)}"</p>
                         `;
                         notificationList.appendChild(item);
                     });
                 } else if (data.sucesso && data.count === 0) {
                     notificationList.innerHTML = '<div class="notification-empty">Nenhuma nova notificação.</div>';
                 } else {
-                    notificationList.innerHTML = `<div class="notification-empty" style="color: red;">Erro: ${data.erro || 'Desconhecido'}</div>`;
+                    notificationList.innerHTML = `<div class="notification-empty" style="color: red;">Erro: ${escaparHtml(data.erro || 'Desconhecido')}</div>`;
                 }
                 badge.style.display = 'none';
             } catch (error) {

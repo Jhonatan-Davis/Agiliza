@@ -26,7 +26,7 @@ try {
          JOIN usuarios u ON a.id_cliente = u.id
          JOIN servicos s ON a.id_servico = s.id
          WHERE a.id_funcionario = :id_funcionario
-           AND cm.status = 'sent' 
+           AND cm.status = 'unread' 
            AND cm.id_remetente != :id_funcionario
          ORDER BY cm.data_envio DESC
          LIMIT 10"
@@ -46,7 +46,7 @@ try {
     ]);
 
 } catch (PDOException $e) {
-    echo json_encode(['sucesso' => false, 'erro' => $e->getMessage()]);
+    echo json_encode(['sucesso' => false, 'erro' => mensagem_erro($e)]);
     exit();
 }
 ?>

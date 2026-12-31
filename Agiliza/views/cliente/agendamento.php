@@ -35,7 +35,7 @@ try {
     $usuario = $stmt_user->fetch(PDO::FETCH_ASSOC);
 
 } catch (PDOException $e) {
-    die("Erro ao carregar dados: " . $e->getMessage());
+    die("Erro ao carregar dados: " . mensagem_erro($e));
 }
 ?>
 <!DOCTYPE html>
@@ -155,6 +155,7 @@ try {
 
         </div> </main>
 
+<script src="<?= PUBLIC_URL ?>/js/texto.js"></script>
 <script>
     // --- [NOVO] Lógica da Lista de Espera ---
     const boxLista = document.getElementById('box-lista-espera');
@@ -271,7 +272,7 @@ try {
             servicos.forEach(servico => {
                 const card = document.createElement('div');
                 card.className = 'wizard-card-item servico-card';
-                card.innerHTML = `<div class="card-content"><strong>${servico.nome_servico}</strong><span>${servico.duracao_minutos} min</span></div><div class="card-price">R$ ${parseFloat(servico.preco).toFixed(2).replace('.', ',')}</div>`;
+                card.innerHTML = `<div class="card-content"><strong>${escaparHtml(servico.nome_servico)}</strong><span>${escaparHtml(servico.duracao_minutos)} min</span></div><div class="card-price">R$ ${parseFloat(servico.preco).toFixed(2).replace('.', ',')}</div>`;
                 card.addEventListener('click', () => {
                     agendamentoSelecionado.servico = servico;
                     irParaPasso('passo-2-profissional');
@@ -293,7 +294,7 @@ try {
             const profissionais = await response.json();
             listaProfissionaisContainer.innerHTML = '';
             if (profissionais.erro) {
-                listaProfissionaisContainer.innerHTML = `<p style="color:red;">${profissionais.erro}</p>`;
+                listaProfissionaisContainer.innerHTML = `<p style="color:red;">${escaparHtml(profissionais.erro)}</p>`;
                 return;
             }
             if (profissionais.length > 1) {
@@ -313,9 +314,9 @@ try {
                 item.dataset.id_prof = prof.id;
                 let portfolioHtml = '';
                 if (prof.portfolio && prof.portfolio.length > 0) {
-                    portfolioHtml = `<div class="professional-portfolio-popup"><h5>Portfólio de ${prof.nome}</h5><div class="portfolio-grid">${prof.portfolio.map(url => `<img src="${url}" alt="Corte">`).join('')}</div></div>`;
+                    portfolioHtml = `<div class="professional-portfolio-popup"><h5>Portfólio de ${escaparHtml(prof.nome)}</h5><div class="portfolio-grid">${prof.portfolio.map(url => `<img src="${escaparHtml(url)}" alt="Corte">`).join('')}</div></div>`;
                 }
-                item.innerHTML = `<img src="${prof.foto_perfil_url}" alt="${prof.nome}"><div class="card-content"><strong>${prof.nome}</strong></div>${portfolioHtml}`;
+                item.innerHTML = `<img src="${escaparHtml(prof.foto_perfil_url)}" alt="${escaparHtml(prof.nome)}"><div class="card-content"><strong>${escaparHtml(prof.nome)}</strong></div>${portfolioHtml}`;
                 item.addEventListener('click', () => {
                     agendamentoSelecionado.profissional = prof;
                     irParaPasso('passo-3-horario');
@@ -348,7 +349,7 @@ try {
 
             // Se tiver erro (ex: Feriado), mostra o erro e NÃO mostra a lista de espera
             if (horarios.erro) {
-                horariosGrid.innerHTML = `<p style="color: red; font-weight: bold;">${horarios.erro}</p>`;
+                horariosGrid.innerHTML = `<p style="color: red; font-weight: bold;">${escaparHtml(horarios.erro)}</p>`;
                 return;
             }
 
@@ -440,11 +441,11 @@ try {
             <ul>
                 <li>
                     <span>Serviço:</span>
-                    <strong>${servico.nome_servico} (${servico.duracao_minutos} min)</strong>
+                    <strong>${escaparHtml(servico.nome_servico)} (${escaparHtml(servico.duracao_minutos)} min)</strong>
                 </li>
                 <li>
                     <span>Profissional:</span>
-                    <strong>${prof.nome}</strong>
+                    <strong>${escaparHtml(prof.nome)}</strong>
                 </li>
                 <li>
                     <span>Data:</span>
@@ -452,7 +453,7 @@ try {
                 </li>
                 <li>
                     <span>Horário:</span>
-                    <strong>${horario}</strong>
+                    <strong>${escaparHtml(horario)}</strong>
                 </li>
                 <li>
                     <span>Preço:</span>
@@ -490,7 +491,7 @@ try {
                 `;
                 steppers['passo-4-confirmacao'].classList.add('active');
             } else {
-                resumoContainer.innerHTML += `<p style="color: red; font-weight: bold; margin-top: 1rem;">Erro: ${resultado.erro}</p>`;
+                resumoContainer.innerHTML += `<p style="color: red; font-weight: bold; margin-top: 1rem;">Erro: ${escaparHtml(resultado.erro)}</p>`;
                 btnConfirmar.disabled = false;
                 btnConfirmar.textContent = 'Tentar Novamente';
             }

@@ -32,11 +32,15 @@ try {
         'id_negocio' => $id_negocio
     ]);
 
+    // O mesmo botão cancela um convite que ainda não foi aceito
+    $stmt = $pdo->prepare("DELETE FROM convites_equipe WHERE id_usuario = :id_usuario AND id_negocio = :id_negocio");
+    $stmt->execute(['id_usuario' => $id_funcionario_para_remover, 'id_negocio' => $id_negocio]);
+
     // 3. Sucesso! Voltar para a página da equipe
     header("Location: minha_equipe.php?removido=1");
     exit();
 
 } catch (PDOException $e) {
-    die("Erro ao remover funcionário: " . $e->getMessage());
+    die("Erro ao remover funcionário: " . mensagem_erro($e));
 }
 ?>
